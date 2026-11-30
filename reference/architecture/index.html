@@ -1345,6 +1345,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#delivery-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delivery boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1724,6 +1735,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#delivery-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delivery boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1750,14 +1772,14 @@ by Azure API Management, backed by PostgreSQL and Redis, and observed through
 <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>, <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr>, managed Prometheus and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>. The
 <strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong> reasons across every tier, not just the cluster.</p>
 <h2 id="environment-at-a-glance">Environment at a glance<a class="headerlink" href="#environment-at-a-glance" title="Permanent link">&para;</a></h2>
-<p><a href="../../assets/architecture/aetherion-architecture.png"><img alt="Aetherion AirOps: Azure SRE Agent MicroHack environment architecture" class="arch-diagram" loading="lazy" src="../../assets/architecture/aetherion-architecture.png" /></a></p>
+<p><a href="../../assets/architecture/nanohack-architecture.svg"><img alt="NanoHack architecture: dedicated subscription, independent HTTPS Ops Center, immutable images, Grafana telemetry and an attendee-created SRE Agent Live Report" class="arch-diagram" loading="lazy" src="../../assets/architecture/nanohack-architecture.svg" /></a></p>
 <p><em>Request/data flow runs left to right (solid blue); telemetry and control flow to
 observability and the Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent (dashed purple); alerting is shown in red.
 <strong>Click the diagram to open it full size.</strong> The agent runs governed remediation back into <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> and <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>, correlating change via
 Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> and GitHub history.</em></p>
 <h2 id="executive-view">Executive view<a class="headerlink" href="#executive-view" title="Permanent link">&para;</a></h2>
 <p><a href="../../assets/architecture/aetherion-executive.png"><img alt="Aetherion AirOps executive view: business flow and the Azure SRE Agent" class="arch-diagram" loading="lazy" src="../../assets/architecture/aetherion-executive.png" /></a></p>
-<p><em>The business-level picture: traffic enters through the API <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr>, flows to
+<p><em>The business-level picture: traffic enters through the API <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr>, flows to
 the Aetherion AirOps services and their data, and the <strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong> watches
 and recovers across every tier, grounded in monitoring, source control and your
 runbooks. <strong>Click to open full size.</strong></em></p>
@@ -1812,9 +1834,25 @@ whole estate.</p>
 <li><strong>Managed Prometheus</strong> (Azure Monitor workspace <code>aetherion-amw-*</code>): pod and node
   CPU/memory time series scraped from <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>. This is what makes "is it CPU-bound or
   is it waiting?" answerable rather than a guess.</li>
-<li><strong>Azure Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></strong>: metrics, traces and autoscaling correlation.</li>
+<li><strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> telemetry dashboard</strong>: 13 Azure Monitor data panels provide an
+  independent cross-check. Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> remains in place; a separately gated
+  Portal <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> prototype is not an <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr>.</li>
+<li><strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong>: each attendee creates <strong>Aetherion Operations
+  Baseline</strong> in C1 through <strong>Live Reports → + New report</strong>, using connected,
+  scoped read-only tools. Save it in the gallery and <strong>Reload</strong> in C2-C6.
+  Preserve the C1 measurements separately: report versions retain layout, not
+  historical data. Native reports are not provisioned by the setup script.</li>
 <li><strong>Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> + GitHub</strong>: change history for incident correlation.</li>
 </ul>
+<h2 id="delivery-boundaries">Delivery boundaries<a class="headerlink" href="#delivery-boundaries" title="Permanent link">&para;</a></h2>
+<p>Each attendee provisions their own dedicated subscription through one script,
+using approved immutable application, Redis, database-client and k6 images.
+Default app/load groups are <code>rg-aetherion</code> and <code>rg-aetherion-loadgen</code>.
+Managed PostgreSQL is General Purpose D2ds_v5; <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> uses the approved supported
+event version. ACR is retained only for an explicitly selected legacy build.</p>
+<p>The HTTPS Ops Center bypasses <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr>; an edge outage must not remove the incident
+commander's view. Agent <abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> is scoped to the app group, not subscription/node
+groups. Facilitators verify cleanup, including known managed groups and access residue.</p>
 
 
 

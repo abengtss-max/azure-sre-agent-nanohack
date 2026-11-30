@@ -1716,12 +1716,12 @@
 
 <h1 id="you-are-the-new-reliability-team-for-a-global-airline-platform">You are the new reliability team for a global airline platform<a class="headerlink" href="#you-are-the-new-reliability-team-for-a-global-airline-platform" title="Permanent link">&para;</a></h1>
 <p><img alt="Aetherion AirOps Global Operations Center: Sam and the Aria SRE agent at the start of a shift, every service healthy" class="story-panel" loading="lazy" src="../../assets/storyboard/img-intro-0.webp" /></p>
-<p>Aetherion AirOps is a fictional, <abbr title="The most business-critical services whose failure has immediate business impact (e.g. check-in, crew scheduling).">Tier 0</abbr> airline operations platform running on
+<p>Aetherion AirOps is a fictional, <abbr title="The most business-critical services whose failure has immediate business impact (e.g. flight operations, crew scheduling).">Tier 0</abbr> airline operations platform running on
 Microsoft Azure. It is the digital backbone of a global carrier's day-to-day
 flying: it runs flight operations and dispatch, crew scheduling, passenger
 booking and check-in, baggage tracking, aircraft telemetry ingestion, and the
 airport and operational dashboards that controllers watch during every shift.</p>
-<p>The platform is <strong><abbr title="The most business-critical services whose failure has immediate business impact (e.g. check-in, crew scheduling).">Tier 0</abbr></strong> because when it degrades, aircraft do not move on
+<p>The platform is <strong><abbr title="The most business-critical services whose failure has immediate business impact (e.g. flight operations, crew scheduling).">Tier 0</abbr></strong> because when it degrades, aircraft do not move on
 time. A slow check-in service strands passengers at the gate. A crew-scheduling
 outage stops duty managers from confirming who is legal to fly. A dark flight
 board removes the operational picture an entire operations center depends on.
@@ -1804,7 +1804,7 @@ act on its own — still inside limits you set.</p>
 <tr>
 <td>1</td>
 <td>Onboard the Agent and Establish the Baseline</td>
-<td>Connect the agent read-only, capture a baseline + a daily proactive health check</td>
+<td>Connect the agent, record a healthy baseline, create your native <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr> and schedule a daily health check</td>
 </tr>
 <tr>
 <td>2</td>
@@ -1839,26 +1839,30 @@ knowledge) and <strong>Extra B</strong> (a specialist subagent and a reusable sk
 <h2 id="how-the-day-works">How the day works<a class="headerlink" href="#how-the-day-works" title="Permanent link">&para;</a></h2>
 <p>The challenges form <strong>one continuous storyline</strong>, not a set of unrelated
 tutorials. Each challenge begins where the last one ended: the baseline you
-capture early is the evidence you compare against later; the permissions you
+capture early is the evidence you compare against later; your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent
+<abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr> is reloaded for current measurements, not mistaken for that historical
+baseline; the permissions you
 reason about become the approvals you rely on; the autonomy you earn and the Sev1
 plan you arm are what meet you in the final incident.</p>
-<p>Challenges unlock <strong>linearly</strong>: you finish one before the next opens. You drive
-each challenge yourself with two commands:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="p">&lt;</span><span class="n">N</span><span class="p">&gt;</span>   <span class="c"># opens the incident for challenge N (root cause hidden)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="p">&lt;</span><span class="n">N</span><span class="p">&gt;</span>   <span class="c"># validates the required end state and unlocks challenge N+1</span>
+<p>Follow the narrative order: C3 continues C2, and C5 needs C4's response plan.
+The scripts do <strong>not</strong> enforce a linear lock. Browser progress is a separate,
+manual checklist, not proof that live validation passed. Drive each challenge with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="p">&lt;</span><span class="n">N</span><span class="p">&gt;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="p">&lt;</span><span class="n">N</span><span class="p">&gt;</span>
 </code></pre></div>
 <ul>
 <li><code>start-challenge.ps1</code> injects the incident (or sets up a configuration
   exercise) <strong>without telling you the root cause</strong>. That is your job to find.</li>
 <li><code>check-challenge.ps1</code> verifies the real end state against the live cluster and
-  API Management, then unlocks the next challenge. A symptom-only or "wait it
+  API Management, with labelled self-attestations where needed. A symptom-only or "wait it
   out" fix will not pass. The underlying fault must genuinely be cleared.</li>
 </ul>
 <p><strong>Work from evidence.</strong> Each challenge gives you the scenario, the business
 stakes, the signals you can inspect, the guardrails, and progressive hints,
-which is enough to investigate and solve it yourself. Start read-only, use the least
-privilege that gets the job done, and let write actions go through approval
-unless a challenge explicitly enables bounded automation. Verify recovery with
+which is enough to investigate and solve it yourself. Start read-only and use the least
+privilege that gets the job done. Review gates supported Azure mitigations, not
+every external GitHub/MCP/sandbox write; restrict those tools separately.
+Verify recovery with
 telemetry after every change, and preserve the evidence you will need for the
 incident summary at the end of the shift.</p>
 <p><strong>Use the agent to do the work; use <code>kubectl</code> to check the agent.</strong> You have a

@@ -1767,6 +1767,7 @@ That's the <strong>Reactive → Assisted → Autonomous</strong> journey with th
 <div class="grid cards why-cards">
 <ul>
 <li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19.07 4.93-1.41 1.41A8.01 8.01 0 0 1 20 12a8 8 0 0 1-8 8 8 8 0 0 1-8-8c0-4.08 3.05-7.44 7-7.93v2.02C8.16 6.57 6 9.03 6 12a6 6 0 0 0 6 6 6 6 0 0 0 6-6c0-1.66-.67-3.16-1.76-4.24l-1.41 1.41C15.55 9.9 16 10.9 16 12a4 4 0 0 1-4 4 4 4 0 0 1-4-4c0-1.86 1.28-3.41 3-3.86v2.14c-.6.35-1 .98-1 1.72a2 2 0 0 0 2 2 2 2 0 0 0 2-2c0-.74-.4-1.38-1-1.72V2h-1A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10c0-2.76-1.12-5.26-2.93-7.07"/></svg></span> <strong>Detect &amp; investigate</strong> incidents read-only, with evidence-backed root cause</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m16 11.78 4.24-7.33 1.73 1-5.23 9.05-6.51-3.75L5.46 19H22v2H2V3h2v14.54L9.5 8z"/></svg></span> <strong>Create &amp; reuse a native <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> in Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent, checking refreshed data against saved baseline measurements</li>
 <li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.1 12.5 1.4 1.41-6.53 6.59L12.5 17l1.4-1.41 2.07 2.08zM11 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 2a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2m0 7c.68 0 1.5.09 2.41.26l-1.67 1.67-.74-.03c-2.97 0-6.1 1.46-6.1 2.1v1.1h6.2L13 20H3v-3c0-2.66 5.33-4 8-4"/></svg></span> <strong>Recover safely</strong> under approval or bounded autonomy</li>
 <li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg></span> <strong>Ground &amp; extend</strong> the agent with runbooks, subagents and skills (the optional extras)</li>
 <li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8zm4 18H6V4h7v5h5zm-9-7v6H7v-6zm6 2v4h2v-4zm-4-4v8h2v-8z"/></svg></span> <strong>Close the loop</strong>: RCA handover and a leadership briefing</li>
@@ -1811,7 +1812,7 @@ lesson in miniature:</p>
 <td>Restore the limit and the autoscaling ceiling</td>
 </tr>
 <tr>
-<td>API <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr></td>
+<td>API <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr></td>
 <td>A backend override was published to the <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> product policy</td>
 <td>Restore the default policy</td>
 </tr>
@@ -1820,9 +1821,11 @@ lesson in miniature:</p>
 <h3 id="your-environment">Your environment<a class="headerlink" href="#your-environment" title="Permanent link">&para;</a></h3>
 <div class="admonition info">
 <p class="admonition-title">Your facilitator removes it</p>
-<p>The environment runs in a shared subscription and your facilitator tears it down
-after the session. <strong>Do not run the teardown script.</strong> If you want to run the
-NanoHack again, ask your facilitator.</p>
+<p>Your environment is in your <strong>dedicated subscription</strong>. The facilitator owns
+verified resource/access cleanup after the session; <strong>do not run teardown</strong>.
+Retain your briefing/evidence and revoke any optional GitHub token you created.
+The environment's platform/agent costs continue until cleanup is verified.
+Ask your facilitator before another run.</p>
 </div>
 <h3 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h3>
 <ul>

@@ -1771,7 +1771,7 @@
 not replace it. It grounds its reasoning in your source of truth (code and
 runbooks), receives signals from your monitoring stack, and hands work off to the
 systems your team already lives in.</p>
-<p>In this MicroHack, <strong>GitHub</strong> is the hands-on integration. The agent reads the
+<p>In this NanoHack, <strong>GitHub Code Access</strong> is the source-grounding integration. The agent reads the
 Aetherion AirOps repository to correlate incidents with recent changes. The
 remaining integrations are listed so you understand the wider picture when you take
 the agent back to your own environment.</p>
@@ -1818,7 +1818,9 @@ the agent back to your own environment.</p>
 </tbody>
 </table>
 <h2 id="incident-ticketing">Incident &amp; ticketing<a class="headerlink" href="#incident-ticketing" title="Permanent link">&para;</a></h2>
-<p>Not used in this hack. In your own environment the agent can push findings and
+<p><strong>Azure Monitor incidents and response plans are used in C4/C5.</strong> External ticketing is
+optional: C6 can publish a GitHub issue/PR with explicitly restricted write access.
+In your own environment the agent can push findings and
 follow-up actions to <strong>ServiceNow</strong>, <strong>PagerDuty</strong>, or <strong>Jira</strong> so incidents,
 paging, and corrective work stay in the systems your team already uses.</p>
 <h2 id="how-to-think-about-integrations-in-this-hack">How to think about integrations in this hack<a class="headerlink" href="#how-to-think-about-integrations-in-this-hack" title="Permanent link">&para;</a></h2>

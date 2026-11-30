@@ -525,10 +525,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install-the-required-tools-windows" class="md-nav__link">
+  <a href="#1-install-the-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install the required tools (Windows)
+        1. Install the tools
       
     </span>
   </a>
@@ -536,10 +536,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-get-the-two-repositories" class="md-nav__link">
+  <a href="#2-keep-the-repositories-separate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Get the two repositories
+        2. Keep the repositories separate
       
     </span>
   </a>
@@ -547,10 +547,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-you-have-access" class="md-nav__link">
+  <a href="#3-sign-in-to-your-assigned-subscription" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check you have access
+        3. Sign in to your assigned subscription
       
     </span>
   </a>
@@ -558,10 +558,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-attach-to-your-environment" class="md-nav__link">
+  <a href="#4-provision-with-one-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Attach to your environment
+        4. Provision with one script
       
     </span>
   </a>
@@ -569,21 +569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-what-gets-deployed" class="md-nav__link">
+  <a href="#if-a-stage-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. What gets deployed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-confirm-its-healthy-then-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Confirm it's healthy, then start
+        If a stage fails
       
     </span>
   </a>
@@ -1695,10 +1684,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install-the-required-tools-windows" class="md-nav__link">
+  <a href="#1-install-the-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install the required tools (Windows)
+        1. Install the tools
       
     </span>
   </a>
@@ -1706,10 +1695,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-get-the-two-repositories" class="md-nav__link">
+  <a href="#2-keep-the-repositories-separate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Get the two repositories
+        2. Keep the repositories separate
       
     </span>
   </a>
@@ -1717,10 +1706,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-you-have-access" class="md-nav__link">
+  <a href="#3-sign-in-to-your-assigned-subscription" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check you have access
+        3. Sign in to your assigned subscription
       
     </span>
   </a>
@@ -1728,10 +1717,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-attach-to-your-environment" class="md-nav__link">
+  <a href="#4-provision-with-one-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Attach to your environment
+        4. Provision with one script
       
     </span>
   </a>
@@ -1739,21 +1728,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-what-gets-deployed" class="md-nav__link">
+  <a href="#if-a-stage-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. What gets deployed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-confirm-its-healthy-then-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Confirm it's healthy, then start
+        If a stage fails
       
     </span>
   </a>
@@ -1781,358 +1759,126 @@
 
 
 <h1 id="set-up-your-environment">Set up your environment<a class="headerlink" href="#set-up-your-environment" title="Permanent link">&para;</a></h1>
-<p>This is the only setup step. Your facilitator has already built the Aetherion AirOps
-platform for you; one command attaches your laptop to it, then hands you straight to
-Challenge 1.</p>
+<p><strong>One attendee, one dedicated Azure subscription. You provision with one script.</strong>
+Your facilitator assigns the subscription, approves the region/release and owns cleanup.
+The core session targets 3-4 hours; setup and optional extras are additional and will be timed in the pilot.</p>
 <div class="admonition info">
-<p class="admonition-title">You do not delete anything</p>
-<p>The environment lives in a shared subscription and your facilitator tears it down
-after the session. <strong>Do not run <code>./scripts/99-teardown.ps1</code>.</strong></p>
+<p class="admonition-title">Public review release</p>
+<p>The published kit includes <strong>1.0.0-rc.20261130.1</strong> in <code>scripts/release-images.json</code>.
+It is approved for public review, not yet certified for event delivery.
+Final human acceptance remains pending; use your facilitator's approved kit for an event.</p>
 </div>
-<h2 id="1-install-the-required-tools-windows">1. Install the required tools (Windows)<a class="headerlink" href="#1-install-the-required-tools-windows" title="Permanent link">&para;</a></h2>
-<p>Setup is written for <strong>Windows</strong>. The scripts are PowerShell 7, so macOS and Linux
-need <code>pwsh</code> installed and the <code>winget</code> step replaced with your own package manager.</p>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Minimum version</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PowerShell</td>
-<td>7.0</td>
-<td>required</td>
-</tr>
-<tr>
-<td>Azure CLI</td>
-<td>2.60</td>
-<td>required</td>
-</tr>
-<tr>
-<td>kubectl</td>
-<td>any recent</td>
-<td>required</td>
-</tr>
-<tr>
-<td>Git</td>
-<td>any recent</td>
-<td>required</td>
-</tr>
-<tr>
-<td>GitHub CLI (<code>gh</code>)</td>
-<td>any recent</td>
-<td>optional, but the steps below and Challenge 6 give <code>gh</code> one-liners, and the Challenge 6 grader uses it to confirm your work instead of asking you</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span> <span class="p">-</span><span class="o">-exact</span> <span class="p">-</span><span class="n">-accept-source-agreements</span> <span class="p">-</span><span class="n">-accept-package-agreements</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">AzureCLI</span> <span class="p">-</span><span class="o">-exact</span> <span class="p">-</span><span class="n">-accept-source-agreements</span> <span class="p">-</span><span class="n">-accept-package-agreements</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Kubernetes</span><span class="p">.</span><span class="n">kubectl</span> <span class="p">-</span><span class="o">-exact</span> <span class="p">-</span><span class="n">-accept-source-agreements</span> <span class="p">-</span><span class="n">-accept-package-agreements</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Git</span><span class="p">.</span><span class="n">Git</span> <span class="p">-</span><span class="o">-exact</span> <span class="p">-</span><span class="n">-accept-source-agreements</span> <span class="p">-</span><span class="n">-accept-package-agreements</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">GitHub</span><span class="p">.</span><span class="nb">cli </span><span class="p">-</span><span class="o">-exact</span> <span class="p">-</span><span class="n">-accept-source-agreements</span> <span class="p">-</span><span class="n">-accept-package-agreements</span>
+<h2 id="1-install-the-tools">1. Install the tools<a class="headerlink" href="#1-install-the-tools" title="Permanent link">&para;</a></h2>
+<p>Use <strong>PowerShell 7 (<code>pwsh</code>)</strong>, not Windows PowerShell 5.1.
+Install <strong>Azure CLI, kubectl, Helm and Git</strong>. Use kubectl within one minor version of the approved <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> server; the current candidate uses <strong>1.35.9</strong>. Helm is required for the retained HTTPS implementation; <strong>Docker is not required</strong> for the approved prebuilt-image path.
+GitHub CLI is optional for C6 write-back verification.</p>
+<p>On Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span> <span class="p">-</span><span class="o">-exact</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">AzureCLI</span> <span class="p">-</span><span class="o">-exact</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Helm</span><span class="p">.</span><span class="n">Helm</span> <span class="p">-</span><span class="o">-exact</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Git</span><span class="p">.</span><span class="n">Git</span> <span class="p">-</span><span class="o">-exact</span>
 </code></pre></div>
-<p>After installs complete, restart your terminal so the commands are available on
-PATH, and sign in to the GitHub CLI once with <code>gh auth login</code>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Run every command in PowerShell 7 (<code>pwsh</code>)</p>
-<p>Windows PowerShell 5.1 is the default on Windows and is <strong>not</strong> supported: the
-scripts stop with a version error. Start your session with <code>pwsh</code> and confirm
-with <code>$PSVersionTable.PSVersion</code> (must be 7.0 or later).</p>
-</div>
-<h2 id="2-get-the-two-repositories">2. Get the two repositories<a class="headerlink" href="#2-get-the-two-repositories" title="Permanent link">&para;</a></h2>
-<p>You use <strong>two</strong> repositories in this NanoHack. Keeping them straight matters:
-one drives the hack, the other is the "production" application the agent
-investigates.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>What it is</th>
-<th>You get it by</th>
-<th>Used for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Lab clone</strong></td>
-<td>This workshop: challenges, scripts, runbooks, the subagent and skill files</td>
-<td><code>git clone</code></td>
-<td>Running <code>start-challenge</code> / <code>check-challenge</code>, and the <code>knowledge/</code> files in the optional Extra A</td>
-</tr>
-<tr>
-<td><strong>Your app repo</strong></td>
-<td>The Aetherion AirOps application source</td>
-<td><strong>Use this template</strong></td>
-<td>The repo you connect the <strong><abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong> to, and the one it writes to in Challenge 6</td>
-</tr>
-</tbody>
-</table>
-<p><strong>a) Clone the lab repo.</strong> It drives the hack (challenges + scripts):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">abengtss-max</span><span class="p">/</span><span class="n">azure-sre-agent-nanohack</span><span class="p">.</span><span class="n">git</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd </span><span class="n">azure-sre-agent-nanohack</span>
+<p>Restart your terminal, enter <code>pwsh</code>, and confirm <code>$PSVersionTable.PSVersion</code>.
+Install the matching kubectl client rather than an incompatible latest version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">az</span> <span class="n">aks</span> <span class="nb">install-cli</span> <span class="p">-</span><span class="n">-client-version</span> <span class="n">v1</span><span class="p">.</span><span class="n">35</span><span class="p">.</span><span class="n">9</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$env:PATH</span> <span class="p">=</span> <span class="s2">"$HOME\.azure-kubectl;$HOME\.azure-kubelogin;$env:PATH"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">kubectl</span> <span class="n">version</span> <span class="p">-</span><span class="n">-client</span>
 </code></pre></div>
-<p><strong>b) Create your own copy of the application repo.</strong> This is the Aetherion AirOps
-<em>application</em> source that the Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent connects to for change correlation.
-It is a <strong>template repository</strong>, so you get your own standalone copy in one click:</p>
-<ol>
-<li>Open <a href="https://github.com/abengtss-max/aetherion-airops-platform">https://github.com/abengtss-max/aetherion-airops-platform</a></li>
-<li>Click <strong>Use this template</strong> → <strong>Create a new repository</strong>.</li>
-<li>Choose <strong>your own account</strong> as the owner, keep the name
-   <code>aetherion-airops-platform</code>, and create it.</li>
-</ol>
-<p>It is created <strong>private</strong>, which is correct — leave it that way. The agent reads
-it through the Code Access connection you make in Challenge 1, not anonymously.</p>
-<p>You'll connect the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent to <strong>your copy</strong> in Challenge 1.</p>
-<details class="tip">
-<summary>Why a template and not a fork</summary>
-<p>A fork would work, but GitHub turns <strong>Issues off on every new fork</strong> and
-Challenge 6 has the agent file the incident RCA as an issue. A template copy
-arrives with Issues already enabled, so that failure never happens.</p>
-<p>Creating it under your <strong>personal account</strong> also avoids the token-approval
-step in <strong>c)</strong> below.</p>
-<p>The copy starts with a single commit rather than the upstream history. Nothing
-in the hack depends on that history: Challenge 3 correlates change from the
-Kubernetes <strong>rollout history</strong>, and reads the repo only to answer <em>"what does
-the manifest declare"</em>.</p>
+<p>The PATH line applies to this session; repeat it after restarting unless those directories are already on your user PATH.
+On macOS/Linux, install the same tools with your package manager, keep kubectl within the supported minor-version range, and run the <code>.ps1</code> scripts in <code>pwsh</code>.</p>
+<details class="note">
+<summary>Optional tools container</summary>
+<p>The repository includes a dev-container configuration with Node.js 24, PowerShell, Azure CLI, kubectl <strong>1.35.9</strong>, Helm and GitHub CLI.
+Its actual startup, feature installation, post-create command and runtime tests have passed automated validation on Linux/AMD64.
+You still need a working container host; venue access and sign-in must be verified before the event.
+Local tool installation remains supported.</p>
 </details>
-<p><strong>c) Create a GitHub Personal Access Token now.</strong> Challenge 6 has the agent write
-back to your repo — it files the incident RCA as an issue and opens a pull request
-— and the GitHub MCP connector it uses for that accepts <strong>a PAT only</strong>. There is no
-OAuth option on that connector.</p>
-<p>Go straight to
-<strong><a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a></strong>
-(<em>Settings → Developer settings → Personal access tokens → Fine-grained tokens</em>)
-and fill it in like this:</p>
+<h2 id="2-keep-the-repositories-separate">2. Keep the repositories separate<a class="headerlink" href="#2-keep-the-repositories-separate" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Set it to</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Token name</strong></td>
-<td><code>aetherion-microhack</code></td>
-</tr>
-<tr>
-<td><strong>Expiration</strong></td>
-<td><strong>Custom</strong> → tomorrow's date. The token only has to outlive today</td>
-</tr>
-<tr>
-<td><strong>Resource owner</strong></td>
-<td>your own account</td>
-</tr>
-<tr>
-<td><strong>Repository access</strong></td>
-<td><strong>Only select repositories</strong> → <code>aetherion-airops-platform</code></td>
-</tr>
-<tr>
-<td><strong>Repository permissions → Contents</strong></td>
-<td><strong>Read and write</strong> — create a branch and commit</td>
-</tr>
-<tr>
-<td><strong>Repository permissions → Pull requests</strong></td>
-<td><strong>Read and write</strong> — open the PR</td>
-</tr>
-<tr>
-<td><strong>Repository permissions → Issues</strong></td>
-<td><strong>Read and write</strong> — file the RCA</td>
-</tr>
-</tbody>
-</table>
-<p>Click <strong>Generate token</strong> and <strong>copy it now</strong> — GitHub shows it once. Keep it in
-your password manager until Challenge 6.</p>
-<p>Prefer a classic token? <strong><a href="https://github.com/settings/tokens/new">github.com/settings/tokens/new</a></strong>
-with the top-level <strong><code>repo</code></strong> scope works too.</p>
-<h2 id="3-check-you-have-access">3. Check you have access<a class="headerlink" href="#3-check-you-have-access" title="Permanent link">&para;</a></h2>
-<p>Your facilitator has already built your Aetherion environment. You were assigned a
-<strong>resource group</strong> (for example <code>rg-aetherion-nanohack-07</code>) in a shared subscription,
-and you have access to that resource group and its paired <code>-loadgen</code> group only.</p>
-<ul>
-<li>Your <strong>resource group name</strong>, and the subscription it is in, from your facilitator.</li>
-<li>This repository cloned locally and opened in VS Code.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">az</span> <span class="n">login</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">az</span> <span class="n">account</span> <span class="nb">set </span><span class="p">-</span><span class="n">-subscription</span> <span class="s2">"&lt;subscription-id&gt;"</span>
-</code></pre></div>
-<h2 id="4-attach-to-your-environment">4. Attach to your environment<a class="headerlink" href="#4-attach-to-your-environment" title="Permanent link">&para;</a></h2>
-<p>You do <strong>not</strong> provision anything. Run this once, with the resource group you were
-given. It reads your environment and prepares the local files the challenge
-scripts need:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">attach-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-ResourceGroup</span> <span class="p">&lt;</span><span class="n">your-resource-group</span><span class="p">&gt;</span>
-</code></pre></div>
-<p>It prints your Ops Center and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> addresses and <strong>your alert name</strong>. Note these two:</p>
-<table>
-<thead>
-<tr>
-<th>You need</th>
-<th>Where</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Resource group name</strong></td>
-<td>Challenge 1</td>
-<td>Scope the agent to <strong>your</strong> group only</td>
-</tr>
-<tr>
-<td><strong>Alert name</strong> (etherion-major-incident-xxxxxx)</td>
-<td>Challenge 4</td>
-<td>Your response plan must filter on it, because other attendees in this subscription have look-alike alerts</td>
-</tr>
-</tbody>
-</table>
-<p>You can print the alert name again at any time:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">(</span><span class="nb">Get-Content</span> <span class="p">./</span><span class="n">scripts</span><span class="p">/.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span><span class="p">).</span><span class="n">incidentAlertName</span>
-</code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Use the wait. Read about the airline.</p>
-<p>Read <strong><a href="../overview/">Meet Aetherion</a></strong> now: who you are, what the airline does, and
-who you'll be working with. You'll arrive at Challenge 1 knowing what you're
-looking at.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Work only in your own resource group</p>
-<p>Other attendees share this subscription. Never scope the agent, run a script, or
-change a resource in a resource group that is not yours.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Choose the Azure OpenAI model provider when you create the agent</p>
-<p>A regulatory requirement: <strong>Azure OpenAI</strong> (the GPT / ChatGPT models) is covered by EU Data Boundary
-commitments. <strong>Anthropic</strong> is not (data may be processed in the United States). Challenge 1 shows where.</p>
-</div>
-<details class="tip">
-<summary>If attach fails</summary>
-<ul>
-<li><strong>Resource group not found:</strong> check the exact name and that
-  <code>az account show</code> is the subscription your facilitator gave you.</li>
-<li><strong>No <code>aetherion-infra-*</code> deployment:</strong> your environment is not finished yet; tell
-  your facilitator.</li>
-<li><strong>Cannot read the <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> key or <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> credentials:</strong> you are missing access on your
-  resource group; tell your facilitator.</li>
-<li><strong>Already attached:</strong> add <code>-Force</code> to replace the local state.</li>
-</ul>
-</details>
-<h2 id="5-what-gets-deployed">5. What gets deployed<a class="headerlink" href="#5-what-gets-deployed" title="Permanent link">&para;</a></h2>
-<p><a href="../../assets/architecture/aetherion-architecture.png"><img alt="Aetherion AirOps: Azure SRE Agent MicroHack environment architecture" class="arch-diagram" loading="lazy" src="../../assets/architecture/aetherion-architecture.png" /></a></p>
-<p><em>Request/data flow runs left to right (solid blue); telemetry and control flow to
-observability and the Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent (dashed purple); alerting is shown in red.
-<strong>Click the diagram to open it full size.</strong> See the <a href="../../reference/architecture/">full architecture reference</a> for the deep dive.</em></p>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Resources</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Edge</td>
-<td>Azure API Management (subscription-key auth, rate limiting)</td>
-</tr>
-<tr>
-<td>Compute</td>
-<td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> cluster <code>aetherion-aks</code>, namespace <code>aetherion</code>: 6 microservices + in-cluster Redis cache</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Azure Database for PostgreSQL Flexible Server · in-cluster Redis cache</td>
-</tr>
-<tr>
-<td>Observability</td>
-<td><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> <code>aetherion-appi</code> · <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> <code>aetherion-law</code> · Azure Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></td>
-</tr>
-<tr>
-<td>Agent</td>
-<td>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <code>aetherion-sre-agent</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="6-confirm-its-healthy-then-start">6. Confirm it's healthy, then start<a class="headerlink" href="#6-confirm-its-healthy-then-start" title="Permanent link">&para;</a></h2>
-<p>When attach finishes, open the Operations Center address it printed. You're ready
-when it loads with all tiles green.</p>
-<p>Check it on its own at any time:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
-</code></pre></div>
-<p><a class="md-button md-button--primary" href="../overview/">Meet Aetherion →</a></p>
-<hr />
-<details>
-<summary>What each component is for (reference)</summary>
-<table>
-<thead>
-<tr>
-<th>Component</th>
+<th>Repository</th>
 <th>Purpose</th>
-<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Operations Center GUI</td>
-<td>Live service health, risk gauge, flight map, incidents, business impact</td>
-<td><code>https://sreagenthack-XXXXX.&lt;region&gt;.cloudapp.azure.com/</code></td>
+<td><strong>NanoHack lab / approved script kit</strong></td>
+<td>Provisioning, challenge commands and optional knowledge/extension files</td>
 </tr>
 <tr>
-<td>API <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr></td>
-<td>Partner/mobile entry point, subscription-key auth, rate limiting</td>
-<td><code>&lt;apim-gateway-url&gt;/aetherion/api/status</code></td>
-</tr>
-<tr>
-<td>PostgreSQL database</td>
-<td>System of record for bookings, crews, and telemetry writes</td>
-<td>Azure Database for PostgreSQL Flexible Server</td>
-</tr>
-<tr>
-<td>Redis cache</td>
-<td>Low-latency cache for booking/check-in read patterns</td>
-<td>In-cluster <code>redis</code> container in <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr></td>
-</tr>
-<tr>
-<td>Dashboards</td>
-<td>Metrics, traces, log visualizations</td>
-<td>Azure Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></td>
-</tr>
-<tr>
-<td>App telemetry</td>
-<td>Requests, dependencies, exceptions, app map</td>
-<td><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> <code>aetherion-appi</code></td>
-</tr>
-<tr>
-<td>Logs</td>
-<td>Container and node logs/metrics</td>
-<td><abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> <code>aetherion-law</code></td>
-</tr>
-<tr>
-<td>Compute</td>
-<td>All microservices</td>
-<td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> <code>aetherion-aks</code>, namespace <code>aetherion</code></td>
-</tr>
-<tr>
-<td>Load generator</td>
-<td>Produces synthetic traffic during the workshop</td>
-<td>Azure Container Instance in a separate resource group (not monitored by the agent)</td>
-</tr>
-<tr>
-<td>Change history</td>
-<td>Resource and deployment changes</td>
-<td>Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> + GitHub repo</td>
-</tr>
-<tr>
-<td>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</td>
-<td>Investigate, plan, and remediate with approval or bounded autonomy</td>
-<td>Azure portal → <code>aetherion-sre-agent</code></td>
+<td><strong>Your private app template copy</strong></td>
+<td>Source grounding for the agent; optional C6 issue/PR destination</td>
 </tr>
 </tbody>
 </table>
-<p>Microservices: <code>gateway</code>, <code>flight-ops</code>, <code>crew-scheduling</code>, <code>booking</code>, <code>baggage</code>,
-<code>telemetry-ingest</code>. Synthetic workshop traffic is generated externally by the load
-generator (see the table above).</p>
+<p>Get the <strong>facilitator-approved event kit</strong>, including its digest-only <code>scripts/release-images.json</code>.
+The public lab is also available here:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">abengtss-max</span><span class="p">/</span><span class="n">azure-sre-agent-nanohack</span><span class="p">.</span><span class="n">git</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-Location</span> <span class="n">azure-sre-agent-nanohack</span>
+</code></pre></div>
+<p>A clone without the approved release file is <strong>not a ready event kit</strong>. Do not invent an image or switch to an attendee image build to bypass that gate.</p>
+<p>Create your app copy:</p>
+<ol>
+<li>Open <a href="https://github.com/abengtss-max/aetherion-airops-platform">https://github.com/abengtss-max/aetherion-airops-platform</a>.</li>
+<li><strong>Use this template → Create a new repository</strong>.</li>
+<li>Choose your account, name it <code>aetherion-airops-platform</code>, and explicitly select <strong>Private</strong>.</li>
+<li>Keep Issues enabled. <strong>Do not fork</strong> or connect the agent to the lab repository.</li>
+</ol>
+<p>Code Access in C1 reads your copy through its connection. <strong>No C6 write-back PAT is needed during setup</strong>; create one only if doing the optional GitHub work.</p>
+<h2 id="3-sign-in-to-your-assigned-subscription">3. Sign in to your assigned subscription<a class="headerlink" href="#3-sign-in-to-your-assigned-subscription" title="Permanent link">&para;</a></h2>
+<p>The facilitator must grant <strong>Owner on your dedicated subscription before provisioning</strong>: you need to create groups, register providers and assign the agent's roles.
+This is your attendee access, not the agent's investigation scope.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">az</span> <span class="n">login</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">az</span> <span class="n">account</span> <span class="n">show</span> <span class="p">-</span><span class="n">-subscription</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"{id:id,name:name}"</span> <span class="n">-o</span> <span class="n">table</span>
+</code></pre></div>
+<p>Confirm the exact GUID with your facilitator. Work only in that subscription and the app environment it contains.</p>
+<h2 id="4-provision-with-one-script">4. Provision with one script<a class="headerlink" href="#4-provision-with-one-script" title="Permanent link">&para;</a></h2>
+<p>From the lab/kit root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
+</code></pre></div>
+<p>The default groups are <strong><code>rg-aetherion</code></strong> and <strong><code>rg-aetherion-loadgen</code></strong>.
+The script checks prerequisites, registers providers, deploys infrastructure/application, configures <strong>trusted HTTPS</strong> and the <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> telemetry dashboard</strong>, then validates.
+A failed stage is not readiness; <code>-SkipValidate</code> is explicitly unverified.
+It does <strong>not</strong> create an <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr>: you create that yourself in Challenge 1, after connecting your agent.</p>
+<p>For a read-only resource/capacity check first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span> <span class="n">-PreflightOnly</span>
+</code></pre></div>
+<p>This does not create resources, register providers or write environment state.
+Quota/SKU listings do not guarantee allocation, portal eligibility or venue network access.</p>
+<p><strong>While provisioning, read <a href="../overview/">Meet Aetherion</a>.</strong>
+After success, retain the printed <strong>Ops Center HTTPS URL</strong>, <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard URL</strong>, app group and <strong>actual alert name</strong>.
+New environments use <code>aetherion-major-incident</code>; attached older environments retain their real names.</p>
+<div class="admonition warning">
+<p class="admonition-title">Protect state and leave cleanup to your facilitator</p>
+<p>Local state contains database credentials/<abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> keys; never commit, paste or share it.
+The scripts isolate their kubeconfig and reject a different selected subscription.
+Attendees do not tear down or broaden the agent to subscription/node-group <abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> access.</p>
+</div>
+<h2 id="if-a-stage-fails">If a stage fails<a class="headerlink" href="#if-a-stage-fails" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Fix the printed error, then <strong>rerun the same provisioning command</strong>. Saved settings and names are reused; it does not create another suffixed environment.</li>
+<li>Missing access/providers/quota, blocked policy, unavailable regional capacity or registry access: involve the facilitator. Use only an approved alternate region/SKU.</li>
+<li>
+<p>No local state but groups already exist: <strong>do not overwrite credentials</strong>. Recover explicitly:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">attach-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span> <span class="n">-ResourceGroup</span> <span class="s2">"rg-aetherion"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+</li>
+<li>
+<p>HTTPS, <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard import or telemetry validation failing: resolve it before C1, rather than treating HTTP fallback as setup success.</p>
+</li>
+</ul>
+<details class="info">
+<summary>Architecture and deeper help</summary>
+<p><a href="../../reference/architecture/">Architecture</a> explains the independent Ops Center/API front doors.
+<a href="../../reference/commands/">Commands</a> lists recovery entry points.
+<a href="../../reference/troubleshooting/">Troubleshooting</a> covers common failures.</p>
 </details>
+<div class="admonition success">
+<p class="admonition-title">Ready means validation passed</p>
+<p><a class="md-button md-button--primary" href="../overview/">Meet Aetherion →</a></p>
+</div>
 
 
 

@@ -1642,6 +1642,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#d3-live-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D3 · Create your SRE Agent Live Report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d4-schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D4 · Verify the daily health-check task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#e-reader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1671,6 +1693,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="G · Ask the agent / start a thread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#download-generated-report-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download generated report files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1868,6 +1907,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#d3-live-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D3 · Create your SRE Agent Live Report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d4-schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D4 · Verify the daily health-check task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#e-reader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1897,6 +1958,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="G · Ask the agent / start a thread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#download-generated-report-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download generated report files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2015,12 +2093,13 @@ links back to the exact procedures below, so you never have to guess where a
 button is.</p>
 <div class="admonition info">
 <p class="admonition-title">Portal UI may vary</p>
-<p>Azure portal labels and blades occasionally move. When a screen differs from a
-step here, follow the matching step in the linked official doc. The flow
-is the same. Keep the <a href="https://portal.azure.com">Azure portal</a> open in one tab
-and this page in another.</p>
+<p>Agent creation below uses the dedicated <strong><a href="https://sre.azure.com/">Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent portal</a></strong>.
+Keep the <strong><a href="https://portal.azure.com">Azure portal</a></strong> for resource IAM, <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> and
+<abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> checks. Its blades and the dedicated agent portal do not always
+use the same buttons; do not mix the two creation flows. Challenge help
+sections link to the relevant procedure here.</p>
 </div>
-<p>Everything in this hack uses the same defaults:</p>
+<p>Use the names printed by your provisioning script. The NanoHack defaults are:</p>
 <table>
 <thead>
 <tr>
@@ -2030,28 +2109,32 @@ and this page in another.</p>
 </thead>
 <tbody>
 <tr>
-<td>Resource group</td>
-<td><code>rg-aetherion-microhack-&lt;suffix&gt;</code> (your unique name)</td>
+<td>Subscription</td>
+<td>One dedicated subscription per attendee</td>
+</tr>
+<tr>
+<td>App resource group</td>
+<td><code>rg-aetherion</code></td>
 </tr>
 <tr>
 <td>Region</td>
-<td><code>swedencentral</code></td>
+<td>Facilitator-approved; default <code>swedencentral</code></td>
 </tr>
 <tr>
 <td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> cluster</td>
-<td><code>aetherion-aks</code> (namespace <code>aetherion</code>)</td>
+<td>Saved <code>aksName</code>; namespace <code>aetherion</code></td>
 </tr>
 <tr>
 <td><abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</td>
-<td><code>aetherion-sre-agent</code></td>
+<td>Your short, unique name, for example <code>sre-alex-7c2f</code></td>
 </tr>
 </tbody>
 </table>
 <div class="admonition note">
-<p class="admonition-title">Your resource group name is unique</p>
-<p>Provisioning always creates <code>rg-aetherion-microhack-&lt;suffix&gt;</code> (for example
-<code>rg-aetherion-microhack-a7c3</code>) and <strong>prints the exact name</strong> at the end.
-Wherever this guide says the resource group, use <strong>your</strong> suffixed name.</p>
+<p class="admonition-title">Use your actual environment</p>
+<p>Different subscriptions can each have <code>rg-aetherion</code>. An explicitly attached
+legacy environment may keep its older name. Use the exact app group, cluster,
+workspace and URLs in your local state, never another attendee's resources.</p>
 </div>
 <hr />
 <h2 id="a-sign-in">A · Sign in to the Azure portal<a class="headerlink" href="#a-sign-in" title="Permanent link">&para;</a></h2>
@@ -2061,7 +2144,7 @@ Wherever this guide says the resource group, use <strong>your</strong> suffixed 
 <li>Confirm the correct directory/subscription: select your avatar (top-right) →
    <strong>Switch directory</strong> if you have more than one.</li>
 <li>In the top search bar, type your resource group name
-   (<code>rg-aetherion-microhack-&lt;suffix&gt;</code>) and open it. Pin it (the star icon) so it's
+   (default <code>rg-aetherion</code>) and open it. Pin it (the star icon) so it's
    one click away all day.</li>
 </ol>
 <hr />
@@ -2074,76 +2157,294 @@ incident.</p>
    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$st</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="p">./</span><span class="n">scripts</span><span class="p">/.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$st</span><span class="p">.</span><span class="n">httpsUrl</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$st</span><span class="p">.</span><span class="n">httpsUrl</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"http://</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">gatewayIp</span><span class="p">)</span><span class="s2">/"</span> <span class="p">}</span>
 </code></pre></div></li>
-<li>Open that URL (HTTPS if configured). Let the page settle. The flight board,
+<li>Open the saved HTTPS URL. If it is missing, setup is not ready: resolve HTTPS
+   with your facilitator instead of treating HTTP as completion. The flight board,
    service tiles and operational-risk gauge should all render.</li>
-<li><strong>Healthy reference:</strong> every service tile is green and the risk gauge is low.
+<li><strong>Healthy reference:</strong> overall status is operational, every service tile is green
+   and the risk gauge is low.
    This is what you compare against when something breaks.</li>
 </ol>
 <hr />
 <h2 id="c-grafana">C · Open <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> and sign in<a class="headerlink" href="#c-grafana" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the portal search bar, type <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></strong> and open <strong>Azure Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></strong>
-   → the <code>aetherion</code> workspace → <strong>Endpoint</strong> URL.</li>
+<li>Open the <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard</strong> link printed by provisioning. The normal path
+   is <strong>Azure Managed <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></strong>; any Portal <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> comparison is separately gated.</li>
 <li>Sign in with your Azure account (single sign-on). If prompted for access, you
    need at least <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> Viewer</strong> on the workspace.</li>
-<li>Open the <strong>Aetherion</strong> dashboard. Confirm data is flowing in two panels:
-   <strong><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr></strong> (pods / CPU) and <strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr></strong> (requests / latency).</li>
+<li>Open the <strong>Aetherion</strong> dashboard. It has 13 data panels; check that the resource
+   selection is yours and baseline data is flowing, including <strong><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr></strong> and
+   <strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr></strong>. Missing panels need repair, not a completion tick.</li>
 </ol>
+<p>This provisioned telemetry dashboard is <strong>not</strong> Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent Live Reports.
+You create your native report yourself in <a href="#d3-live-report">D3</a>, after agent setup.</p>
 <hr />
 <h2 id="d-create-agent">D · Create the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent<a class="headerlink" href="#d-create-agent" title="Permanent link">&para;</a></h2>
 <p>Do this once, in Challenge 1. <strong>Creating</strong> the agent and <strong>setting it up</strong> are two
 separate steps. Create alone grants no access to your app.</p>
 <ol>
-<li>In the portal search bar, type <strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong> and select it.</li>
-<li>Select <strong>Create</strong>.</li>
-<li>On <strong>Basics</strong>, set:<ul>
-<li><strong>Subscription:</strong> your subscription.</li>
-<li><strong>Resource group:</strong> your provisioned group (<code>rg-aetherion-microhack-&lt;suffix&gt;</code>).</li>
-<li><strong>Name:</strong> <code>aetherion-sre-agent</code>.</li>
-<li><strong>Region:</strong> the closest supported region (e.g. <code>swedencentral</code>).</li>
-<li><strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>:</strong> choose <strong>Create new</strong>. The agent provisions its own
-  App Insights + <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> for <em>its own</em> telemetry. This is separate from
-  the app's <code>aetherion-law</code> / <code>aetherion-appi</code>.</li>
-<li><strong>Model provider:</strong> <strong>Azure OpenAI</strong> is a good default (lower cost, stays in
-  the EU data boundary).</li>
-</ul>
-</li>
-<li>Leave the default <strong><abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr></strong> option so the agent gets its own identity.</li>
-<li>Select <strong>Review + create</strong> → <strong>Create</strong> and wait for deployment to finish.</li>
-<li>Open the resource and confirm the chat/console loads.</li>
+<li>Open <strong><a href="https://sre.azure.com/">https://sre.azure.com/</a></strong> and sign in to your
+   workshop directory. An existing <code>az login</code> does not sign this browser in.
+   Select <strong>Create agent</strong>.</li>
+<li>In <strong>Basics</strong>, open <strong>Subscription</strong> and explicitly select your allocated
+   subscription. Match its name to the subscription ID in your allocation or
+   provisioning output; do not accept whichever subscription is selected first.</li>
+<li>Wait for the resource-group list to reload. Open <strong>Select an existing resource
+   group</strong> and select <strong><code>rg-aetherion</code></strong>, or your explicitly attached app group.
+   Do not select <strong>Create new</strong>, <code>NetworkWatcherRG</code>, the load-generator group,
+   an <code>MC_...</code> node group or an <code>MA_...</code> monitoring-managed group. If your app group
+   is missing, verify the subscription and provisioning result before continuing.</li>
+<li>Enter <strong>Agent name</strong>, for example <code>sre-alex-7c2f</code>. Its <strong>first 15 characters must
+   be unique and different from the resource group's</strong>. Choose <strong>Region</strong>:
+   the facilitator-certified region, normally <strong>Sweden Central</strong>.</li>
+<li>After selecting the region, explicitly select <strong>Azure OpenAI (1x)</strong> under
+   <strong>Model provider</strong> and check <strong>Covered by EU Data Boundary commitments</strong>.
+   The current UI also offers <strong>OpenAI (1x)</strong> marked <strong>Preferred</strong>. That is a
+   different option: do not leave it selected or select Anthropic for this lab.</li>
+<li>Keep <strong>User-assigned <abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr> → Create new</strong> and
+   <strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> → Create new</strong>. Check <strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> region</strong>
+   matches the approved region. These new agent telemetry resources are separate
+   from the application's <code>aetherion-law</code> and <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>.</li>
+<li>Select <strong>Next</strong> to reach <strong>Review + create</strong>. Check the agent name, region,
+   subscription and app group. Use <strong>Back</strong> to correct any mismatch, then
+   select <strong>Create</strong>. Review the provider's pricing/data handling before creation;
+   the review summary does not repeat every provider detail.</li>
+<li>On <strong>Deploy</strong>, wait for <strong>Deployment succeeded</strong>, including
+   <strong>Warming up your agent → Agent Site · Succeeded</strong>. Select
+   <strong>Set up your agent</strong>. Creating the resource is not completion:
+   connect the app sources in D2 before asking for a baseline.</li>
 </ol>
 <p>Reference: <a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up">Create and set up</a>
 · <a href="https://learn.microsoft.com/en-us/azure/sre-agent/complete-setup">Complete your setup</a></p>
 <hr />
 <h2 id="d-setup">D2 · Set up your agent: connect context<a class="headerlink" href="#d-setup" title="Permanent link">&para;</a></h2>
-<p>In the agent, run <strong>Set up your agent</strong> (<strong>Full setup</strong>) and connect three sources:</p>
+<p>After <strong>Set up your agent</strong>, change <strong>Setup mode</strong> from the default
+<strong>Quickstart</strong> to <strong>Full setup</strong>. The data-source cards have these buttons:</p>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Button</th>
+<th>Use in this lab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code</td>
+<td><strong>Connect repositories</strong></td>
+<td>Your private application-template copy</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><strong>Connect logs</strong></td>
+<td>The application's saved <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> workspace</td>
+</tr>
+<tr>
+<td>Azure resources</td>
+<td><strong>Add resources</strong></td>
+<td><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> on the app resource group only</td>
+</tr>
+<tr>
+<td>Incidents</td>
+<td><strong>Connect platform</strong></td>
+<td>Configure in Challenge 4, not during the baseline</td>
+</tr>
+<tr>
+<td>Knowledge files</td>
+<td><strong>Add file</strong></td>
+<td>Optional Extra A, not required here</td>
+</tr>
+</tbody>
+</table>
 <ol>
-<li><strong>Code</strong> → <strong>GitHub</strong> → sign in → add <strong>your copy</strong> of <code>aetherion-airops-platform</code>
-   (used for change correlation in Challenge 3).</li>
-<li><strong>Logs</strong> → <strong><abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> Workspace</strong> → pick the app's <strong><code>aetherion-law</code></strong>
-   (not the agent's own auto-created workspace).</li>
-<li><strong>Azure resources</strong> → set the scope to <strong>Resource group</strong>, select <strong>only your
-   app resource group</strong>, and pick the <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> permission level.</li>
+<li><strong>Code → Connect repositories</strong> opens <strong>Add repositories</strong>.
+   On <strong>Connection</strong>, keep <strong>GitHub</strong> selected and enter the full
+   <strong>Repository URL</strong> of <strong>your private template-created app copy</strong>, not the lab
+   repository. The source template is
+   <a href="https://github.com/abengtss-max/aetherion-airops-platform">aetherion-airops-platform</a>.
+   Connection controls appear after the URL is entered. Review the settled
+   credential-scope banner before signing in. If it says <strong>All repositories in
+   github.com</strong> or includes unrelated repositories, do not approve OAuth.
+   Use the selected-repository token steps below instead.
+   <strong>Next</strong> stays disabled while authentication is incomplete. After connection,
+   select <strong>Next</strong> to reach <strong>Add repositories</strong>. Keep exactly your app-copy URL,
+   confirm its display name, and select <strong>Save</strong>. Wait for indexing to complete;
+   authentication alone does not establish a usable knowledge source.</li>
+<li><strong>Logs → Connect logs → <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> Workspace → Next</strong>.
+   Enter a connector name such as <strong><code>aetherion-app-logs</code></strong>: spaces are not
+   accepted. Explicitly select your subscription, app resource group and
+   <strong><code>aetherion-law</code></strong>, not the new <code>workspace...</code> created for the agent.
+   Keep the agent's existing user-assigned <strong>Managed identity</strong>. Select
+   <strong>Next</strong>, check <strong>Review + add</strong>, then <strong>Add connector</strong>. Wait for creation
+   to finish; the card should show <strong>1 log provider</strong>.</li>
+<li><strong>Azure resources → Add resources → Resource group → Next</strong>.
+   In <strong>Select resource groups</strong>, verify the subscription filter and check
+   <strong>only the app resource group</strong>, not <strong>Select all</strong>, the load group,
+   <code>MC_...</code>, <code>MA_...</code> or <code>NetworkWatcherRG</code>. Select <strong>Next</strong>.
+   In <strong>View agent permissions</strong>, keep the <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> permission level, not
+   <strong>Privileged</strong>. Review the bundled roles, then <strong>Add resource group</strong> and
+   wait for role assignments to complete. The picker lists only groups where
+   you can grant access; if your app group is absent, ask the facilitator to
+   check your allocation rather than choosing a different group.</li>
+<li>Confirm all three app sources are connected before selecting
+   <strong>Done and go to agent</strong>. <strong>Skip</strong> the optional first-use tour. In
+   <strong>Settings → General</strong>, verify <strong>Agent mode: Review</strong>, <strong>Model provider:
+   Azure OpenAI</strong>, the subscription ID and app group. Use <strong>New chat</strong> for the
+   baseline. A completed creation screen or entered repository URL alone does
+   not establish source access.</li>
 </ol>
+<details class="question">
+<summary>GitHub requests all repositories: connect only your private app copy</summary>
+<ol>
+<li>In GitHub, open
+   <a href="https://github.com/settings/personal-access-tokens/new">New fine-grained personal access token</a>.
+   Choose a short expiration covering the lab and your account as resource owner.</li>
+<li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong> and select
+   <strong>only your private application copy</strong>.</li>
+<li>Under <strong>Repository permissions</strong>, grant <strong>Contents: Read-only</strong>.
+   <strong>Metadata: Read-only</strong> is included automatically. Do not add write
+   permissions or organization/account permissions.</li>
+<li>Generate the token. In the agent's <strong>Connection</strong> step, choose
+   <strong>Personal access token (PAT)</strong>, enter it directly in <strong>Provide PAT</strong>,
+   then select <strong>Connect</strong>. Never paste the token into chat or a repository.</li>
+<li>After authentication succeeds, select <strong>Next</strong>, keep only your private
+   app-copy URL in <strong>Add repositories</strong>, and select <strong>Save</strong>. Do not use
+   <strong>Add repository</strong> to include other sources.</li>
+<li>Revoke the token after the workshop. If authentication fails, ask the
+   facilitator to diagnose it; do not widen repository access or use a
+   package-publishing credential.</li>
+</ol>
+</details>
+<div class="admonition warning">
+<p class="admonition-title">Do not use the broad token shortcut</p>
+<p>The portal warns that everyone with access to this agent can use the
+connection's granted account permissions. Its <strong>Don't have a token? Generate
+one</strong> shortcut currently requests a <strong>classic <code>repo</code> token</strong>, not the
+selected-repository read-only token above. Do not use that shortcut.
+Connections are stored per GitHub domain; the fine-grained token itself must
+enforce the repository boundary. A source-reading connection does not
+require the C6 write-back permissions.</p>
+</div>
 <div class="admonition warning">
 <p class="admonition-title">Scope the agent to the app resource group only</p>
 <p>Do <strong>not</strong> choose <em>Subscription</em> or <em>Management group</em> scope. Resource-group
 scope keeps the agent focused on just this application.</p>
 </div>
+<div class="admonition note">
+<p class="admonition-title"><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> is a portal permission preset</p>
+<p>The current <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> screen proposes eight roles, including Kubernetes
+reader/cluster-user and <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> roles, not just the single Azure
+<strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> role. It also lists <strong>HDInsight Cluster Operator</strong>, which can
+modify HDInsight configurations. Together with the agent's initial
+<strong>Monitoring Contributor</strong>, this is not a strictly read-only identity.
+Keep the target app-group-only, do not choose <strong>Privileged</strong>, and explicitly
+require <strong>no changes</strong> during C1-C2. Raise unexpected roles or writes with
+the facilitator; do not broaden access to cure missing data.</p>
+</div>
 <blockquote>
 <p><strong>Knowledge</strong> is connected later, in Extra A, not here.</p>
 </blockquote>
 <hr />
-<h2 id="e-reader">E · Give the agent read-only (<abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr>) access<a class="headerlink" href="#e-reader" title="Permanent link">&para;</a></h2>
-<p>The <strong>Set up your agent</strong> wizard (section D2) already grants this. Do it manually
-here only if you skipped the wizard's <em>Azure resources</em> step. <abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> lets the agent
-<em>see</em> the resource group; in <strong>Review</strong> mode it still asks before any change.</p>
+<h2 id="d3-live-report">D3 · Create your <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr><a class="headerlink" href="#d3-live-report" title="Permanent link">&para;</a></h2>
+<p>Do this in Challenge 1, <strong>after</strong> connecting the agent and recording healthy
+measurements in a normal chat.</p>
 <ol>
-<li>Open your <strong>resource group</strong> (<code>rg-aetherion-microhack-&lt;suffix&gt;</code>) → <strong>Access control (IAM)</strong>.</li>
+<li>Open your agent → <strong>Live reports → New report</strong> (the plus-icon button).
+   This opens a separate <strong>New live report</strong> authoring chat and discovers
+   data sources. If <strong>Report focus</strong> offers generic choices, type the
+   <a href="../../challenges/01-onboard-and-baseline/#suggested-prompt">C1 report prompt</a>
+   into <strong>Chat input</strong> and select <strong>Send</strong> instead.</li>
+<li>The agent checks available tools. Review the proposed tools and behavior;
+   allow only expected <strong>read-only app data</strong>. Creating a report does not add
+   connectors or grant data access. If a required source is missing, repair the
+   connection with the facilitator; do not broaden scope or invent data.
+   In <abbr title="Gates supported Azure mitigation actions on human approval; not a universal GitHub/MCP/sandbox write barrier.">Review mode</abbr>, saving can show <strong>SaveReport</strong> with the report name,
+   <code>htmlPath</code> and <code>allowedTools</code>. For this report, verify the expected
+   <strong>Aetherion Operations Baseline</strong> name and the read-only Azure Monitor
+   workspace-query tool, then <strong>Allow once</strong>. This approves that report save
+   and its declared data tool, not arbitrary future writes.</li>
+<li>Wait for <strong>Aetherion Operations Baseline</strong> to save and appear in the gallery.
+   Return to <strong>Live Reports</strong> and open its tile. A normal chat answer, PDF or
+   <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard is not a saved native report.</li>
+<li>Check your subscription/app group, sources, service filters, <strong>last 30 minutes</strong>
+   and retrieval timestamps. Verify request volume, failure rate and p95 duration
+   by service against <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>/App Insights over the same window. Optional
+   <abbr title="One running copy (pod) of a service; more replicas share the load.">replica</abbr> data must come from an available read-only tool, not a guess.</li>
+<li>Select <strong>Reload</strong> to bypass the short-lived connector cache and request current
+   data. Verify at least two measured values, not just the presence of charts.
+   Empty, stale or failed sections do not prove a healthy baseline.
+   Match the exact UTC window and displayed precision. Recently ingested samples
+   can increase counts after a snapshot; record retrieval times and investigate
+   differences rather than claiming exact agreement.
+   Keep exact failure counts visible. A positive failure rate below the shown
+   precision must read <strong>&lt;0.001%</strong> (or equivalent), not <strong>0.000%</strong>. If the
+   generated report rounds real failures to zero, use <strong>Edit in chat</strong> to
+   correct the formatter, save a new version and reload the same report.</li>
+<li>Save the report link and timestamped healthy measurements. <strong>Report versions
+   retain layout/configuration, not past data</strong>. Later challenges reload this
+   same report and compare with your separately preserved C1 baseline.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">If the console says Failed to load agent site</p>
+<p>Select <strong>Back to home</strong> and reopen the <strong>existing</strong> agent once. If it still
+fails, give the facilitator the displayed <strong>Resource ID</strong> and <strong>Session ID</strong>.
+Follow the screen's network check for <strong><code>*.azuresre.ai</code></strong> with your network
+administrator. A successful ARM deployment or shell HTTP check does not
+prove the browser console loads. Do not recreate the agent, widen roles,
+disable browser/TLS protections or use the bare endpoint as a substitute.
+Resolve console access before claiming report Reload or approval success.</p>
+</div>
+<p>To change the report, select <strong>Edit in chat</strong> and describe the edit.
+Keep the normal baseline chat's <strong>08:00 UTC</strong> health-check schedule separate:
+do not schedule report authoring, rebuilding or continuous model-based refresh.</p>
+<p>You need read/write access on the agent and access to its connected sources.
+Sharing the link grants no access. <strong>Download HTML</strong> produces a static sanitized
+snapshot; handle it as operational data, not a live replacement or the C6 PDF.</p>
+<p>Creating/updating consumes active-flow AAUs. A connector-only refresh does not;
+model-assisted analysis on refresh does, and underlying query charges can still
+apply. Avoid automatic model loops.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Live Reports (preview)</a></p>
+<hr />
+<h2 id="d4-schedule">D4 · Verify the daily health-check task<a class="headerlink" href="#d4-schedule" title="Permanent link">&para;</a></h2>
+<p>Create this task from the <strong>normal baseline chat</strong>, not the report-authoring
+chat. Ask for the read-only app health check daily at <strong>08:00 UTC</strong>, with no
+resource changes or report regeneration.</p>
+<ol>
+<li>Select <strong>Automation → Scheduled tasks</strong>. Find your health-check task and
+   confirm <strong>Status: On</strong>.</li>
+<li>Open its name, then <strong>Edit task</strong> to inspect <strong>Task details</strong>, <strong>Frequency:
+   Daily</strong>, <strong>Message grouping for updates: Use same chat thread</strong> and <strong>Agent
+   autonomy level: Review</strong>. The details must identify your app scope and
+   explicitly forbid changes and report rebuilding.</li>
+<li>Check the offset beside <strong>Time of day</strong>. The editor and list display browser
+   local time: <strong>09:00 at GMT+1</strong> is <strong>08:00 UTC</strong>, not a schedule error.
+   Do not change the UTC target to match the local display. Ask the normal chat
+   to confirm cron <code>0 8 * * *</code> and the next execution at <code>08:00:00Z</code>.</li>
+<li>If only inspecting, select <strong>Cancel</strong>, not <strong>Save</strong>.</li>
+<li>To smoke-test execution, select <strong>Run task now</strong> once. Inspect the execution's
+   <strong>Run status</strong> and linked normal chat for actual read-only results; a trigger
+   acknowledgment alone does not prove that the health check completed.
+   This manual trigger runs immediately, outside the daily time. Do not change
+   the recurring schedule just because the agent notes that difference.</li>
+</ol>
+<p>The local verifier separately checks an Active daily task, a bound chat and
+its next <strong>08:00 UTC</strong> execution. You attest the task's prompt/chat purpose.
+A manual run does not prove that tomorrow's timed trigger has fired. Scheduled
+agent health checks consume active-flow AAUs; they are not connector-only Live
+Report refreshes.</p>
+<hr />
+<h2 id="e-reader">E · Give the agent read-only (<abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr>) access<a class="headerlink" href="#e-reader" title="Permanent link">&para;</a></h2>
+<p>The <strong>Set up your agent</strong> wizard (section D2) grants its <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> preset</strong>.
+The manual assignment below grants only the single Azure <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> role:
+it is sufficient for ARM resource inventory, but not a replacement for the
+wizard's Kubernetes/log-access bundle. Use D2 to finish those connections.
+Review approval applies to supported Azure mitigation actions, not every
+external write.</p>
+<ol>
+<li>Open your <strong>app resource group</strong> → <strong>Access control (IAM)</strong>.</li>
 <li>Select <strong>Add</strong> → <strong>Add role assignment</strong>.</li>
 <li><strong>Role:</strong> search and pick <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong>.</li>
-<li><strong>Members:</strong> choose <strong>Managed identity</strong> → select the <code>aetherion-sre-agent</code>
-   identity.</li>
+<li><strong>Members:</strong> choose <strong>Managed identity</strong> → select your agent's documented
+   action identity, not an unrelated identity with a similar name.</li>
 <li>Select <strong>Review + assign</strong>.</li>
 <li>Back in the agent, ask it to <em>"list the resources in the resource group and
    summarise the application"</em> to confirm scope.</li>
@@ -2152,20 +2453,38 @@ here only if you skipped the wizard's <em>Azure resources</em> step. <abbr title
 <p class="admonition-title">Permissions vs. run mode</p>
 <p>Creating and setting up the agent grants its identity <strong>Monitoring Contributor</strong>
 plus a reader bundle, so the identity is <em>not</em> strictly read-only. The
-guarantee that it won't change anything without you comes from the <strong>Review</strong>
-run mode (section F), not from the role.</p>
+Review governs supported Azure mitigation writes (section F). External
+GitHub/MCP/sandbox writes need separate permissions and tool policies.
+In the read-only investigation, explicitly require <strong>no changes</strong>.</p>
 </div>
 <p>Reference: <a href="https://learn.microsoft.com/en-us/azure/sre-agent/manage-permissions">Manage roles and permissions</a></p>
 <hr />
 <h2 id="f-run-mode">F · Set the run mode (Review vs Autonomous)<a class="headerlink" href="#f-run-mode" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open the <strong><code>aetherion-sre-agent</code></strong> resource → <strong>Settings</strong> (or the run-mode
-   control in the agent console).</li>
-<li><strong>Review</strong> (default): the agent proposes a plan and waits for your approval
-   before any write. Use this for Acts I-III.</li>
+<li>In your agent console, open <strong>Settings → General</strong>.</li>
+<li>Beside <strong>Agent mode</strong>, select <strong>Edit</strong>. Open the <strong>Agent mode</strong> dropdown,
+   choose <strong>Review</strong> or <strong>Autonomous</strong>, then <strong>Save</strong>.</li>
+<li>Wait until <strong>General → Agent mode</strong> shows the saved value. Saving is
+   asynchronous: the editor can close while the old mode remains visible,
+   editing is disabled and the notification still shows the change in
+   progress. Do not repeat <strong>Save</strong> while it is pending. Do not change
+   <strong>Agent permissions level</strong> or <strong>Model provider</strong> to switch modes.
+   In VS Code, keep the integrated-browser tab visible while using these
+   controls. A hidden tab can make otherwise valid controls unavailable;
+   foreground the existing tab rather than forcing hidden elements.
+   If normal controls remain unavailable after a dialog closes, reload that
+   same visible agent page once. Reload discards unsaved form entries. If that
+   does not restore the controls, open the same agent-console URL in a new
+   visible tab and wait for loading to finish. Inspect the saved state before
+   repeating a change or creating a duplicate plan; do not recreate the agent
+   or broaden permissions to repair a stale browser tab.</li>
+<li><strong>Review</strong> (default): supported Azure mitigation actions wait for approval when
+   a write is attempted, not when a plan is proposed. External GitHub/MCP/sandbox
+   writes require separate tool permissions/policies. Use Review in Acts I-II.</li>
 <li><strong>Autonomous:</strong> the agent executes approved classes of action without pausing.
    Only switch a <strong>specific, validated</strong> fault to Autonomous (Challenge 4).</li>
-<li>Changing run mode is approved by the <strong><abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent Administrator</strong> role.</li>
+<li>Scheduled tasks and response plans have their own autonomy settings; inspect
+   those separately. Changing run mode is approved by the <strong><abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent Administrator</strong> role.</li>
 </ol>
 <hr />
 <h2 id="g-ask">G · Ask the agent / start a thread<a class="headerlink" href="#g-ask" title="Permanent link">&para;</a></h2>
@@ -2174,14 +2493,33 @@ run mode (section F), not from the role.</p>
 <li>Type a specific question, for example <em>"Give an operational baseline for the
    <code>aetherion</code> namespace: services, ready <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>, dependencies, and check-in
    latency."</em></li>
-<li>When the agent proposes a <strong>write</strong> in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr>, it shows a plan with an
-   <strong>Approve / Reject</strong> prompt. Read the plan, because that plan is your approval
-   artifact, then decide.</li>
+<li>Read the proposed plan. For a supported Azure mitigation in <abbr title="Gates supported Azure mitigation actions on human approval; not a universal GitHub/MCP/sandbox write barrier.">Review mode</abbr>,
+   approval appears when the agent <strong>attempts the write</strong>, not merely when it
+   proposes a plan. Inspect the actual command and target before approving.</li>
+</ol>
+<p>For C6, wait for the parent to show <strong>Review</strong>, then select <strong>New chat</strong> for
+read-only reporting. Supply the preserved incident evidence; do not assume the
+existing incident handler inherited the parent's mode. Response plans and
+scheduled tasks have their own settings.</p>
+<h3 id="download-generated-report-files">Download generated report files<a class="headerlink" href="#download-generated-report-files" title="Permanent link">&para;</a></h3>
+<ol>
+<li>In the reporting chat, wait for the completed response with the generated
+   files. The tested portal renders them as <strong>named file buttons</strong>, not
+   ordinary browser links.</li>
+<li>Select the <strong>PDF filename button</strong> in that original conversation. The
+   portal supplies the thread context; a copied relative <code>/api/files/...</code>
+   path is not a complete download URL.</li>
+<li>Open the PDF and inspect every page, including its timeline. Download the
+   separate engineering RCA using its own file button.</li>
+<li>If a button fails, reopen the same conversation and retry once, then request
+   a fresh file. A file-route error is not proof of expired authentication;
+   never paste a token into a link, chat or repository to repair it.</li>
 </ol>
 <hr />
 <h2 id="h-write">H · Approve a write, or grant a narrow write role<a class="headerlink" href="#h-write" title="Permanent link">&para;</a></h2>
-<p>When a fix needs a change, you have two governed paths.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Approve it in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr></label><label for="__tabbed_1_2">Grant a scoped role</label></div>
+<p>Keep action approval and authorization separate. Granting a role does not
+approve a pending write, and approving an action does not grant missing access.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Approve it in <abbr title="Gates supported Azure mitigation actions on human approval; not a universal GitHub/MCP/sandbox write barrier.">Review mode</abbr></label><label for="__tabbed_1_2">Grant a scoped role</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <ol>
@@ -2189,23 +2527,38 @@ run mode (section F), not from the role.</p>
 <li>A plan on its own queues nothing. Tell the agent to <strong>apply</strong> it — the
    approval card appears when it attempts the write, not when it finishes
    thinking.</li>
-<li>Read the exact command on the card, then select <strong>Approve action</strong>.</li>
+<li>Read the exact command, target, risk and credential information, then
+   select <strong>Approve action</strong>. In the tested C3 Kubernetes flow, the card is
+   <strong>Execute kubectl set command</strong>, <strong>Medium risk / Kubernetes</strong>, with
+   <strong>RunKubectlWriteCommand</strong> details.</li>
+<li>Check <strong>Completed</strong> and inspect the output, then independently verify the
+   rollout, actual setting and post-change telemetry. Do not select a
+   persistent auto-approval option.</li>
 </ol>
 <p>The card states <strong>"Agent permissions will be used to complete this action."</strong>
-The write runs as the agent's own <abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr>, so the change is
-attributed in the <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> to the agent rather than to you. Your approval
-is recorded in the thread, not on the resource.</p>
+Completion states <strong>"The action was completed using agent permissions."</strong>
+This identifies the credential path, not necessarily the Kubernetes
+principal. Preserve the card and approval time: the agent's tool result
+may not expose the separate UI approval.</p>
+<p>Check Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> for ARM changes and Kubernetes audit evidence,
+where available, for Kubernetes data-plane changes. A configured managed
+identity, kubeconfig user label or tool executor ID alone does not establish
+the Kubernetes principal. Record it as <strong>unverified</strong> if audit evidence is
+unavailable; do not silently change <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> authentication to obtain a name.</p>
 <p>Best when you want a human decision on each change.</p>
 </div>
 <div class="tabbed-block">
 <ol>
-<li>Decide the <strong>narrowest</strong> role that covers the action (e.g. a write role on
-   the <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> cluster only, not the whole subscription).</li>
+<li>First inspect the actual authorization failure and authentication path.
+   A failed or unsupported preflight command is not proof that another role
+   is needed. The tested C3 action succeeded without an additional IAM grant.</li>
+<li>If a grant is required, decide the <strong>narrowest</strong> role and scope that cover
+   that specific action, not the whole subscription. Kubernetes
+   authorization also depends on the cluster's authentication/<abbr title="Role-Based Access Control — Azure's permission model; roles decide what an identity may do.">RBAC</abbr> setup.</li>
 <li>Open the target resource → <strong>Access control (IAM)</strong> → <strong>Add role
    assignment</strong> → pick the role → <strong>Managed identity</strong> →
-   <code>aetherion-sre-agent</code> → <strong>Review + assign</strong>.</li>
-<li>Best when the agent needs to reach something it currently cannot, rather
-   than when you want a decision point.</li>
+   your agent's action identity → <strong>Review + assign</strong>.</li>
+<li>Retry only the agreed action through the normal Review approval path.</li>
 </ol>
 </div>
 </div>
@@ -2213,9 +2566,9 @@ is recorded in the thread, not on the resource.</p>
 <div class="admonition note">
 <p class="admonition-title">On-behalf-of (<abbr title="On-behalf-of — the agent performs an action using your credentials after you approve it.">OBO</abbr>)</p>
 <p>The docs describe an <abbr title="On-behalf-of — the agent performs an action using your credentials after you approve it.">OBO</abbr> path where an action runs using <em>your</em> credentials.
-It is not available in this environment — attempts return <em>"<abbr title="On-behalf-of — the agent performs an action using your credentials after you approve it.">OBO</abbr> flow is not
-supported with CliInAdc enabled"</em>. Everything the agent does here runs as its
-own identity, which is why scoping that identity matters.</p>
+Availability depends on the tool/authentication path. Inspect the action
+card and relevant ARM/Kubernetes audit evidence to establish which identity executed the write; do not
+assume an older pilot's authentication behavior applies to your environment.</p>
 </div>
 <p>Reference: <a href="https://learn.microsoft.com/en-us/azure/sre-agent/security-overview">Security overview</a></p>
 <hr />
@@ -2272,9 +2625,21 @@ own identity, which is why scoping that identity matters.</p>
 <hr />
 <h2 id="l-consumption">L · Review agent consumption (AAUs)<a class="headerlink" href="#l-consumption" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the agent, open <strong>Settings → Agent Consumption</strong>.</li>
-<li>Break usage down by <strong>thread type</strong> (Chats, Incidents, Scheduled tasks,
-   Triggers) and by thread, to see where Azure Agent Units (AAUs) go.</li>
+<li>In the agent, open <strong>Build + configure → Monitor → Agent consumption</strong>.
+   <strong>Monitor</strong> is a navigation group, not the Azure Monitor resource.
+   For unresponsive integrated-browser controls, use the
+   <a href="#f-run-mode">existing-agent tab recovery</a>, not another deployment.</li>
+<li>Select the month, note <strong>Last updated</strong>, then <strong>Refresh</strong>. Use <strong>Thread type</strong>
+   to compare <strong>Chats</strong>, <strong>Incidents</strong>, <strong>Scheduled tasks</strong> and <strong>Triggers</strong>.
+   Under <strong>Consumption by thread</strong>, compare the <strong>AAUs</strong> column; <strong>Last active</strong>
+   and <strong>Status</strong> have separate filters.</li>
+<li>Keep the <strong>always-on flow</strong> separate from the displayed <strong>active flow</strong>
+   consumption and allocation. Whole-<abbr title="Azure Agent Unit — the consumption/billing unit for Azure SRE Agent usage.">AAU</abbr> figures do not establish the exact
+   cost of one report creation or Reload, nor prove zero refresh cost.</li>
+<li><strong>Download</strong> requests a usage export. If the integrated browser does not
+   produce a file, keep the visible values and timestamp, record the export as
+   unverified and ask the facilitator for a supported download path. Do not
+   disable browser protections or claim a download succeeded.</li>
 <li>Use only real figures from your environment or the official
    <a href="https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing">pricing &amp; billing doc</a>.
    Never invent rates or savings.</li>
@@ -2283,7 +2648,7 @@ own identity, which is why scoping that identity matters.</p>
 <h2 id="m-aks">M · Inspect <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> (pods, events, rollout)<a class="headerlink" href="#m-aks" title="Permanent link">&para;</a></h2>
 <p>You can let the agent do this, or check directly:</p>
 <ul>
-<li><strong>In the portal:</strong> resource group → <strong><code>aetherion-aks</code></strong> → <strong>Workloads</strong> →
+<li><strong>In the portal:</strong> app resource group → <strong>your saved <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> cluster</strong> → <strong>Workloads</strong> →
   select a deployment (e.g. <code>flight-ops</code>) → <strong>Pods</strong> and <strong>Events</strong>.</li>
 <li><strong>In your terminal</strong> (read-only):
   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">kubectl</span> <span class="n">get</span> <span class="n">pods</span> <span class="n">-n</span> <span class="n">aetherion</span>
@@ -2307,7 +2672,7 @@ own identity, which is why scoping that identity matters.</p>
 </ol>
 <hr />
 <h2 id="o-direct-apim">O · Compare direct-vs-<abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> (front-door problems)<a class="headerlink" href="#o-direct-apim" title="Permanent link">&para;</a></h2>
-<p>When clients fail but the backend looks healthy, the problem is at the <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr>:</p>
+<p>When clients fail but the backend looks healthy, the problem is at the <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Load env once</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$st</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="p">./</span><span class="n">scripts</span><span class="p">/.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2315,11 +2680,12 @@ own identity, which is why scoping that identity matters.</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Invoke-WebRequest</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">apimGatewayUrl</span><span class="p">)</span><span class="s2">/aetherion/api/status"</span> <span class="p">`</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="n">-Headers</span> <span class="p">@{</span> <span class="s1">'Ocp-Apim-Subscription-Key'</span> <span class="p">=</span> <span class="nv">$st</span><span class="p">.</span><span class="n">apimSubscriptionKey</span> <span class="p">}</span> <span class="n">-UseBasicParsing</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Direct to the service (bypasses APIM). If this is 200, the service is fine</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Invoke-WebRequest</span> <span class="s2">"http://</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">gatewayIp</span><span class="p">)</span><span class="s2">/api/status"</span> <span class="n">-UseBasicParsing</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Direct to the Ops Center (bypasses APIM). Inspect the body as well as HTTP status</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Invoke-RestMethod</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">httpsUrl</span><span class="p">.</span><span class="n">TrimEnd</span><span class="p">(</span><span class="s1">'/'</span><span class="p">))</span><span class="s2">/api/status"</span>
 </code></pre></div>
-<p>If <strong>direct</strong> returns 200 but <strong><abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr></strong> fails, the fault is an API Management
-policy, not the service.</p>
+<p>If direct returns healthy service data but <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> fails, investigate the edge
+independently. A direct HTTP 200 proves reachability, not that every service is
+healthy or that the edge fault's cause has already been established.</p>
 <hr />
 <p>Return to any challenge. Each one tells you exactly which of these procedures to
 run, in order.</p>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">NanoHack: one attendee, one dedicated subscription</title>
+  <desc id="desc">External k6 and partner APIs enter through APIM. The HTTPS Operations Center enters independently through Envoy Gateway. AKS uses immutable images, Redis and managed PostgreSQL. Grafana provides independent telemetry. Each attendee creates a native Live Report inside Azure SRE Agent in Challenge 1, saves and reloads it, then reuses it during later challenges.</desc>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#55b4ff"/></marker>
+    <marker id="purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#bf9fff"/></marker>
+    <marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#ff8794"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#edf5ff;font-size:17px}
+      .heading{font-size:24px;font-weight:bold}.label{font-size:19px;font-weight:bold}
+      .small{font-size:15px;fill:#c5d3e3}.box{fill:#152b43;stroke:#4c7ea8;stroke-width:2;rx:12}
+      .flow{fill:none;stroke:#55b4ff;stroke-width:3;marker-end:url(#blue)}
+      .signal{fill:none;stroke:#bf9fff;stroke-width:3;stroke-dasharray:7 5;marker-end:url(#purple)}
+      .alert{fill:none;stroke:#ff8794;stroke-width:3;stroke-dasharray:7 5;marker-end:url(#red)}
+    </style>
+  </defs>
+  <rect width="1200" height="690" rx="18" fill="#0b1725"/>
+  <text x="32" y="42" class="heading">NanoHack: one attendee, one dedicated Azure subscription</text>
+  <text x="32" y="69" class="small">App RG: rg-aetherion | external load RG: rg-aetherion-loadgen | known AKS/agent-managed groups separate</text>
+  <rect x="30" y="100" width="330" height="105" class="box"/>
+  <text x="50" y="130" class="label">Partner/mobile traffic + k6</text>
+  <text x="50" y="158">k6: pinned image, paired ACI group</text>
+  <text x="50" y="185" class="small">Independent peak-departure traffic</text>
+  <rect x="420" y="100" width="340" height="105" class="box"/>
+  <text x="440" y="130" class="label">API Management</text>
+  <text x="440" y="158">Subscription-key auth, routing, policy</text>
+  <text x="440" y="185" class="small">Edge can fail while board stays green</text>
+  <rect x="820" y="100" width="350" height="105" class="box"/>
+  <text x="840" y="130" class="label">HTTPS Operations Center</text>
+  <text x="840" y="158">Envoy Gateway + cert-manager</text>
+  <text x="840" y="185" class="small">Stable DNS + trusted TLS; bypasses APIM</text>
+  <path d="M360 151H415" class="flow"/>
+  <rect x="30" y="250" width="730" height="190" class="box"/>
+  <text x="50" y="281" class="label">AKS | namespace aetherion | immutable application image</text>
+  <text x="50" y="313">gateway aggregates the board and serves API paths</text>
+  <text x="50" y="345">flight-ops | crew-scheduling | booking | baggage | telemetry-ingest</text>
+  <text x="50" y="377">Redis stays in-cluster: cache/session dependency</text>
+  <text x="50" y="410" class="small">Node autoscaling + booking/crew HPAs | approved digest-pinned images</text>
+  <path d="M590 205V245" class="flow"/>
+  <path d="M995 205V226H700V245" class="flow"/>
+  <rect x="820" y="250" width="350" height="190" class="box"/>
+  <text x="840" y="281" class="label">Azure SRE Agent</text>
+  <text x="840" y="313">Attendee-created agent + Live Report</text>
+  <text x="840" y="345">App-RG Reader + narrow action roles</text>
+  <text x="840" y="377">Review / bounded Autonomous</text>
+  <text x="840" y="410" class="small">C1: save + Reload | reuse report in C2-C6</text>
+  <path d="M820 315H768" class="signal"/>
+  <rect x="30" y="485" width="340" height="130" class="box"/>
+  <text x="50" y="517" class="label">Managed PostgreSQL</text>
+  <text x="50" y="549">General Purpose Standard_D2ds_v5</text>
+  <text x="50" y="581" class="small">Cross-tier query/index recovery</text>
+  <path d="M200 440V480" class="flow"/>
+  <rect x="420" y="485" width="340" height="130" class="box"/>
+  <text x="440" y="517" class="label">Azure monitoring + alerting</text>
+  <text x="440" y="549">App Insights / app aetherion-law</text>
+  <text x="440" y="581" class="small">Container Insights + Prometheus + Sev1 rule</text>
+  <path d="M590 440V480" class="signal"/>
+  <path d="M760 520H995V448" class="alert"/>
+  <rect x="820" y="485" width="350" height="130" class="box"/>
+  <text x="840" y="517" class="label">Grafana telemetry dashboard</text>
+  <text x="840" y="549">13 Azure Monitor data panels</text>
+  <text x="840" y="581" class="small">Independent cross-check, not Live Reports</text>
+  <path d="M760 590H813" class="signal"/>
+  <text x="32" y="651" class="small">Blue: request/data flow | Purple: telemetry/control | Red: alert trigger | Facilitators verify cleanup and cost</text>
+  <text x="32" y="675" class="small">Fictional non-production operational platform, not safety-of-flight avionics. Local checks do not certify live behavior.</text>
+</svg>

@@ -808,10 +808,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -822,7 +844,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -833,7 +855,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -841,6 +863,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -848,6 +893,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1694,10 +1744,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -1708,7 +1780,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -1719,7 +1791,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -1727,6 +1799,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1734,6 +1829,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1760,92 +1860,63 @@
 <h1 id="challenge-2-detect-and-investigate-without-touching-production">Challenge 2 · Detect and Investigate Without Touching Production<a class="headerlink" href="#challenge-2-detect-and-investigate-without-touching-production" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Challenge 02 of 06 · Act II: Human-Guided Operations</p>
-<p><strong>Time:</strong> ~40 min · <strong>Run mode:</strong> Review · <strong>Access:</strong> read-only investigation</p>
+<p><strong>Run mode:</strong> Review · <strong>Task:</strong> read-only investigation</p>
 </div>
-<p><strong>Situation.</strong> Online check-in has slowed to a crawl. Requests that took milliseconds now take
-seconds, and the <strong>booking / check-in</strong> tile has gone amber just as traffic climbs toward a
-departure peak. Is check-in buckling under the surge, or did something change?</p>
-<p><strong>Mission.</strong> Confirm the slowdown from live signals and form a hypothesis for the likely cause,
-backed by at least two independent signals, <strong>without changing anything</strong>. Challenge 3 fixes it.</p>
-<div class="admonition example">
-<p class="admonition-title">Start this challenge</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">2</span>
+<h2 id="goal">Goal<a class="headerlink" href="#goal" title="Permanent link">&para;</a></h2>
+<p>Check-in has slowed during a departure surge. Establish the likely cause from <strong>two independent signals</strong>, without changing production. Challenge 3 recovers this same incident.</p>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">2</span>
 </code></pre></div>
-<p>Give it two or three minutes. Latency climbs from milliseconds to seconds and stays there, while
-every request still succeeds, which is itself a clue.</p>
-</div>
-<h3 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h3>
+<p>Allow the board and telemetry to show the sustained slowdown; successful requests can still be slow.</p>
+<h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Confirm the symptom.</strong> Compare check-in latency now with your Challenge 1 baseline, using the Operations Center and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>.</li>
-<li><strong>Correlate read-only.</strong> Have the agent line up <code>booking</code> request duration against CPU, <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>, dependency calls and load.</li>
-<li><strong>Record your hypothesis.</strong> Capture the likely cause, the two signals behind it, and the recovery you would propose. Do not perform it.</li>
+<li>Open <strong>Live Reports → Aetherion Operations Baseline</strong> in your <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent and select <strong>Reload</strong>. Compare <code>booking</code> latency with your <strong>saved C1 healthy measurements</strong>, using equivalent time windows. Cross-check the change in the Operations Center and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>/App Insights.</li>
+<li>Ask Aria to correlate duration, CPU, <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>, dependencies, load and recent changes.</li>
+<li>Record a likely cause, two supporting signals and a proposed recovery. <strong>Do not apply it.</strong></li>
 </ol>
 <p><img alt="Challenge 2 storyboard: Sam and Aria detect and investigate the incident read-only" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-2.webp" /></p>
-<h3 id="suggested-prompt">Suggested prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h3>
+<h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
 <div class="admonition quote">
 <p class="admonition-title">Paste into the agent chat</p>
-<p>Check-in has slowed to a crawl. Investigate read-only and tell me the most likely cause,
-with the evidence behind it. Change nothing.</p>
-</div>
-<p>That is deliberately thin, as it would be at 18:12. The first answer will be broad. Push back, and notice
-which follow-up moves it forward: that is the skill this challenge teaches.</p>
-<h3 id="success-criteria">Success criteria<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h3>
-<ul>
-<li>You have confirmed the slowdown and can name the affected service and user-facing path.</li>
-<li>You can name the most likely cause, backed by two independent signals, and separate the surge from <strong>the change that caused it</strong>.</li>
-<li>You made no change to production.</li>
-</ul>
-<div class="admonition success">
-<p class="admonition-title">Verify your work</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Check-in has slowed to a crawl. Investigate read-only and give the most likely
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cause with supporting evidence. Change nothing.
 </code></pre></div>
 </div>
+<h2 id="success-criteria">Done<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
+<p>You can distinguish the passenger surge from the causal change and defend your hypothesis with two signals.</p>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<div class="admonition success">
+<p class="admonition-title">Verify your work</p>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">2</span>
+</code></pre></div>
+Investigation quality and no-change behavior are self-attested.</p>
+</div>
+<h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
+<p><strong>Keep this investigation chat open for C3.</strong> Save the hypothesis, report window/UTC measurements, evidence and elapsed investigation time; it is not a memory-performance benchmark.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Start from the delta against your baseline, over the same time window.</li>
-<li>A starved service is <em>busy</em>. This one is not: CPU is low, nothing restarted, every request succeeds. It is <strong>waiting</strong> on something. What does <code>booking</code> call besides its database?</li>
-<li>Compare the live workload with what the repository's manifest declares. The gap is the finding.</li>
-<li>Still stuck? Ask: <em>"Analyze the check-in path read-only. Correlate <code>booking</code> duration with CPU, <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>, dependency call durations and load over the last 30 minutes, check recent rollouts, and compare the live workload with the repository manifest. Give the most likely cause with evidence. Change nothing."</em></li>
+<li>Compare the baseline delta, not unrelated time windows.</li>
+<li>High latency with low CPU suggests waiting, not saturation.</li>
+<li>Compare live configuration with the connected repository manifest.</li>
 </ul>
 </details>
 <details class="question">
 <summary>Stuck? Step by step</summary>
-<details class="note">
-<summary>Task 1 · Confirm the symptom</summary>
-<p>Open the <strong>Operations Center</strong> and note the <code>booking</code> tile's p95 and error rate, then the <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr></strong>
-dashboard for the same window. Compare with your baseline: milliseconds became seconds, yet nothing
-fails. A flat, elevated latency is rarely load.</p>
+<p>Ask for <code>booking</code> duration, dependency durations, CPU, <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr> and rollout history over the last 30 minutes.
+Then ask: “Summarize the likely cause, two independent signals and the least-disruptive proposed recovery in under 200 words. Do not remediate.”</p>
 </details>
-<details class="note">
-<summary>Task 2 · Correlate read-only</summary>
-<p>Paste the prompt above. Look for signals that disagree: latency up while CPU, <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr> and errors are
-normal. Something is being waited on, not overloaded. Then ask the agent to compare the running
-workload with the manifest in your connected repo. Stay read-only.</p>
-</details>
-<details class="note">
-<summary>Task 3 · Record your hypothesis</summary>
-<blockquote>
-<p>Summarise this investigation in under 200 words: the likely root cause, the two independent signals,
-and the least-disruptive recovery you would propose. Do not remediate.</p>
-</blockquote>
-<p>Keep this chat thread open for Challenge 3, or save it with <em>"save this to your knowledge"</em>.</p>
-<div class="admonition tip">
-<p class="admonition-title">Write down one number</p>
-<p>Note how many minutes passed between <code>start-challenge.ps1 2</code> and a defensible hypothesis. You will
-compare it with the agent's speed in Challenge 5.</p>
-</div>
-</details>
-</details>
+<details class="info">
+<summary>Reference</summary>
 <h3 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/deep-investigation">Run a deep investigation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/deep-investigation">Deep investigation</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/root-cause-analysis">Root cause analysis</a></li>
 </ul>
+</details>
 <div class="admonition success">
 <p class="admonition-title">Up next: controlled recovery</p>
-<p>With a defensible hypothesis, you recover check-in under approval.</p>
-<p><a class="md-button md-button--primary" href="../03-controlled-recovery/">Proceed to Challenge 3 · Controlled Recovery →</a></p>
+<p><a class="md-button md-button--primary" href="../03-controlled-recovery/">Challenge 3 · Controlled Recovery →</a></p>
 </div>
 
 

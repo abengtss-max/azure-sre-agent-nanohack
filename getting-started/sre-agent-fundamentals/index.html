@@ -1751,7 +1751,7 @@
 your live estate, investigates incidents like an experienced site reliability
 engineer, explains the likely root cause with evidence, and, with your approval or
 within guardrails you set, remediates. It reasons across every tier: containers
-(<abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>), the API <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr> (<abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr>), databases, caches, and the telemetry that ties
+(<abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>), the API <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr> (<abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr>), databases, caches, and the telemetry that ties
 them together, not just one service.</p>
 <h3 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1759,6 +1759,7 @@ them together, not just one service.</p>
 <li><strong>Investigates read-only</strong>: produces an evidence-backed root-cause hypothesis before anyone touches production.</li>
 <li><strong>Remediates safely</strong>: proposes a least-disruptive plan you approve, or acts autonomously within a bounded, <abbr title="Role-Based Access Control — Azure's permission model; roles decide what an identity may do.">RBAC</abbr>-scoped posture.</li>
 <li><strong>Learns your operations</strong>: grounds in your runbooks and architecture, and remembers past incidents so recurrences resolve faster.</li>
+<li><strong>Builds Live Reports</strong>: you describe a reusable operational view; the agent saves it in <strong>Live Reports</strong>, with data retrieved through its connected tools. You create one in C1 and reload it later. This is separate from the provisioned <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard and the C6 PDF.</li>
 <li><strong>Extends to your team</strong>: custom specialist subagents, reusable skills, alert-triggered response plans, scheduled health checks, and a Python sandbox for reports.</li>
 </ul>
 <h3 id="why-it-matters">Why it matters<a class="headerlink" href="#why-it-matters" title="Permanent link">&para;</a></h3>
@@ -1776,9 +1777,12 @@ guardrails, command a major incident, and brief leadership.</p>
 </div>
 <h2 id="how-you-control-it-two-independent-dials">How you control it: two independent dials<a class="headerlink" href="#how-you-control-it-two-independent-dials" title="Permanent link">&para;</a></h2>
 <p><strong>Permissions</strong> (Azure <abbr title="Role-Based Access Control — Azure's permission model; roles decide what an identity may do.">RBAC</abbr>, what the agent's identity is <em>allowed</em> to do) and
-<strong>run mode</strong> (<em>how</em> it acts: <strong>Review</strong> proposes and waits for approval;
+<strong>run mode</strong> (<em>how</em> it acts: <strong>Review</strong> gates supported Azure actions when attempted;
 <strong>Autonomous</strong> acts within its permissions and guardrails) are the two controls
 that matter all day. You start read-only and earn autonomy.</p>
+<p><strong>Review is not a blanket GitHub/MCP/sandbox write barrier.</strong> Restrict external
+tool/token permissions and policies separately. An approval card appears on an
+attempted Azure write, not on a proposed plan.</p>
 <table>
 <thead>
 <tr>
@@ -1835,6 +1839,7 @@ rounds out the picture.</p>
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/overview">Overview</a> ·
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up">Create and set up</a> ·
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/complete-setup">Complete your setup</a> ·
+<a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Live Reports (preview)</a> ·
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/permissions">Permissions &amp; run modes</a> ·
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/security-overview">Security overview</a> ·
 <a href="https://learn.microsoft.com/en-us/azure/sre-agent/team-onboard">Team onboarding &amp; memory</a> ·

@@ -1738,9 +1738,9 @@ configuration. All services run in the <abbr title="Azure Kubernetes Service —
 <tbody>
 <tr>
 <td><code>gateway</code></td>
-<td>Ingress / Envoy gateway for the estate</td>
+<td>Node.js API/board aggregator</td>
 <td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> services</td>
-<td>The public <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr> in front of <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr></td>
+<td>Ops Center bypasses <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr>; <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> forwards API traffic to it</td>
 </tr>
 <tr>
 <td><code>flight-ops</code></td>
@@ -1785,13 +1785,13 @@ configuration. All services run in the <abbr title="Azure Kubernetes Service —
 </thead>
 <tbody>
 <tr>
-<td>API <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr></td>
+<td>API <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr></td>
 <td>Azure API Management</td>
 <td>Partner/mobile entry, subscription-key auth, rate limiting</td>
 </tr>
 <tr>
 <td>Compute</td>
-<td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> <code>aetherion-aks</code></td>
+<td><abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> (saved <code>aksName</code>)</td>
 <td>Hosts all microservices + in-cluster Redis</td>
 </tr>
 <tr>
@@ -1820,19 +1820,24 @@ configuration. All services run in the <abbr title="Azure Kubernetes Service —
 <td>Metrics, traces, autoscaling correlation</td>
 </tr>
 <tr>
+<td>Native <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></td>
+<td>Inside Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</td>
+<td>Created by each attendee in C1; saved and reloaded through scoped read-only data tools, independently checked against <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>/App Insights</td>
+</tr>
+<tr>
 <td>Change history</td>
 <td>Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> + GitHub</td>
 <td>Deployment and resource change correlation</td>
 </tr>
 <tr>
 <td>Load generator</td>
-<td>k6 (in-cluster)</td>
-<td>Continuous synthetic traffic</td>
+<td>Pinned k6 in the paired ACI resource group</td>
+<td>Independent synthetic traffic, including surge load</td>
 </tr>
 <tr>
 <td>Reliability agent</td>
-<td>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <code>aetherion-sre-agent</code></td>
-<td>Investigate, plan, remediate</td>
+<td>Attendee-named Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</td>
+<td>Investigate, plan, remediate within approved scope</td>
 </tr>
 </tbody>
 </table>

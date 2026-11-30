@@ -711,10 +711,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -725,7 +747,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -736,7 +758,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -744,6 +766,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -751,6 +796,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1694,10 +1744,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -1708,7 +1780,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -1719,7 +1791,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -1727,6 +1799,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1734,6 +1829,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1760,124 +1860,155 @@
 <h1 id="challenge-1-onboard-the-agent-and-establish-the-baseline">Challenge 1 · Onboard the Agent and Establish the Baseline<a class="headerlink" href="#challenge-1-onboard-the-agent-and-establish-the-baseline" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Challenge 01 of 06 · Act I: Foundation</p>
-<p><strong>Time:</strong> ~45 min · <strong>Run mode:</strong> Review · <strong>Access:</strong> your resource group only</p>
+<p><strong>Run mode:</strong> Review · <strong>Agent resource access:</strong> <abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> on your app resource group</p>
 </div>
-<p><strong>Situation.</strong> You are <strong>Sam Rivera</strong>, on your first shift as a reliability engineer at
-Aetherion AirOps. Every tile is green. Beside you is <strong>Aria</strong>, the Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent: a new
-teammate with no access to anything yet.</p>
-<p><strong>Mission.</strong> Create the agent on the <strong>Azure OpenAI</strong> model provider, scope it to your resource
-group in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr>, capture a healthy baseline, and schedule a daily health check.</p>
-<p><em>New here? <a href="../../getting-started/overview/">Meet Aetherion</a> takes two minutes.</em></p>
-<div class="admonition example">
-<p class="admonition-title">Start this challenge</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
+<h2 id="goal">Goal<a class="headerlink" href="#goal" title="Permanent link">&para;</a></h2>
+<p>You are <strong>Sam Rivera</strong>, starting your first Aetherion shift. Onboard <strong>Aria</strong>, capture healthy measurements and <strong>create your own Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> before incidents begin.</p>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
 </code></pre></div>
-<p>No fault is injected. If the Operations Center is not all green, run
-<code>./scripts/reset-environment.ps1</code> and wait a few minutes before you capture a baseline.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Model provider: select Azure OpenAI (GPT / ChatGPT). Never Anthropic.</p>
-<p>Regulatory requirement. The create wizard labels <strong>Azure OpenAI</strong> as <em>Covered by EU Data Boundary
-commitments</em>. <strong>Anthropic</strong> is labelled <em>Excluded from EU Data Boundary</em> (data may be processed in the
-United States) even though the wizard badges it <strong>Preferred</strong>. Azure OpenAI is preselected: leave it. Check the label before you click <strong>Next</strong>. You can see and change the provider later in the
-agent's settings, so confirm it there too.</p>
-</div>
-<h3 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h3>
+<p>No fault is injected. If the board is unhealthy, reset and wait for a verified baseline:
+<code>.\scripts\reset-environment.ps1</code>.</p>
+<h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Check the board.</strong> Read the Operations Center while it is green. That is your reference for the day.</li>
-<li><strong>Confirm telemetry.</strong> Open <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> and check that <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> and <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> are reporting.</li>
-<li><strong>Create the agent.</strong> In <strong>your</strong> resource group, on <strong>Azure OpenAI</strong>, in <strong>Review</strong> mode. Give it read access to your code, logs and resource group.</li>
-<li><strong>Capture the baseline.</strong> Ask the agent for a baseline of the <code>aetherion</code> namespace, then spot-check its numbers.</li>
-<li><strong>Schedule it.</strong> Have the agent re-run that check every morning so drift shows up early.</li>
+<li>Open the <strong>Operations Center</strong> and <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard</strong> printed by provisioning. Confirm healthy services and live <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>/<abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> signals. <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> is independent telemetry, <strong>not</strong> your <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr>.</li>
+<li>Open <strong><a href="https://sre.azure.com/">Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</a> → Create agent</strong>. Use your dedicated subscription, existing app group (default <code>rg-aetherion</code>), and approved region. Use a short name such as <code>sre-alex-7c2f</code>: its <strong>first 15 characters must be unique and different from the resource group's</strong>. Create separate agent <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>. <a href="../../getting-started/portal-walkthrough/#d-create-agent">Exact wizard steps</a>.</li>
+<li>Select <strong>Azure OpenAI</strong>, not Anthropic; confirm the wizard's <strong>Covered by EU Data Boundary commitments</strong> label. Keep <strong>Review</strong> mode.</li>
+<li>After deployment, select <strong>Set up your agent</strong> and change <strong>Quickstart</strong> to <strong>Full setup</strong>. Connect:<ul>
+<li><strong>Code → Connect repositories → GitHub → Repository URL:</strong> your <strong>private template copy of <code>aetherion-airops-platform</code></strong>, never the lab repository. Complete repository-scoped authentication; no extra write-back PAT is needed here.</li>
+<li><strong>Logs → Connect logs:</strong> the application's <strong><code>aetherion-law</code></strong>, not the agent's workspace.</li>
+<li><strong>Azure resources → Add resources:</strong> <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> on your app resource group only</strong>. Do not select Subscription or <code>MC_…</code> node groups.</li>
+</ul>
+</li>
+<li>In a normal agent chat, capture the baseline below. Record its <strong>UTC timestamp and measured values</strong>; spot-check <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>/latency against the board and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>.</li>
+<li>In the agent, select <strong>Live reports → New report</strong> and use the second prompt below. Review the proposed tools: allow only expected <strong>read-only</strong> access to your app. Wait for <strong>Aetherion Operations Baseline</strong> to save; open its tile from the gallery and select <strong>Reload</strong>. Verify your resource filters, time window, current data and at least two measurements against independent telemetry. Missing tools/data are a blocker to resolve, not “healthy.” <a href="../../getting-started/portal-walkthrough/#d3-live-report">Click-by-click help</a>.</li>
+<li>Return to the <strong>normal baseline chat</strong>, not report authoring. Ask: “Schedule this health check daily at <strong>08:00 UTC</strong> and report drift.” Do not schedule report authoring or rebuilding. <a href="../../getting-started/portal-walkthrough/#d4-schedule">Verify the task</a>.</li>
 </ol>
 <p><img alt="Challenge 1 storyboard: Sam and Aria onboard the SRE Agent and read the baseline" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-1.webp" /></p>
-<h3 id="suggested-prompt">Suggested prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h3>
+<h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
 <div class="admonition quote">
-<p class="admonition-title">Paste into the agent chat</p>
-<p>Generate an operational baseline for the <code>aetherion</code> namespace: running services and ready
-<abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>; dependencies (PostgreSQL, Redis, what sits behind the API); normal latency for
-<code>booking</code> (check-in) and the flight board; and the top signals to watch. Support every
-finding with telemetry and make no changes.</p>
+<p class="admonition-title">First: capture the healthy baseline in a normal agent chat</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Generate a healthy baseline for the aetherion namespace: services, ready
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>replicas, PostgreSQL/Redis/API dependencies, booking and flight-board latency,
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>and signals to watch. Cite telemetry, the time window and UTC timestamp.
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Make no Azure resource changes.
+</code></pre></div>
 </div>
-<h3 id="success-criteria">Success criteria<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h3>
-<ul>
-<li>All tiles are healthy and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> shows live metrics.</li>
-<li>The agent uses the <strong>Azure OpenAI</strong> provider, is scoped to <strong>your</strong> resource group only, and runs in <strong>Review</strong> mode.</li>
-<li>You hold a baseline captured while healthy, and its <abbr title="One running copy (pod) of a service; more replicas share the load.">replica</abbr> counts and latency match the Ops Center and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>.</li>
-<li>A scheduled daily health check exists.</li>
-</ul>
+<div class="admonition quote">
+<p class="admonition-title">Then: Live reports → New report</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Create and save a native Live Report named "Aetherion Operations Baseline".
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Use only already-connected read-only tools for my app resource group and
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>application telemetry, not the agent's own workspace. State the actual
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>subscription/resource filters and sources; never broaden access.
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Show request volume, failure rate and p95 request duration by service over
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>the last 30 minutes, with a time-range selector, trend charts, a service
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>table and retrieval times. Include ready/desired replicas for namespace
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aetherion only if an available read-only tool supports them.
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Label missing or stale data explicitly, never as healthy. Reload should
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>retrieve data without model analysis or write actions. Save it in Live
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>Reports, not as a chat-only answer, PDF or Grafana dashboard.
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Keep exact failure counts; display positive rates below 0.001% as &lt;0.001%,
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>not zero. Preserve genuine zero values.
+</code></pre></div>
+</div>
+<h2 id="success-criteria">Done<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
+<p>Healthy platform, correct model/connections, a timestamped baseline, <strong>your native report saved in Live Reports and successfully reloaded with meaningful app data</strong>, and an enabled daily <strong>08:00 UTC</strong> health-check task.</p>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="admonition success">
 <p class="admonition-title">Verify your work</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
 </code></pre></div>
-<p>Two of the checks are yes/no questions about the connection and your baseline. Answer honestly.</p>
+Native report/data quality, the private-copy URL identity and baseline/chat context are <strong>self-attested</strong>. Clone readiness and the Active daily <strong>08:00 UTC</strong> schedule are separately probed. A <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> link or chat answer does not satisfy the report check.</p>
 </div>
+<h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
+<p>Save the baseline chat, UTC measurements and native report link for C2-C6. <strong>Report versions preserve layout, not historical data</strong>; later Reloads are not your original baseline.</p>
+<p>Creating/editing a report uses active-flow AAUs. Connector-only refresh does not; model analysis on refresh does, and underlying data-query charges can still apply. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Live Reports and costs</a>. <a href="../../getting-started/sre-agent-fundamentals/#how-you-control-it-two-independent-dials">Review-mode scope</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Create the agent in the <strong>same resource group</strong> as the platform and keep it in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr>.</li>
-<li>Ask one specific question about namespace health rather than browsing pod by pod.</li>
-<li>Trust measured latency; verify configuration values (CPU limits, <abbr title="One running copy (pod) of a service; more replicas share the load.">replica</abbr> counts) yourself.</li>
+<li>Ask which repositories and log sources are connected; expect your app copy and <code>aetherion-law</code>.</li>
+<li>Check <strong>Build + configure → Context → Code access</strong> shows only your app
+  copy, <strong>Connected</strong> and a successful <strong>Last synced</strong> time. The verifier
+  also checks the underlying clone's <strong>Ready</strong> state; it does not require
+  your copy to keep the template's name. You attest the URL is your private
+  app copy, separately from clone readiness.</li>
+<li>Query <code>kubectl get deploy -n aetherion</code> to audit <abbr title="One running copy (pod) of a service; more replicas share the load.">replica</abbr> claims.</li>
 </ul>
 </details>
 <details class="question">
 <summary>Stuck? Step by step</summary>
-<details class="note">
-<summary>Task 3 · Create the agent</summary>
 <ol>
-<li>Portal → <strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong> → <strong>Create</strong>. <strong>Subscription</strong>: the one your facilitator gave you.
-   <strong>Resource group</strong>: <strong>your</strong> group (<code>rg-aetherion-nano-…</code>). <strong>Region</strong>: Sweden Central.</li>
-<li><strong>Agent name</strong>: <code>aetherion-sre-agent</code>. It must not share its first 15 characters with your resource group name.</li>
-<li><strong><abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr></strong>: <strong>Create new</strong> (the agent's own, separate from the app's).</li>
-<li><strong>Model provider</strong>: choose <strong>Azure OpenAI</strong> and confirm it says <em>Covered by EU Data Boundary commitments</em>.</li>
-<li><strong>Review + create</strong> → <strong>Create</strong>, then <strong>Full setup</strong> and connect:<ul>
-<li><strong>Code</strong> → <strong>GitHub</strong> → <strong>Your account</strong> → add <strong>your copy</strong> of <code>aetherion-airops-platform</code>.
-  Code Access only reads the repo, so do not spend your PAT here (it is for Challenge 6).</li>
-<li><strong>Logs</strong> → <strong><abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> Workspace</strong> → the app's <strong><code>aetherion-law</code></strong> (not the agent's own <code>workspace…</code>).</li>
-<li><strong>Azure resources</strong> → <strong>Resource group</strong> → <strong>only your</strong> group, at <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong>. Never <em>Subscription</em>; leave out the <code>MC_…</code> group.
-  Without this the agent has no access to your cluster and its <code>kubectl</code> calls fail.</li>
-<li>Skipping <strong>Code</strong> has a cost later: in Challenge 3 the agent stops and asks which repository declares the
-  <code>booking</code> manifest, because it cannot restore "what the repository declares" without it.</li>
-</ul>
-</li>
-<li>Leave <strong>Incidents</strong> and <strong>Knowledge</strong> for later; Challenge 4 connects Incidents.</li>
+<li>Open <strong><a href="https://sre.azure.com/">sre.azure.com</a> → Create agent</strong>.
+   This is the dedicated agent portal, not an Azure portal resource-creation
+   blade. <a href="../../getting-started/portal-walkthrough/#d-create-agent">Follow the full creation guide</a>.</li>
+<li>Explicitly select your allocated <strong>Subscription</strong>, wait for the group list,
+   then select the existing app group. Do not accept another default
+   subscription, create a replacement group or choose a node/managed group.</li>
+<li>Enter a short unique <strong>Agent name</strong>, choose the approved <strong>Region</strong>, then
+   explicitly select <strong>Azure OpenAI (1x)</strong>. <strong>OpenAI (1x) · Preferred</strong> is
+   not the same choice.</li>
+<li>Keep <strong>Create new</strong> for the user-assigned identity and agent Application
+   Insights; check the Insights region. Select <strong>Next</strong>, check
+   <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+<li>Wait for <strong>Deployment succeeded</strong> and the agent-site warm-up. Select
+   <strong>Set up your agent → Full setup</strong>; do not leave <strong>Quickstart</strong> selected.
+   If <strong>Failed to load agent site</strong> appears, use <strong>Back to home</strong> and reopen
+   the same agent once. Persistent failure needs facilitator/network help
+   with the displayed Resource ID and Session ID, not another agent or
+   broader permissions.
+   If the console loads but buttons stop responding, foreground its tab
+   and reload once. If that still fails, open the same agent-console URL
+   in a new visible tab, wait for loading to finish and inspect the saved
+   state before repeating an action. Do not create another agent.</li>
+<li>Use <strong>Code → Connect repositories</strong>, paste your private app-copy URL, and
+   review the credential scope after it finishes loading. If OAuth offers
+   <strong>All repositories</strong>, stop and follow the
+   <a href="../../getting-started/portal-walkthrough/#d-setup">selected-repository read-only token steps</a>.
+   Do not use the portal's broad <strong>Generate one</strong> token shortcut.
+   With <strong>Personal access token (PAT)</strong>, enter the token directly into
+   <strong>Provide PAT → Connect</strong>; never share it in chat. Then select <strong>Next</strong>,
+   keep only your app-copy URL, and <strong>Save</strong>. Wait for indexing.
+   Use <strong>Logs → Connect logs → <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr> Workspace → Next</strong>.
+   Name it <code>aetherion-app-logs</code> (no spaces), select the allocated subscription,
+   app group and <code>aetherion-law</code>, and keep the agent's <abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr>.
+   Select <strong>Next → Add connector</strong> after checking the review.
+   Then <strong>Azure resources → Add resources → Resource group → Next</strong>:
+   check only the app group in the correct subscription, <strong>Next</strong>, keep the
+   <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr></strong> preset, review its bundled roles, and <strong>Add resource group</strong>.
+   Do not select <strong>Privileged</strong> or <strong>Select all</strong>.
+   <a href="../../getting-started/portal-walkthrough/#d-setup">Connection and permission details</a>.</li>
+<li>After the three app sources are connected, select <strong>Done and go to agent</strong>
+   and <strong>Skip</strong> the optional first-use tour. In <strong>Settings → General</strong>,
+   verify <strong>Agent mode: Review</strong> and <strong>Model provider: Azure OpenAI</strong>.
+   Then start <strong>New chat</strong> and run the baseline prompt.
+   Missing source access is a blocker, not
+   permission to use a subscription-wide role or substitute the lab repo.</li>
+<li>Follow the <a href="../../getting-started/portal-walkthrough/#d3-live-report">native report guide</a>
+   to create, reopen and <strong>Reload</strong> the report. Empty/stale panels are not
+   healthy. Match UTC windows and precision; newly ingested samples can
+   change recent counts. Keep exact failure counts visible. If a positive
+   rate rounds to <strong>0.000%</strong>, use <strong>Edit in chat</strong> to request <strong>&lt;0.001%</strong>
+   below that threshold, save the new version and reload the same report.</li>
+<li>Return to the normal baseline chat to schedule <strong>08:00 UTC</strong>; do not
+   schedule the report-authoring conversation. In <strong>Automation → Scheduled
+   tasks</strong>, confirm your task is <strong>On</strong>. Open it and <strong>Edit task</strong> to inspect
+   its read-only prompt, daily frequency, same-chat grouping and <strong>Review</strong>.
+   <strong>Time of day (GMT+1): 09:00</strong> means <strong>08:00 UTC</strong>; the display uses local
+   time. <strong>Cancel</strong> after inspection. <a href="../../getting-started/portal-walkthrough/#d4-schedule">Full schedule checks</a>.</li>
 </ol>
-<div class="admonition danger">
-<p class="admonition-title">Your copy, never the lab repo</p>
-<p>The lab repo holds the answers and fault scripts. The agent must only see
-<code>&lt;your-account&gt;/aetherion-airops-platform</code>.</p>
-</div>
-<p><strong>Check it took.</strong> Ask <em>"List the resources in my resource group"</em>, then <em>"Restart a deployment"</em>:
-in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr> it must ask for approval, not act. Ask <em>"Which log sources and repositories are you
-connected to?"</em> It should name <code>aetherion-law</code> and your repo. If <strong>Builder → Code Access</strong> shows your
-repo as <strong>Ready</strong> and <strong>Builder → Connectors</strong> lists <abbr title="Azure service that stores and queries container and platform logs.">Log Analytics</abbr>, you are set.</p>
-<p>The "won't change anything" guarantee comes from <strong><abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr></strong>, not from the role being read-only.</p>
 </details>
-<details class="note">
-<summary>Task 4 · Capture the baseline</summary>
-<p>Paste the prompt above with the board green. Spot-check 2 to 3 numbers (<abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>, <code>booking</code> latency)
-against the tiles and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>. To check a configuration value:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">kubectl</span> <span class="n">get</span> <span class="n">deploy</span> <span class="n">gateway</span> <span class="n">-n</span> <span class="n">aetherion</span> <span class="n">-o</span> <span class="n">jsonpath</span><span class="p">=</span><span class="s1">'{.spec.template.spec.containers[0].resources}'</span>
-</code></pre></div>
-</details>
-<details class="note">
-<summary>Task 5 · Schedule it</summary>
-<p>In the <strong>same chat thread</strong> as Task 4, ask:</p>
-<blockquote>
-<p>Schedule this baseline to run every morning at 08:00 UTC and alert me on drift from normal.</p>
-</blockquote>
-<p>Include the time zone or the agent will stop and ask. You can also use <strong>Scheduled tasks</strong> in the portal.</p>
-</details>
-</details>
+<details class="info">
+<summary>Reference</summary>
 <h3 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up">Create and set up the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</a></li>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-scheduled-task">Create and edit scheduled tasks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up">Create and set up</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-scheduled-task">Scheduled tasks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Create and reload Live Reports (preview)</a></li>
 </ul>
+</details>
 <div class="admonition success">
-<p class="admonition-title">Up next: the first real symptom</p>
-<p>Challenge 2 injects an incident. You will know it is abnormal because you measured normal.</p>
-<p><a class="md-button md-button--primary" href="../02-detect-and-investigate/">Proceed to Challenge 2 · Detect and Investigate →</a></p>
+<p class="admonition-title">Up next: the first symptom</p>
+<p><a class="md-button md-button--primary" href="../02-detect-and-investigate/">Challenge 2 · Detect and Investigate →</a></p>
 </div>
 
 

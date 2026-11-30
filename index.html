@@ -1684,7 +1684,7 @@
 session you will pair with the <strong>Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</strong>: first guiding it hands-on, then
 trusting it to recover a live microservices estate on its own within guardrails,
 moving from human-approved fixes to bounded autonomy before peak departure.</p>
-<p class="aet-meta">Self-paced · 4 acts · 6 challenges · ~3–4 hours</p>
+<p class="aet-meta">Self-paced · 4 acts · 6 challenges · core target 3–4 hours, plus setup</p>
 <p><a class="md-button md-button--primary" href="getting-started/environment/">Start here</a></p>
 </div>
 </div>
@@ -1693,10 +1693,16 @@ moving from human-approved fixes to bounded autonomy before peak departure.</p>
 </div>
 <p>New to the agent? Skim the optional primer <strong><a href="getting-started/sre-agent-fundamentals/">Meet the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</a></strong> first and learn about permissions, run modes, skills and subagents in a couple of minutes.</p>
 <div class="admonition info">
+<p class="admonition-title">Public review release</p>
+<p>The published kit includes <strong>1.0.0-rc.20261130.1</strong> and its immutable image-release file.
+Automated functional testing has passed; final human acceptance and event certification remain pending.</p>
+</div>
+<div class="admonition info">
 <p class="admonition-title">What you need before you start</p>
-<p>Your facilitator has already provisioned your Aetherion environment in your own
-resource group. You need <strong>PowerShell 7</strong>, <strong>Azure CLI</strong>, <strong>kubectl</strong>, <strong>Git</strong> and the
-<strong>GitHub CLI</strong>, plus a <strong>GitHub personal access token</strong> for Challenge 6.
+<p>Your facilitator assigns <strong>one dedicated subscription per attendee</strong>. You provision
+with one script using the approved image release. Bring <strong>PowerShell 7</strong>, <strong>Azure CLI</strong>,
+<strong>kubectl</strong>, <strong>Helm</strong>, <strong>Git</strong> and a GitHub account. GitHub CLI and write-back tokens are
+optional for C6; Docker is not required for the prebuilt-image path.
 <a href="getting-started/environment/">Set up your environment</a> walks through all of it.</p>
 </div>
 <h2 id="the-journey">The journey<a class="headerlink" href="#the-journey" title="Permanent link">&para;</a></h2>
@@ -1705,7 +1711,7 @@ resource group. You need <strong>PowerShell 7</strong>, <strong>Azure CLI</stron
 <li>
 <p><strong>Act I · Foundation</strong> <span class="aet-badge phase">Orient</span></p>
 <hr />
-<p>Onboard the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent in read-only mode and capture a healthy baseline.</p>
+<p>Onboard the <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent, capture a healthy baseline and create your own native <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr> to reuse during incidents.</p>
 </li>
 <li>
 <p><strong>Act II · Human-Guided Operations</strong> <span class="aet-badge phase">Respond</span></p>

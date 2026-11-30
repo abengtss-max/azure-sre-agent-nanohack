@@ -1408,10 +1408,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#teardown" class="md-nav__link">
+  <a href="#recovery-not-normal-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Teardown
+        Recovery, not normal setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
       
     </span>
   </a>
@@ -1692,10 +1703,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#teardown" class="md-nav__link">
+  <a href="#recovery-not-normal-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Teardown
+        Recovery, not normal setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
       
     </span>
   </a>
@@ -1723,110 +1745,86 @@
 
 
 <h1 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h1>
-<p>All scripts live in <code>scripts/</code> and are PowerShell 7 (<code>pwsh</code>). Run them from the
-repository root, signed in with <code>az login</code> and the correct subscription selected.
-<code>.sh</code> equivalents exist for the cross-platform ones.</p>
+<p>Use <strong>PowerShell 7</strong> from the lab/kit root. Scripts bind local state, the assigned
+subscription and an isolated kubeconfig; they do not use an unrelated selected cluster.</p>
 <h2 id="provisioning">Provisioning<a class="headerlink" href="#provisioning" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>What it does</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>./scripts/00-check-providers.ps1</code></td>
-<td>Verifies and registers required resource providers (idempotent)</td>
+<td><code>.\scripts\provision-environment.ps1 -SubscriptionId "&lt;id&gt;"</code></td>
+<td>The normal attendee entry point: stable groups, approved prebuilt release, HTTPS/report and required validation</td>
 </tr>
 <tr>
-<td><code>./scripts/01-deploy-infra.ps1 -ResourceGroup &lt;your-rg&gt; -Location swedencentral</code></td>
-<td>Provisions infrastructure via Bicep</td>
+<td>Same command with <code>-PreflightOnly</code></td>
+<td>Read-only resource/permission/capacity checks; no registrations or state writes</td>
 </tr>
 <tr>
-<td><code>./scripts/02-build-push-images.ps1 -ResourceGroup &lt;your-rg&gt;</code></td>
-<td>Builds and pushes the app image to ACR</td>
+<td>Same command with <code>-ReleaseFile "&lt;approved-json&gt;"</code></td>
+<td>Use a facilitator-approved digest-only release file</td>
 </tr>
 <tr>
-<td><code>./scripts/03-deploy-app.ps1 -ResourceGroup &lt;your-rg&gt;</code></td>
-<td>Deploys the app + k6 to <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> and wires <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> to the gateway</td>
-</tr>
-<tr>
-<td><code>./scripts/03b-setup-https.ps1</code></td>
-<td>Configures HTTPS on the gateway (Let's Encrypt)</td>
-</tr>
-<tr>
-<td><code>./scripts/03c-setup-grafana.ps1</code></td>
-<td>Provisions the <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboards and Azure Monitor data source</td>
-</tr>
-<tr>
-<td><code>./scripts/04-validate.ps1</code></td>
-<td>Validates the estate is healthy and generating traffic (reads the resource group from local state)</td>
-</tr>
-<tr>
-<td><code>./scripts/attach-environment.ps1 -ResourceGroup &lt;your-rg&gt;</code></td>
-<td><strong>NanoHack:</strong> attaches to your pre-provisioned environment and writes the local state file the challenge scripts read</td>
-</tr>
-<tr>
-<td><code>./scripts/provision-environment.ps1</code></td>
-<td>Facilitator only. End-to-end provisioning wrapper. Always provisions into a <strong>uniquely named</strong> <code>rg-aetherion-microhack-&lt;suffix&gt;</code> and prints the name</td>
+<td><code>.\scripts\04-validate.ps1</code></td>
+<td>Validate images, service/edge health, trusted HTTPS, load and monitoring; only then record ready</td>
 </tr>
 </tbody>
 </table>
+<p>Rerun the <strong>same command</strong> after fixing a failure. Saved region, names, credentials
+and healthy image are reused. Normal attendees do not run image builds.</p>
 <h2 id="running-the-hack">Running the hack<a class="headerlink" href="#running-the-hack" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>What it does</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>./scripts/start-challenge.ps1 &lt;n&gt;</code></td>
-<td>Sets up and briefs challenge <code>n</code></td>
+<td><code>.\scripts\start-challenge.ps1 &lt;N&gt;</code></td>
+<td>Start/brief core challenge 1-6</td>
 </tr>
 <tr>
-<td><code>./scripts/check-challenge.ps1 &lt;n&gt;</code></td>
-<td>Validates your work for challenge <code>n</code></td>
+<td><code>.\scripts\check-challenge.ps1 &lt;N&gt;</code></td>
+<td>Check objective evidence and labelled self-attestation</td>
 </tr>
 <tr>
-<td><code>./scripts/reset-environment.ps1</code></td>
-<td>Restores a clean, healthy baseline between runs (add <code>-ResetProgress</code> to also re-lock challenges for a fresh run)</td>
+<td>Use <code>A</code> or <code>B</code> instead of <code>&lt;N&gt;</code></td>
+<td>Run/check an optional extra</td>
+</tr>
+<tr>
+<td><code>.\scripts\reset-environment.ps1</code></td>
+<td>Restore and verify the same environment's baseline</td>
+</tr>
+<tr>
+<td>Same reset with <code>-ResetProgress</code></td>
+<td>Also clear live-script progress for a fresh run, not browser storage</td>
+</tr>
+<tr>
+<td><code>.\scripts\grant-agent-monitor-access.ps1</code></td>
+<td>Repair the agent's required monitoring role in your own subscription; start C4/C5 also ensures it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="teardown">Teardown<a class="headerlink" href="#teardown" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Facilitator only</p>
-<p>In the NanoHack your facilitator owns teardown. Attendees do not run the delete commands below.</p>
-</div>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>./scripts/reset-environment.ps1</code></td>
-<td>Restores a clean, healthy baseline between runs (add <code>-ResetProgress</code> to also re-lock challenges for a fresh run)</td>
-</tr>
-<tr>
-<td><code>./scripts/99-teardown.ps1</code></td>
-<td>Lists the microhack(s) in your subscription and lets you pick which to delete. Removes the hack resource group <strong>and</strong> its <code>-loadgen</code> pair</td>
-</tr>
-<tr>
-<td><code>./scripts/99-teardown.ps1 -ResourceGroup &lt;rg&gt;</code></td>
-<td>Deletes a specific microhack (and its <code>-loadgen</code> pair) non-interactively</td>
-</tr>
-<tr>
-<td><code>./scripts/99-teardown.ps1 -All</code></td>
-<td>Deletes every Aetherion microhack in the subscription</td>
-</tr>
-</tbody>
-</table>
+<p>Follow the storyline order; commands do not enforce a linear unlock. Browser progress
+is manually marked and does not read the live grader.</p>
+<h2 id="recovery-not-normal-setup">Recovery, not normal setup<a class="headerlink" href="#recovery-not-normal-setup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">attach-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;id&gt;"</span> <span class="n">-ResourceGroup</span> <span class="s2">"rg-aetherion"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p>Attachment recovers actual deployment/image/credential metadata without renaming resources.
+Use <code>-Force</code> only to explicitly replace existing local state. It is not proof of readiness.</p>
+<p>The numbered deployment scripts are stages of the wrapper, not a second required checklist.
+An explicit legacy <code>-BuildImage</code> path retains ACR compatibility; it is not an automatic fallback.</p>
+<h2 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h2>
+<p><strong>Facilitators own cleanup through the private event roster.</strong> There is no attendee
+“delete all subscriptions/groups” command. Keep local state private, and ask the
+facilitator if you need to repeat the workshop.</p>
 
 
 

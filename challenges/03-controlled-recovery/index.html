@@ -836,10 +836,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -850,7 +872,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -861,7 +883,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -869,6 +891,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -876,6 +921,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1694,10 +1744,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Steps
       
     </span>
   </a>
@@ -1708,7 +1780,7 @@
   <a href="#suggested-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Prompt
       
     </span>
   </a>
@@ -1719,7 +1791,7 @@
   <a href="#success-criteria" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
+        Done
       
     </span>
   </a>
@@ -1727,6 +1799,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-for-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep for later
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keep for later">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1734,6 +1829,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1760,84 +1860,75 @@
 <h1 id="challenge-3-controlled-recovery">Challenge 3 · Controlled Recovery<a class="headerlink" href="#challenge-3-controlled-recovery" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Challenge 03 of 06 · Act II: Human-Guided Operations</p>
-<p><strong>Time:</strong> ~25 min · <strong>Run mode:</strong> Review, approved writes · <strong>Access:</strong> every action approved by you</p>
+<p><strong>Run mode:</strong> Review · <strong>Task:</strong> human-approved Azure recovery</p>
 </div>
-<p><strong>Situation.</strong> Your check-in hypothesis is solid. <strong>Elena Vasquez</strong>, Aetherion's operations director,
-wants it fixed <strong>safely</strong>, with a human in the loop. The incident from Challenge 2 is still open.</p>
-<p><strong>Mission.</strong> Recover check-in with the least-disruptive action, under your approval, and verify it
-from telemetry.</p>
-<div class="admonition example">
-<p class="admonition-title">Start this challenge</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
+<h2 id="goal">Goal<a class="headerlink" href="#goal" title="Permanent link">&para;</a></h2>
+<p><strong>Elena Vasquez</strong> wants check-in restored safely. Recover the <strong>still-open C2 incident</strong>, then verify the actual setting and latency.</p>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
 </code></pre></div>
-<p>This continues the Challenge 2 incident. No new fault is added.</p>
-</div>
-<h3 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h3>
+<p>No new fault is injected. Continue your <strong>C2 investigation chat</strong>.</p>
+<h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Plan the fix.</strong> Ask the agent to turn your hypothesis into a concrete <code>booking</code> remediation plan and to name the permission it needs.</li>
-<li><strong>Recover under approval.</strong> Keep the agent in Review, approve the least-disruptive fix, and confirm latency is back to baseline.</li>
+<li>Request a concrete, least-disruptive plan and the permission each action needs.</li>
+<li>Keep <strong>Review</strong> mode. Once satisfied, say <strong>“Apply the booking remediation now.”</strong></li>
+<li>Read the attempted command, target and credential information, then <strong>Approve action</strong>. Grant a narrow app-scope permission only if the actual authorization failure requires it.</li>
+<li>Compare configuration with the repository. <strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> and compare latency with the timestamped C1 baseline; cross-check independent telemetry.</li>
 </ol>
 <p><img alt="Challenge 3 storyboard: Sam, Aria and Elena run a controlled recovery" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-3.webp" /></p>
-<h3 id="suggested-prompt">Suggested prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h3>
+<h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
 <div class="admonition quote">
-<p class="admonition-title">Paste into the agent chat</p>
-<p>Check-in is still slow. Propose a fix. Don't change anything yet.</p>
-</div>
-<p>Whatever it proposes, make it name the permission each action needs before it goes near production.</p>
-<h3 id="success-criteria">Success criteria<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Check-in is fixed by a least-disruptive action you approved in <strong>Review</strong> mode, not by ungoverned automation.</li>
-<li><code>booking</code> is healthy, latency is back to baseline, and <strong>the setting the change altered matches what the repository declares</strong>. Compensating around it is not a fix.</li>
-</ul>
-<div class="admonition success">
-<p class="admonition-title">Verify your work</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
+<p class="admonition-title">Paste into the C2 chat</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Check-in is still slow. Propose the least-disruptive fix and name its required
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>permission. Do not change anything yet.
 </code></pre></div>
 </div>
+<div class="admonition warning">
+<p class="admonition-title">A plan is not an approval card</p>
+<p>The card appears <strong>when an Azure write is attempted</strong>, not when a plan is proposed.
+Review does not automatically gate every GitHub, MCP or sandbox write; those need separate tool permissions/policies.</p>
+</div>
+<h2 id="success-criteria">Done<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
+<p>The altered setting matches the declared baseline; <code>booking</code> latency recovers without compensating around the fault.</p>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<div class="admonition success">
+<p class="admonition-title">Verify your work</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
+</code></pre></div>
+</div>
+<h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
+<p>Save the approval card/time, command, credential evidence, rollout and measured recovery. Label any unverified execution principal explicitly.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Ask for a <em>plan</em> before any action. The plan names the permission the write needs, and it is what you approve.</li>
-<li>The safe fix puts back exactly what the last change took away. It should not restart the cache, touch the database or go near the nodes.</li>
-<li>Still stuck? Ask: <em>"Turn my check-in hypothesis into a remediation plan for <code>booking</code>. Restore it to exactly what the repository manifest declares, not a value you choose, and tell me what permission the action needs."</em></li>
+<li>Restore what changed; do not restart the cache or alter the database.</li>
+<li>Ask Aria to compare the deployment with the repository, not invent a setting.</li>
 </ul>
 </details>
 <details class="question">
 <summary>Stuck? Step by step</summary>
-<details class="note">
-<summary>Task 1 · Plan the fix</summary>
-<p>Paste the prompt above. The agent should say exactly what it will change and which <strong>permission</strong> that needs.</p>
-<div class="admonition warning">
-<p class="admonition-title">A plan is not a pending action</p>
-<p>No <strong>Approve</strong> button appears yet. That is correct: in <abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr> the card only appears when the
-agent <strong>attempts a write</strong>. When you are happy with the plan, say <em>"Apply the booking remediation now."</em></p>
-</div>
-</details>
-<details class="note">
-<summary>Task 2 · Recover under approval</summary>
-<p>Read the exact command on the approval card, then select <strong>Approve action</strong>. One instruction queues
-one action. Then confirm <code>booking</code> latency is back to baseline and that no override is left on the
-deployment.</p>
 <ul>
-<li><strong>What gated the write?</strong> Your <strong>run mode</strong>, not the agent's Azure role. Permissions decide what the
-  agent can reach; run mode decides whether it asks first.</li>
-<li><strong>Who made the change?</strong> The card says <em>"Agent permissions will be used"</em>: the write runs as the
-  agent's <abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr>, so the <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr> names the agent, not you. Remember this in Challenge 6.</li>
-<li><strong>Check the change record.</strong> <code>kubectl rollout history deploy/booking -n aetherion</code> shows the bad change
-  and the fix with the same change cause, because the fix did not record why. That is why teams insist on
-  pipelines that leave a record.</li>
+<li>Lost the C2 chat: <strong>Search chats and pages</strong> → select your original investigation. Do not start a fresh remediation chat.</li>
+<li>No card: explicitly request application of the agreed remediation.</li>
+<li>In the tested remove-override flow, expand <strong>Execute kubectl set command</strong> and inspect the target, exact command and <strong>RunKubectlWriteCommand</strong> details. Select <strong>Approve action</strong>, not a persistent auto-approval option. Check <strong>Completed</strong>, then verify the rollout and configuration.</li>
+<li>The card can say <strong>Agent permissions</strong> without identifying the Kubernetes principal. A kubeconfig user label or tool executor ID is not proof of that principal; see <a href="../../getting-started/portal-walkthrough/#h-write">approval and identity evidence</a>.</li>
+<li>A denied write: inspect the specific authorization failure, rather than widening to subscription access. An unsupported <code>kubectl auth</code> preflight is not itself a denied remediation.</li>
+<li>A recovered service can still have a high <strong>30-minute p95</strong> because the window includes the fault. Check the service trend and a timestamped, wholly post-rollout telemetry window, allowing for ingestion delay. Do not repeat a successful write just to make a tile green.</li>
+<li>Preserve the actual approval card/time. The agent's tool response may not expose the separate UI approval; its omission does not prove that the action ran ungated.</li>
+<li>Audit <code>kubectl rollout history deploy/booking -n aetherion</code>; missing change causes are an engineering lesson, not evidence of a human actor.</li>
 </ul>
 </details>
-</details>
+<details class="info">
+<summary>Reference</summary>
 <h3 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/execute-mitigations">Review and approve mitigations</a></li>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/manage-permissions">Manage roles and permissions</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/execute-mitigations">Approve mitigations</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/manage-permissions">Roles and permissions</a></li>
 </ul>
+</details>
 <div class="admonition success">
-<p class="admonition-title">Up next: let the agent act on its own</p>
-<p>Every write so far waited for your approval. Next, a minor incident is safe enough to hand to the agent.</p>
-<p><a class="md-button md-button--primary" href="../04-autonomous-recovery/">Proceed to Challenge 4 · Autonomous Recovery →</a></p>
+<p class="admonition-title">Up next: bounded autonomy</p>
+<p><a class="md-button md-button--primary" href="../04-autonomous-recovery/">Challenge 4 · Autonomous Recovery →</a></p>
 </div>
 
 

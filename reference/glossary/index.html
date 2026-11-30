@@ -1631,8 +1631,8 @@ any underlined acronym to see its meaning in place.</p>
 <td>Azure Kubernetes Service, the managed Kubernetes cluster that runs Aetherion's microservices.</td>
 </tr>
 <tr>
-<td><strong><abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> / <abbr title="The single public entry point (API Management) through which all client traffic passes.">front door</abbr></strong></td>
-<td>Azure API Management, the single public entry point that authenticates (subscription key) and routes all client traffic to the services.</td>
+<td><strong><abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> / <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr></strong></td>
+<td>Azure API Management authenticates/routes partner and mobile API traffic. The HTTPS Ops Center has a separate <abbr title="API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.">front door</abbr> and bypasses <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr>.</td>
 </tr>
 <tr>
 <td><strong><abbr title="Horizontal Pod Autoscaler — Kubernetes control loop that adds or removes pods as load changes.">HPA</abbr> / autoscaler</strong></td>
@@ -1655,7 +1655,7 @@ any underlined acronym to see its meaning in place.</p>
 <td>An Azure identity for a workload (here, the agent) so it can authenticate to Azure without stored secrets.</td>
 </tr>
 <tr>
-<td><strong><abbr title="Agent Activity Unit — the consumption/billing unit for Azure SRE Agent usage.">AAU</abbr></strong></td>
+<td><strong><abbr title="Azure Agent Unit — the consumption/billing unit for Azure SRE Agent usage.">AAU</abbr></strong></td>
 <td>Azure Agent Unit, the consumption unit for <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent usage. Managing AAUs keeps the agent cost-effective (Challenge 4).</td>
 </tr>
 <tr>
@@ -1663,8 +1663,8 @@ any underlined acronym to see its meaning in place.</p>
 <td>On-behalf-of: an action running under your credentials rather than the agent's. <strong>Not available in this environment</strong> — every action here runs as the agent's own <abbr title="An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.">managed identity</abbr>, which is why scoping that identity matters.</td>
 </tr>
 <tr>
-<td><strong><abbr title="SRE Agent run mode where it proposes a plan and waits for your approval before any write.">Review mode</abbr></strong></td>
-<td>Run mode where the agent proposes a plan and waits for explicit human approval before any write. The default.</td>
+<td><strong><abbr title="Gates supported Azure mitigation actions on human approval; not a universal GitHub/MCP/sandbox write barrier.">Review mode</abbr></strong></td>
+<td>Gates supported Azure mitigation actions on approval when a write is attempted, not merely proposed. External GitHub/MCP/sandbox writes require separate tool permissions/policies.</td>
 </tr>
 <tr>
 <td><strong><abbr title="SRE Agent run mode where it executes approved classes of action without pausing for each step.">Autonomous mode</abbr></strong></td>
@@ -1691,6 +1691,10 @@ any underlined acronym to see its meaning in place.</p>
 <td>The live GUI showing service health, operational-risk gauge, flight map, incidents and business impact.</td>
 </tr>
 <tr>
+<td><strong><abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong></td>
+<td>Native Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent view created by an attendee in C1, saved in <strong>Live Reports</strong> and refreshed with <strong>Reload</strong> through connected tools. Separate from <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> and a PDF; report versions preserve layout, not historical data.</td>
+</tr>
+<tr>
 <td><strong>Operational-risk gauge</strong></td>
 <td>The risk indicator on the Operations Center, driven by real service health, never fabricated telemetry.</td>
 </tr>
@@ -1703,8 +1707,8 @@ any underlined acronym to see its meaning in place.</p>
 <td>Azure's record of control-plane changes, who changed what and when, used to correlate incidents with deployments.</td>
 </tr>
 <tr>
-<td><strong><abbr title="The most business-critical services whose failure has immediate business impact (e.g. check-in, crew scheduling).">Tier 0</abbr> / <abbr title="Priority 1 — a critical, business-stopping incident.">P1</abbr> / <abbr title="Priority 2 — a major incident that degrades service but is not a full outage.">P2</abbr></strong></td>
-<td>Business criticality and incident priority. <abbr title="The most business-critical services whose failure has immediate business impact (e.g. check-in, crew scheduling).">Tier 0</abbr> services (check-in, crew scheduling) have immediate business impact; <abbr title="Priority 1 — a critical, business-stopping incident.">P1</abbr> is a critical outage, <abbr title="Priority 2 — a major incident that degrades service but is not a full outage.">P2</abbr> a major degradation.</td>
+<td><strong><abbr title="The most business-critical services whose failure has immediate business impact (e.g. flight operations, crew scheduling).">Tier 0</abbr> / <abbr title="Priority 1 — a critical, business-stopping incident.">P1</abbr> / <abbr title="Priority 2 — a major incident that degrades service but is not a full outage.">P2</abbr></strong></td>
+<td>Business criticality and incident priority. <abbr title="The most business-critical services whose failure has immediate business impact (e.g. flight operations, crew scheduling).">Tier 0</abbr> services (flight operations, crew scheduling) have immediate business impact; <abbr title="Priority 1 — a critical, business-stopping incident.">P1</abbr> is a critical outage, <abbr title="Priority 2 — a major incident that degrades service but is not a full outage.">P2</abbr> a major degradation.</td>
 </tr>
 <tr>
 <td><strong>SEV / severity</strong></td>
