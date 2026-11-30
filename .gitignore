@@ -1,5 +1,7 @@
 # Local environment state (contains generated PostgreSQL password + APIM key)
 scripts/.env.aetherion.json
+scripts/.env.aetherion.json.*.tmp
+scripts/.kubeconfig.aetherion-*.yaml
 
 # Node
 node_modules/

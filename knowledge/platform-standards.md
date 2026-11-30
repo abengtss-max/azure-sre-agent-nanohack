@@ -43,14 +43,18 @@ For an unhealthy microservice, escalate in this order:
 ## Naming & locations
 
 - Namespace: `aetherion`
-- Image: `aetherion-airops:latest`
+- Image: the saved immutable `applicationImage` release reference; never guess `:latest`
 - Kubernetes secret: `aetherion-secrets`
 - Config map: `aetherion-config`
-- All resources live in a single resource group for easy teardown.
+- Each attendee owns a dedicated subscription. App resources use `rg-aetherion`;
+  external k6 uses the paired `rg-aetherion-loadgen`. AKS/agent-managed groups are
+  separate. Facilitators own verified cleanup; agent Reader stays on the app group.
 
 ## What "healthy" looks like
 
 - All six app deployments report `availableReplicas >= 1`.
-- `/api/status` returns HTTP 200 with every service `green` and latency < 400 ms.
+- `/api/status` returns HTTP 200, `overall: operational`, with every required service
+  reporting `ok: true` under the 400 ms steady-state budget. C5 allows the existing
+  800 ms crew incident ceiling during peak load; C6 returns load to normal.
 - APIM returns 200 for `/aetherion/api/status` under normal load.
 - No sustained exception spike in Application Insights.

@@ -21,7 +21,7 @@ session you will pair with the **Azure SRE Agent**: first guiding it hands-on, t
 trusting it to recover a live microservices estate on its own within guardrails,
 moving from human-approved fixes to bounded autonomy before peak departure.
 
-<p class="aet-meta">Self-paced · 4 acts · 6 challenges · ~3–4 hours</p>
+<p class="aet-meta">Self-paced · 4 acts · 6 challenges · core target 3–4 hours, plus setup</p>
 
 [Start here](getting-started/environment.md){ .md-button .md-button--primary }
 </div>
@@ -35,10 +35,15 @@ moving from human-approved fixes to bounded autonomy before peak departure.
 
 New to the agent? Skim the optional primer **[Meet the SRE Agent](getting-started/sre-agent-fundamentals.md)** first and learn about permissions, run modes, skills and subagents in a couple of minutes.
 
+!!! info "Public review release"
+    The published kit includes **1.0.0-rc.20261130.1** and its immutable image-release file.
+    Automated functional testing has passed; final human acceptance and event certification remain pending.
+
 !!! info "What you need before you start"
-    Your facilitator has already provisioned your Aetherion environment in your own
-    resource group. You need **PowerShell 7**, **Azure CLI**, **kubectl**, **Git** and the
-    **GitHub CLI**, plus a **GitHub personal access token** for Challenge 6.
+    Your facilitator assigns **one dedicated subscription per attendee**. You provision
+    with one script using the approved image release. Bring **PowerShell 7**, **Azure CLI**,
+    **kubectl**, **Helm**, **Git** and a GitHub account. GitHub CLI and write-back tokens are
+    optional for C6; Docker is not required for the prebuilt-image path.
     [Set up your environment](getting-started/environment.md) walks through all of it.
 
 ## The journey
@@ -49,7 +54,7 @@ New to the agent? Skim the optional primer **[Meet the SRE Agent](getting-starte
 
     ---
 
-    Onboard the SRE Agent in read-only mode and capture a healthy baseline.
+    Onboard the SRE Agent, capture a healthy baseline and create your own native Live Report to reuse during incidents.
 
 -   __Act II · Human-Guided Operations__ <span class="aet-badge phase">Respond</span>
 

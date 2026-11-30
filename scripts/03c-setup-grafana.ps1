@@ -1,101 +1,75 @@
 #Requires -Version 7.0
-# Aetherion AirOps - provision the Grafana "Environment Overview" dashboard.
-# Imports a ready-made dashboard wired to this environment's Azure Monitor data
-# source and sets it as the Grafana HOME dashboard, so attendees land straight
-# on a board that reflects their environment - no Grafana knowledge required.
-#
-# Non-fatal by design: a Grafana hiccup must never fail the whole provisioning.
+# Import the telemetry dashboard, not the attendee-created SRE Agent Live Report.
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'dashboard-lib.ps1')
+$state = Read-AetherionState
+$account = Invoke-AetherionAzJson -Arguments @('account', 'show') -Operation 'Reading Grafana dashboard subscription and tenant'
+Assert-AetherionSubscription $state $account.id
+$rg = $state.resourceGroup
+$grafanaName = $state.grafanaName
+if (-not $state.grafanaEndpoint) { throw 'State has no Managed Grafana endpoint.' }
+$endpoint = $state.grafanaEndpoint.TrimEnd('/')
 
-$ErrorActionPreference = "Stop"
-$here = $PSScriptRoot
-$envFile = Join-Path $here ".env.aetherion.json"
+$extensions = Invoke-AetherionAzJson -Arguments @('extension', 'list') -Operation 'Reading installed Azure CLI extensions'
+if (-not @($extensions | Where-Object { $_.name -eq 'amg' }).Count) {
+    az extension add --name amg --only-show-errors | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Installing the required Grafana CLI extension'
+}
+
+Write-Host 'Locating the Managed Grafana Azure Monitor datasource...' -ForegroundColor Cyan
+$dsUid = ''
+for ($attempt = 1; $attempt -le 5; $attempt++) {
+    $sources = az grafana data-source list --name $grafanaName --resource-group $rg --subscription $account.id --only-show-errors -o json
+    if ($LASTEXITCODE -eq 0 -and $sources) {
+        $azureMonitor = ($sources -join "`n" | ConvertFrom-Json) | Where-Object { $_.type -eq 'grafana-azure-monitor-datasource' } | Select-Object -First 1
+        if ($azureMonitor.uid) { $dsUid = $azureMonitor.uid; break }
+    }
+    if ($attempt -lt 5) { Start-Sleep -Seconds 10 }
+}
+if (-not $dsUid) { throw 'The required Azure Monitor datasource is not available. Check Grafana permissions and rerun provisioning.' }
+$dashboard = ConvertTo-AetherionDashboard -State $state -DataSourceUid $dsUid -TenantId $account.tenantId
+$temporary = New-AetherionTemporaryPath -Prefix 'aetherion-report'
+try {
+    $dashboard | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $temporary -Encoding utf8
+    $created = Invoke-AetherionAzJson -Arguments @('grafana', 'dashboard', 'create', '--name', $grafanaName, '--resource-group', $rg,
+        '--subscription', $account.id, '--definition', $temporary, '--overwrite', 'true') -Operation 'Importing all 13 Grafana data panels'
+    if (-not $created.uid -or -not $created.url) { throw 'Grafana did not return the imported dashboard UID and URL; the dashboard is not verified.' }
+}
+finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
+$reportUrl = [uri]::new([uri]"$endpoint/", $created.url).AbsoluteUri
+# Keep legacy liveReport* state fields for Grafana; native agent reports are created in C1.
+$state | Add-Member -NotePropertyName managedLiveReportUrl -NotePropertyValue $reportUrl -Force
+$state | Add-Member -NotePropertyName liveReportUrl -NotePropertyValue $reportUrl -Force
+$state | Add-Member -NotePropertyName liveReportReady -NotePropertyValue $true -Force
+Save-AetherionState $state
 
 try {
-    if (-not (Test-Path $envFile)) { throw "State file not found. Run 01-deploy-infra.ps1 first." }
-    $state = Get-Content $envFile -Raw | ConvertFrom-Json
-    $rg = $state.resourceGroup
-    $grafanaName = $state.grafanaName
-    $grafanaEndpoint = ($state.grafanaEndpoint).TrimEnd('/')
-    $aksName = $state.aksName
-    $appiName = $state.appInsightsName
-    $pgName = $state.pgServerName
-    $apimName = $state.apimName
-    $lawId = $state.logAnalyticsId
-    $subId = az account show --query id -o tsv
-    $tenantId = az account show --query tenantId -o tsv
-    if ([string]::IsNullOrWhiteSpace($subId)) { throw "Could not resolve subscription id." }
-
-    Write-Host "Ensuring Grafana CLI extension (amg)..." -ForegroundColor Cyan
-    az extension add --name amg --only-show-errors 2>$null | Out-Null
-    az extension update --name amg --only-show-errors 2>$null | Out-Null
-
-    Write-Host "Locating the Azure Monitor data source..." -ForegroundColor Cyan
-    $dsUid = $null
-    for ($attempt = 1; $attempt -le 5 -and [string]::IsNullOrWhiteSpace($dsUid); $attempt++) {
-        $dsJson = az grafana data-source list --name $grafanaName --resource-group $rg --only-show-errors -o json 2>$null
-        if ($dsJson) {
-            $ds = $dsJson | ConvertFrom-Json
-            $azMon = $ds | Where-Object { $_.type -eq 'grafana-azure-monitor-datasource' } | Select-Object -First 1
-            if (-not $azMon) { $azMon = $ds | Where-Object { $_.name -match 'Azure Monitor' } | Select-Object -First 1 }
-            if ($azMon) { $dsUid = $azMon.uid }
-        }
-        if ([string]::IsNullOrWhiteSpace($dsUid) -and $attempt -lt 5) { Start-Sleep -Seconds 5 }
-    }
-    if ([string]::IsNullOrWhiteSpace($dsUid)) {
-        throw "Azure Monitor data source not found on Grafana '$grafanaName'."
-    }
-
-    Write-Host "Rendering dashboard definition..." -ForegroundColor Cyan
-    $template = Get-Content (Join-Path $here "grafana/aetherion-overview.json") -Raw
-    $rendered = $template.
-        Replace('__DS_UID__', $dsUid).
-        Replace('__SUB_ID__', $subId).
-        Replace('__RG__', $rg).
-        Replace('__AKS__', $aksName).
-        Replace('__APPI__', $appiName).
-        Replace('__PG__', $pgName).
-        Replace('__APIM__', $apimName).
-        Replace('__LAW_ID__', $lawId).
-        Replace('__TENANT__', $tenantId)
-    $tmp = Join-Path $env:TEMP ("aetherion-overview.rendered-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + ".json")
-    $rendered | Set-Content -Path $tmp -Encoding UTF8
-
-    Write-Host "Importing dashboard into Grafana..." -ForegroundColor Cyan
-    $created = az grafana dashboard create --name $grafanaName --resource-group $rg `
-        --definition $tmp --overwrite --only-show-errors -o json 2>$null | ConvertFrom-Json
-    $dashUid = if ($created -and $created.uid) { $created.uid } else { "aetherion-overview" }
-    Write-Host "  Dashboard imported (uid: $dashUid)." -ForegroundColor Green
-
-    # Make it the default HOME dashboard, so it is the first thing users see.
-    Write-Host "Setting it as the Grafana home dashboard..." -ForegroundColor Cyan
-    $tok = az account get-access-token --resource "ce34e7e5-485f-4d76-964f-b3d2b16d1e4f" --query accessToken -o tsv 2>$null
-    if (-not [string]::IsNullOrWhiteSpace($tok)) {
-        $headers = @{ Authorization = "Bearer $tok" }
-        try {
-            $body = @{ homeDashboardUID = $dashUid } | ConvertTo-Json
-            Invoke-RestMethod -Method Put -Uri "$grafanaEndpoint/api/org/preferences" -Headers $headers `
-                -Body $body -ContentType "application/json" -TimeoutSec 30 | Out-Null
-            Write-Host "  Home dashboard set." -ForegroundColor Green
-        }
-        catch {
-            Write-Host "  Home dashboard preference not applied ($($_.Exception.Message)). Dashboard is still available under Dashboards." -ForegroundColor Yellow
-        }
-        # Star it too (best-effort; a 500 here just means it is already starred).
-        try {
-            Invoke-RestMethod -Method Post -Uri "$grafanaEndpoint/api/user/stars/dashboard/uid/$dashUid" `
-                -Headers $headers -TimeoutSec 30 | Out-Null
-        }
-        catch { }
-    }
-    else {
-        Write-Host "  Could not obtain a Grafana token; skipped setting home dashboard." -ForegroundColor Yellow
-    }
-
-    Write-Host "Grafana dashboard ready: $grafanaEndpoint (opens on 'Aetherion AirOps - Environment Overview')." -ForegroundColor Green
-    exit 0
+    $token = Invoke-AetherionAzJson -Arguments @('account', 'get-access-token', '--resource', 'ce34e7e5-485f-4d76-964f-b3d2b16d1e4f') -Operation 'Reading a Grafana preferences token'
+    $headers = @{ Authorization = "Bearer $($token.accessToken)" }
+    $body = @{ homeDashboardUID = $created.uid } | ConvertTo-Json
+    Invoke-RestMethod -Method Put -Uri "$endpoint/api/org/preferences" -Headers $headers -Body $body -ContentType 'application/json' -TimeoutSec 30 | Out-Null
 }
-catch {
-    Write-Host "Grafana dashboard provisioning skipped: $($_.Exception.Message)" -ForegroundColor Yellow
-    Write-Host "The environment is unaffected; you can import scripts/grafana/aetherion-overview.json manually if needed." -ForegroundColor Yellow
-    exit 0
+catch { Write-Warning "Optional Grafana home preference was not applied: $($_.Exception.Message). Open the direct Grafana dashboard link instead." }
+
+if ($state.useAzureMonitorDashboard) {
+    if (-not $state.liveReportId -or -not $state.portalDatasourceUid) { throw 'The Portal pilot needs a deployed dashboard and a datasource UID from an actual Portal export. No UID is guessed.' }
+    $portalDashboard = ConvertTo-AetherionDashboard -State $state -DataSourceUid $state.portalDatasourceUid -TenantId $account.tenantId
+    $parameters = @{ parameters = @{
+        dashboardName = @{ value = $state.liveReportId.Split('/')[-1] }
+        serializedData = @{ value = ($portalDashboard | ConvertTo-Json -Depth 100 -Compress) }
+    } }
+    $temporary = New-AetherionTemporaryPath -Prefix 'aetherion-portal-report'
+    try {
+        $parameters | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $temporary -Encoding utf8
+        az deployment group create --resource-group $rg --subscription $account.id --name 'aetherion-live-report' `
+            --template-file (Join-Path (Split-Path $PSScriptRoot -Parent) 'infra\live-report.bicep') --parameters "@$temporary" --only-show-errors --output none
+        Assert-AetherionCommand $LASTEXITCODE 'Deploying the pilot Portal Grafana definition'
+    }
+    finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
+    $state | Add-Member -NotePropertyName liveReportUrl -NotePropertyValue "https://portal.azure.com/#@/resource$($state.liveReportId)/overview" -Force
+    $state | Add-Member -NotePropertyName liveReportPilotRequired -NotePropertyValue $true -Force
+    Save-AetherionState $state
+    Write-Warning 'Portal Grafana dashboard deployed for comparison only, not an SRE Agent Live Report. Data/refresh/permissions parity remains unverified; Managed Grafana is retained.'
 }
+Write-Host "Grafana dashboard: $($state.liveReportUrl)" -ForegroundColor Green
+exit 0

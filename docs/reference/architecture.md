@@ -7,7 +7,7 @@ Application Insights, Log Analytics, managed Prometheus and Grafana. The
 
 ## Environment at a glance
 
-[![Aetherion AirOps: Azure SRE Agent MicroHack environment architecture](../assets/architecture/aetherion-architecture.png){ .arch-diagram loading=lazy }](../assets/architecture/aetherion-architecture.png)
+[![NanoHack architecture: dedicated subscription, independent HTTPS Ops Center, immutable images, Grafana telemetry and an attendee-created SRE Agent Live Report](../assets/architecture/nanohack-architecture.svg){ .arch-diagram loading=lazy }](../assets/architecture/nanohack-architecture.svg)
 
 *Request/data flow runs left to right (solid blue); telemetry and control flow to
 observability and the Azure SRE Agent (dashed purple); alerting is shown in red.
@@ -48,5 +48,24 @@ whole estate.
 - **Managed Prometheus** (Azure Monitor workspace `aetherion-amw-*`): pod and node
   CPU/memory time series scraped from AKS. This is what makes "is it CPU-bound or
   is it waiting?" answerable rather than a guess.
-- **Azure Managed Grafana**: metrics, traces and autoscaling correlation.
+- **Grafana telemetry dashboard**: 13 Azure Monitor data panels provide an
+  independent cross-check. Managed Grafana remains in place; a separately gated
+  Portal Grafana prototype is not an SRE Agent Live Report.
+- **Azure SRE Agent Live Report**: each attendee creates **Aetherion Operations
+  Baseline** in C1 through **Live Reports → + New report**, using connected,
+  scoped read-only tools. Save it in the gallery and **Reload** in C2-C6.
+  Preserve the C1 measurements separately: report versions retain layout, not
+  historical data. Native reports are not provisioned by the setup script.
 - **Azure Activity Log + GitHub**: change history for incident correlation.
+
+## Delivery boundaries
+
+Each attendee provisions their own dedicated subscription through one script,
+using approved immutable application, Redis, database-client and k6 images.
+Default app/load groups are `rg-aetherion` and `rg-aetherion-loadgen`.
+Managed PostgreSQL is General Purpose D2ds_v5; AKS uses the approved supported
+event version. ACR is retained only for an explicitly selected legacy build.
+
+The HTTPS Ops Center bypasses APIM; an edge outage must not remove the incident
+commander's view. Agent Reader is scoped to the app group, not subscription/node
+groups. Facilitators verify cleanup, including known managed groups and access residue.

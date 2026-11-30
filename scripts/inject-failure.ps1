@@ -27,6 +27,9 @@ $ns = "aetherion"
 $envFile = Join-Path $PSScriptRoot ".env.aetherion.json"
 . (Join-Path $PSScriptRoot 'lib-apim.ps1')
 . (Join-Path $PSScriptRoot 'lib-dbjob.ps1')
+$state = Read-AetherionState
+Connect-AetherionCluster $state
+$subscription = Get-AetherionStateSubscriptionId $state
 
 if ($Service -eq "apim") {
     if ($Fault -ne "bad-backend") { throw "For service 'apim', only -Fault bad-backend is supported." }
@@ -58,7 +61,7 @@ if ($Service -eq "postgres") {
     # which is the whole point: the answer is not in the application layer.
     Write-Host "Removing the 'AllowAllAzureServices' firewall rule from $($state.pgServerName)..." -ForegroundColor Yellow
     az postgres flexible-server firewall-rule delete -g $state.resourceGroup --server-name $state.pgServerName `
-        --name AllowAllAzureServices --yes --only-show-errors 2>$null | Out-Null
+        --name AllowAllAzureServices --yes --subscription $subscription --only-show-errors | Out-Null
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to delete the PostgreSQL firewall rule."
     }
@@ -69,7 +72,8 @@ if ($Service -eq "postgres") {
     # there is still no application change to correlate against.
     Write-Host "Recycling database-backed pods to force reconnection..." -ForegroundColor Yellow
     foreach ($svc in @('crew-scheduling', 'booking', 'flight-ops', 'baggage')) {
-        kubectl delete pod -n $ns -l app=$svc --wait=$false 2>$null | Out-Null
+        kubectl delete pod -n $ns -l app=$svc --wait=$false | Out-Null
+        Assert-AetherionCommand $LASTEXITCODE "Recycling '$svc' for the database-path incident"
     }
     Write-Host "Database path severed. Reverse with ./scripts/reset-environment.ps1." -ForegroundColor Green
     return
@@ -84,10 +88,13 @@ if ($Service -eq "postgres") {
 if ($Fault -eq "badimage") {
     if (-not (Test-Path $envFile)) { throw "State file not found. Run ./scripts/attach-environment.ps1 -ResourceGroup <your-resource-group> first." }
     $state = Get-Content $envFile -Raw | ConvertFrom-Json
-    $badTag = "$($state.acrLoginServer)/aetherion-airops:v2.4.1"
+    $repository = (Get-ExpectedAetherionApplicationImage $state) -replace '@sha256:[a-fA-F0-9]{64}$', '' -replace ':[^/:]+$', ''
+    $badTag = "${repository}:v2.4.1-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
     Write-Host "Rolling '$Service' to release $badTag..." -ForegroundColor Yellow
     kubectl set image deploy/$Service -n $ns "$Service=$badTag" | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE "Injecting the release fault into '$Service'"
     kubectl annotate deploy/$Service -n $ns kubernetes.io/change-cause="release v2.4.1" --overwrite | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Recording the release change'
     Start-Sleep -Seconds 5
     Write-Host "Release rolled out. Pods cannot pull the new tag." -ForegroundColor Green
     return
@@ -96,15 +103,20 @@ if ($Fault -eq "badimage") {
 if ($Fault -eq "cpu-starve") {
     Write-Host "Applying tightened CPU limits to '$Service'..." -ForegroundColor Yellow
     kubectl set resources deploy/$Service -n $ns -c $Service --requests=cpu=10m,memory=128Mi --limits=cpu=40m,memory=256Mi | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE "Injecting CPU starvation into '$Service'"
     kubectl annotate deploy/$Service -n $ns kubernetes.io/change-cause="cost optimisation: reduce cpu request/limit and fix the replica count" --overwrite | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Recording the resource-limit change'
     # The same cost-optimisation change fixes the replica count, so the autoscaler
     # can no longer compensate. Holding it constant also matters for the symptom:
     # a service flipping between one and two replicas halves and doubles capacity
     # every minute, which produces a different incident every time you look.
     $hpaPatch = (@{ spec = @{ minReplicas = 2; maxReplicas = 2 } } | ConvertTo-Json -Compress)
-    kubectl patch hpa $Service -n $ns --type=merge -p $hpaPatch 2>$null | Out-Null
-    kubectl scale deploy/$Service -n $ns --replicas=2 2>$null | Out-Null
+    kubectl patch hpa $Service -n $ns --type=merge -p $hpaPatch | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Applying the restricted autoscaler'
+    kubectl scale deploy/$Service -n $ns --replicas=2 | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Applying the incident replica count'
     kubectl rollout status deploy/$Service -n $ns --timeout=120s
+    Assert-AetherionCommand $LASTEXITCODE 'Waiting for the incident rollout'
     Write-Host "CPU limits applied to '$Service'." -ForegroundColor Green
     return
 }
@@ -116,8 +128,11 @@ if ($Fault -eq "cache-endpoint") {
     # misrouted dependency actually looks like.
     Write-Host "Repointing '$Service' at the new cache endpoint..." -ForegroundColor Yellow
     kubectl set env deploy/$Service -n $ns REDIS_HOST=redis-cache-prod.aetherion.internal | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Injecting the cache-endpoint fault'
     kubectl annotate deploy/$Service -n $ns kubernetes.io/change-cause="cache migration: move booking to the shared cache endpoint" --overwrite | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Recording the cache change'
     kubectl rollout status deploy/$Service -n $ns --timeout=180s
+    Assert-AetherionCommand $LASTEXITCODE 'Waiting for the cache-endpoint rollout'
     Write-Host "Cache endpoint updated on '$Service'." -ForegroundColor Green
     return
 }
@@ -162,7 +177,7 @@ spec:
     spec:
       containers:
         - name: $Service
-          image: $($state.acrLoginServer)/aetherion-airops:latest
+          image: $(Get-ExpectedAetherionApplicationImage $state)
           ports: [{ containerPort: 8080 }]
           envFrom: [{ configMapRef: { name: aetherion-config } }]
           env:
@@ -174,7 +189,9 @@ spec:
 "@
     Write-Host "Rolling out canary '$Service-v2'..." -ForegroundColor Yellow
     $canary | kubectl apply -f - | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Applying the canary'
     kubectl rollout status deploy/$Service-v2 -n $ns --timeout=120s
+    Assert-AetherionCommand $LASTEXITCODE 'Waiting for the canary'
     Write-Host "Canary '$Service-v2' is serving traffic alongside '$Service'." -ForegroundColor Green
     return
 }

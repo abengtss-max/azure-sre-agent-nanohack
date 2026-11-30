@@ -30,7 +30,11 @@ $here = $PSScriptRoot
 $repoRoot = Split-Path -Parent $here
 $envFile = Join-Path $here ".env.aetherion.json"
 if (-not (Test-Path $envFile)) { throw "State file not found. Run ./scripts/attach-environment.ps1 -ResourceGroup <your-resource-group> first." }
-$state = Get-Content $envFile -Raw | ConvertFrom-Json
+. (Join-Path $here 'environment-lib.ps1')
+$state = Read-AetherionState
+Assert-AetherionSubscription $state
+$subscription = Get-AetherionStateSubscriptionId $state
+$loadImage = Get-AetherionSupportingImage $state 'loadGeneratorImage'
 
 # Resolve the target from the state file when not passed explicitly, so surge/reset
 # always hit the correct (suffixed) environment - never a hardcoded name.
@@ -38,6 +42,9 @@ if ([string]::IsNullOrWhiteSpace($ResourceGroup)) { $ResourceGroup = $state.reso
 if ([string]::IsNullOrWhiteSpace($Location)) { $Location = if ($state.location) { $state.location } else { "swedencentral" } }
 # Load-gen RG is derived from the hack RG so it's always paired but separate.
 if ([string]::IsNullOrWhiteSpace($LoadGenResourceGroup)) { $LoadGenResourceGroup = "$ResourceGroup-loadgen" }
+if ($ResourceGroup -ne $state.resourceGroup -or $LoadGenResourceGroup -ne "$($state.resourceGroup)-loadgen") {
+    throw 'Load-generator resource groups must match the saved environment and its paired -loadgen group.'
+}
 
 $baseUrl = "$($state.apimGatewayUrl)/aetherion"
 $apiKey = $state.apimSubscriptionKey
@@ -57,19 +64,20 @@ $crewVus = if ($Mode -eq 'major') { 120 } else { 0 }
 $checkInVus = if ($Mode -eq 'major') { 120 } else { 0 }
 
 # --- Separate, un-monitored resource group -----------------------------------
-if ((az group exists --name $LoadGenResourceGroup) -eq 'true') {
+if ((Invoke-AetherionAzJson -Arguments @('group', 'exists', '--name', $LoadGenResourceGroup, '--subscription', $subscription) -Operation 'Checking the load-generator group')) {
     Write-Host "Reusing load-gen resource group '$LoadGenResourceGroup'." -ForegroundColor Cyan
 } else {
     Write-Host "Creating load-gen resource group '$LoadGenResourceGroup'..." -ForegroundColor Cyan
 }
-az group create --name $LoadGenResourceGroup --location $Location --only-show-errors | Out-Null
+az group create --name $LoadGenResourceGroup --location $Location --subscription $subscription --tags aetherionEdition=nanohack --only-show-errors | Out-Null
+Assert-AetherionCommand $LASTEXITCODE 'Reconciling the load-generator group'
 
 # --- Carry the k6 script into the container via an ACI secret volume ---------
 # No storage account (governed subs disable storage shared-key, which ACI Azure
 # Files needs) and no registry auth (grafana/k6 is public). The script is gzipped
 # before base64 because the whole thing travels on the command line, which has a
 # hard length limit on Windows.
-$scriptBytes = [System.IO.File]::ReadAllBytes((Join-Path $repoRoot "load/k6-load.js"))
+$scriptBytes = [System.IO.File]::ReadAllBytes((Join-Path $repoRoot 'load\k6-load.js'))
 $ms = New-Object System.IO.MemoryStream
 $gz = New-Object System.IO.Compression.GZipStream($ms, [System.IO.Compression.CompressionLevel]::Optimal)
 $gz.Write($scriptBytes, 0, $scriptBytes.Length)
@@ -78,10 +86,14 @@ $scriptB64 = [Convert]::ToBase64String($ms.ToArray())
 $ms.Dispose()
 
 Write-Host "Redeploying k6 load generator on Azure Container Instance (mode=$Mode, vus=$vus)..." -ForegroundColor Cyan
-az container delete -g $LoadGenResourceGroup -n aetherion-k6 --yes --only-show-errors 2>$null | Out-Null
+$containers = Invoke-AetherionAzJson -Arguments @('container', 'list', '--resource-group', $LoadGenResourceGroup, '--subscription', $subscription) -Operation 'Reading the existing load generator'
+if (@($containers | Where-Object { $_.name -eq 'aetherion-k6' }).Count -gt 0) {
+    az container delete -g $LoadGenResourceGroup -n aetherion-k6 --yes --subscription $subscription --only-show-errors | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Replacing the existing load-generator instance'
+}
 az container create `
     -g $LoadGenResourceGroup -n aetherion-k6 `
-    --image grafana/k6:latest `
+    --image $loadImage --subscription $subscription `
     --os-type Linux --cpu 2 --memory 2 `
     --restart-policy Always `
     --command-line "sh -c 'base64 -d /scripts/k6-load.js.gz > /tmp/k6.gz && gunzip -c /tmp/k6.gz > /tmp/k6-load.js && k6 run /tmp/k6-load.js'" `
@@ -91,6 +103,7 @@ az container create `
     --secrets-mount-path /scripts `
     --no-wait `
     --only-show-errors | Out-Null
+Assert-AetherionCommand $LASTEXITCODE 'Submitting the load-generator deployment'
 
 # ACI can sit in "Waiting to run" for minutes on a slow control plane or a Docker Hub
 # pull. The fault is already applied and the gateway's own poller feeds the Ops Center,
@@ -99,7 +112,8 @@ $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 $containerState = ''
 while ((Get-Date) -lt $deadline) {
     $containerState = az container show -g $LoadGenResourceGroup -n aetherion-k6 `
-        --query 'containers[0].instanceView.currentState.state' -o tsv --only-show-errors 2>$null
+        --query 'containers[0].instanceView.currentState.state' --subscription $subscription -o tsv --only-show-errors
+    Assert-AetherionCommand $LASTEXITCODE 'Reading load-generator startup state'
     if ($containerState -eq 'Running') { break }
     Start-Sleep -Seconds 5
 }
@@ -108,10 +122,10 @@ if ($containerState -eq 'Running') {
     Write-Host "k6 load generator running in '$LoadGenResourceGroup' - hidden from the SRE Agent." -ForegroundColor Green
 } else {
     Write-Host "k6 load generator is still starting in '$LoadGenResourceGroup' (state: $(if ($containerState) { $containerState } else { 'pending' }))." -ForegroundColor Yellow
-    Write-Host "  Continuing anyway - this only adds background traffic. The incident is already live" -ForegroundColor Yellow
-    Write-Host "  and visible in the Operations Center. Check later with:" -ForegroundColor Yellow
     Write-Host "    az container show -g $LoadGenResourceGroup -n aetherion-k6 --query containers[0].instanceView.currentState" -ForegroundColor Gray
+    throw "Load generator did not reach Running within $TimeoutSeconds seconds. Inspect the instance and retry -Mode $Mode; required load is not verified."
 }
 Write-Host "  Partner  : $baseUrl" -ForegroundColor Gray
 if ($directUrl) { Write-Host "  Internal : $directUrl ($internalVus mixed$(if ($crewVus -gt 0) { ", $crewVus crew sign-on, $checkInVus check-in" }))" -ForegroundColor Gray }
 Write-Host "  Mode     : $Mode ($vus VUs)" -ForegroundColor Gray
+exit 0

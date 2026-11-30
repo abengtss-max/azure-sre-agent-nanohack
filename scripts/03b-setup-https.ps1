@@ -13,15 +13,17 @@
 param(
     [string]$AcmeEmail = "sre-microhack@aetherion-airops.com",
     [switch]$Staging,          # use Let's Encrypt staging (untrusted) to avoid rate limits while testing
-    [string]$EnvoyVersion = "v1.2.6",
-    [string]$CertManagerVersion = "v1.16.2"
+    [string]$EnvoyVersion = "v1.10.0",
+    [string]$CertManagerVersion = "v1.21.3"
 )
 
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
+. (Join-Path $here 'environment-lib.ps1')
 $envFile = Join-Path $here ".env.aetherion.json"
 if (-not (Test-Path $envFile)) { throw "State file not found. Run 03-deploy-app.ps1 first." }
-$state = Get-Content $envFile -Raw | ConvertFrom-Json
+$state = Read-AetherionState
+Connect-AetherionCluster $state
 $ns = "aetherion"
 $region = $state.location
 
@@ -31,9 +33,45 @@ foreach ($tool in @("kubectl", "helm")) {
     }
 }
 
-# --- Fresh random DNS label for the HTTPS endpoint ---------------------------
-$dnsLabel = "sreagenthack-" + (Get-Random -Minimum 10000 -Maximum 99999)
+$helmVersion = helm version --template '{{.Version}}'
+Assert-AetherionCommand $LASTEXITCODE 'Reading the Helm version'
+$helmVersionMatch = [regex]::Match(($helmVersion -join "`n").Trim(), '^v?(?<Major>3|4)\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$')
+if (-not $helmVersionMatch.Success) { throw "Unsupported or unrecognized Helm version '$helmVersion'. Use Helm 3 or 4." }
+$helmUpgradeArguments = @()
+if ($helmVersionMatch.Groups['Major'].Value -eq '4') {
+    # AKS owns webhook namespace selectors; retain Helm 3's client-side merge behavior.
+    $helmUpgradeArguments = @('--server-side=false')
+}
+
+if (-not $state.gatewayFqdn -and -not $state.dnsLabel) {
+    $routeDefinition = kubectl get crd httproutes.gateway.networking.k8s.io --ignore-not-found -o name
+    Assert-AetherionCommand $LASTEXITCODE 'Checking the Gateway API HTTPRoute definition'
+    if ($routeDefinition) {
+        $route = kubectl get httproute gateway-route -n $ns --ignore-not-found -o json
+        Assert-AetherionCommand $LASTEXITCODE 'Reading an existing HTTPS route before retry'
+        if ($route) { $state | Add-Member -NotePropertyName gatewayFqdn -NotePropertyValue (($route -join "`n" | ConvertFrom-Json).spec.hostnames[0]) -Force }
+    }
+}
+foreach ($component in @(@{ Parameter = 'EnvoyVersion'; Release = 'eg'; Namespace = 'envoy-gateway-system' },
+    @{ Parameter = 'CertManagerVersion'; Release = 'cert-manager'; Namespace = 'cert-manager' })) {
+    if ($PSBoundParameters.ContainsKey($component.Parameter)) { continue }
+    if ($state.($component.Parameter)) { Set-Variable -Name $component.Parameter -Value $state.($component.Parameter); continue }
+    $releases = helm list --namespace $component.Namespace --filter "^$($component.Release)$" --output json
+    Assert-AetherionCommand $LASTEXITCODE "Reading the existing '$($component.Release)' chart version"
+    $installed = ($releases -join "`n" | ConvertFrom-Json) | Select-Object -First 1
+    if ($installed.chart -match '-v?(\d+\.\d+\.\d+)$') {
+        Set-Variable -Name $component.Parameter -Value "v$($Matches[1])"
+        Write-Warning "Retaining existing $($component.Release) $($Matches[1]) on retry. Component upgrades require a separately tested version."
+    }
+}
+$dnsLabel = Get-AetherionDnsLabel $state
 $fqdn = "$dnsLabel.$region.cloudapp.azure.com"
+$state | Add-Member -NotePropertyName dnsLabel -NotePropertyValue $dnsLabel -Force
+$state | Add-Member -NotePropertyName gatewayFqdn -NotePropertyValue $fqdn -Force
+$state | Add-Member -NotePropertyName envoyVersion -NotePropertyValue $EnvoyVersion -Force
+$state | Add-Member -NotePropertyName certManagerVersion -NotePropertyValue $CertManagerVersion -Force
+$state | Add-Member -NotePropertyName httpsReady -NotePropertyValue $false -Force
+Save-AetherionState $state
 $acmeServer = if ($Staging) {
     "https://acme-staging-v02.api.letsencrypt.org/directory"
 } else {
@@ -49,22 +87,26 @@ Write-Host "Installing Envoy Gateway ($EnvoyVersion)..." -ForegroundColor Cyan
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm `
     --version $EnvoyVersion `
     --namespace envoy-gateway-system --create-namespace `
-    --wait --timeout 8m
+    --wait --timeout 8m @helmUpgradeArguments
 if ($LASTEXITCODE -ne 0) { throw "Envoy Gateway install failed." }
 kubectl rollout status deployment/envoy-gateway -n envoy-gateway-system --timeout=180s
+Assert-AetherionCommand $LASTEXITCODE 'Waiting for Envoy Gateway'
 
 # --- Install cert-manager (with Gateway API support) -------------------------
 Write-Host "Installing cert-manager ($CertManagerVersion)..." -ForegroundColor Cyan
 helm repo add jetstack https://charts.jetstack.io --force-update | Out-Null
-helm repo update | Out-Null
+Assert-AetherionCommand $LASTEXITCODE 'Configuring the cert-manager chart repository'
+helm repo update jetstack | Out-Null
+Assert-AetherionCommand $LASTEXITCODE 'Refreshing the cert-manager chart repository'
+$gatewaySetting = if ([version]$CertManagerVersion.TrimStart('v') -ge [version]'1.21.0') { 'config.gatewayAPI.enabled=true' } else { 'config.enableGatewayAPI=true' }
 helm upgrade --install cert-manager jetstack/cert-manager `
     --namespace cert-manager --create-namespace `
     --version $CertManagerVersion `
     --set crds.enabled=true `
     --set config.apiVersion="controller.config.cert-manager.io/v1alpha1" `
     --set config.kind="ControllerConfiguration" `
-    --set config.enableGatewayAPI=true `
-    --wait --timeout 8m
+    --set $gatewaySetting `
+    --wait --timeout 8m @helmUpgradeArguments
 if ($LASTEXITCODE -ne 0) { throw "cert-manager install failed." }
 
 # --- Apply Gateway API + cert-manager resources ------------------------------
@@ -143,16 +185,20 @@ spec:
         - name: gateway
           port: 80
 "@
-$tmp = Join-Path $env:TEMP ("aetherion-https-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + ".yaml")
-$yaml | Set-Content -Path $tmp -Encoding UTF8
-kubectl apply -f $tmp
-if ($LASTEXITCODE -ne 0) { throw "Failed to apply HTTPS resources." }
+$tmp = New-AetherionTemporaryPath -Prefix 'aetherion-https' -Extension '.yaml'
+try {
+    $yaml | Set-Content -LiteralPath $tmp -Encoding UTF8
+    kubectl apply -f $tmp
+    Assert-AetherionCommand $LASTEXITCODE 'Applying HTTPS resources'
+}
+finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force } }
 
 # --- Wait for the Gateway public IP so the DNS label resolves ----------------
 Write-Host "Waiting for Gateway public IP + DNS label..." -ForegroundColor Cyan
 $gwIp = ""
 for ($i = 0; $i -lt 30; $i++) {
-    $gwIp = kubectl get gateway aetherion-gw -n $ns -o jsonpath='{.status.addresses[0].value}' 2>$null
+    $gwIp = kubectl get gateway aetherion-gw -n $ns -o jsonpath='{.status.addresses[0].value}'
+    Assert-AetherionCommand $LASTEXITCODE 'Reading the HTTPS Gateway address'
     if (-not [string]::IsNullOrWhiteSpace($gwIp)) { break }
     Start-Sleep -Seconds 10
 }
@@ -161,19 +207,36 @@ Write-Host "Gateway public IP: $gwIp" -ForegroundColor Green
 
 # --- Wait for the Let's Encrypt certificate to be issued ---------------------
 Write-Host "Waiting for Let's Encrypt certificate (this can take a couple of minutes)..." -ForegroundColor Cyan
-$issued = $false
+$certificateExists = $false
 for ($i = 0; $i -lt 40; $i++) {
-    $crt = kubectl get secret aetherion-tls -n $ns -o jsonpath='{.data.tls\.crt}' 2>$null
-    if (-not [string]::IsNullOrWhiteSpace($crt)) { $issued = $true; break }
+    $certificate = kubectl get certificate aetherion-tls -n $ns --ignore-not-found -o name
+    Assert-AetherionCommand $LASTEXITCODE 'Waiting for certificate creation'
+    if ($certificate) { $certificateExists = $true; break }
     Start-Sleep -Seconds 15
 }
-if (-not $issued) {
+if (-not $certificateExists) {
     Write-Host "Certificate not issued yet. Inspect with:" -ForegroundColor Yellow
     Write-Host "  kubectl describe certificate -n $ns" -ForegroundColor Yellow
     Write-Host "  kubectl describe challenge -n $ns" -ForegroundColor Yellow
     throw "Certificate was not issued in time."
 }
 Write-Host "Certificate issued." -ForegroundColor Green
+kubectl wait --for=condition=Ready certificate/aetherion-tls -n $ns --timeout=600s
+Assert-AetherionCommand $LASTEXITCODE 'Waiting for a ready HTTPS certificate'
+for ($attempt = 1; $attempt -le 12; $attempt++) {
+    try {
+        $response = Invoke-WebRequest -Uri "https://$fqdn/api/status" -TimeoutSec 15 `
+            -SkipHttpErrorCheck -SkipCertificateCheck:$Staging
+        if ($response.StatusCode -eq 200) { break }
+        $httpsFailure = "HTTP $($response.StatusCode)"
+    }
+    catch [System.Net.Http.HttpRequestException] {
+        $httpsFailure = $_.Exception.Message
+    }
+    if ($attempt -eq 12) { throw "HTTPS endpoint did not become ready after $attempt attempts. Last error: $httpsFailure" }
+    Write-Warning "HTTPS listener is not ready (attempt $attempt/12): $httpsFailure. Retrying in 5 seconds."
+    Start-Sleep -Seconds 5
+}
 
 # --- Persist + report ---------------------------------------------------------
 $httpsUrl = "https://$fqdn/"
@@ -181,8 +244,11 @@ $state | Add-Member -NotePropertyName dnsLabel -NotePropertyValue $dnsLabel -For
 $state | Add-Member -NotePropertyName gatewayFqdn -NotePropertyValue $fqdn -Force
 $state | Add-Member -NotePropertyName httpsUrl -NotePropertyValue $httpsUrl -Force
 $state | Add-Member -NotePropertyName httpsGatewayIp -NotePropertyValue $gwIp -Force
-$state | ConvertTo-Json -Depth 5 | Set-Content -Path $envFile -Encoding UTF8
+$state | Add-Member -NotePropertyName httpsReady -NotePropertyValue (-not $Staging) -Force
+Save-AetherionState $state
 
-Write-Host "HTTPS is live." -ForegroundColor Green
+if ($Staging) { Write-Warning 'HTTPS uses an untrusted staging certificate. This is a test endpoint, not attendee-ready.' }
+else { Write-Host 'HTTPS is live with a trusted certificate.' -ForegroundColor Green }
 Write-Host "  Ops Center (HTTPS): $httpsUrl" -ForegroundColor Gray
 Write-Host "  Public IP:          $gwIp" -ForegroundColor Gray
+exit 0

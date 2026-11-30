@@ -1,4 +1,4 @@
-metadata description = 'Aetherion AirOps - Azure SRE Agent MicroHack environment. Provisions AKS, ACR, APIM, PostgreSQL Flexible Server, Redis, Log Analytics, Application Insights and Managed Grafana. Teaching environment only - not production hardened.'
+metadata description = 'Aetherion AirOps - Azure SRE Agent NanoHack environment. One attendee per subscription. Teaching environment only - not production hardened.'
 
 @description('Prefix used for all resource names. Lowercase letters and numbers only.')
 @minLength(3)
@@ -18,6 +18,24 @@ param pgAdminPassword string
 @description('Object ID (principal) of the person/service running the deployment. Used to grant Grafana Admin.')
 param deployerObjectId string
 
+@allowed([ 'User', 'ServicePrincipal' ])
+param deployerPrincipalType string = 'User'
+
+@description('Create the legacy attendee ACR only when an explicit image build is requested.')
+param createRegistry bool = true
+
+@description('Approved healthy application reference, retained in deployment outputs for reattachment.')
+param applicationImage string = ''
+param redisImage string = ''
+param databaseImage string = ''
+param loadGeneratorImage string = ''
+
+@description('Create the preview Portal Grafana dashboard for a separately authorized comparison, not an SRE Agent Live Report.')
+param useAzureMonitorDashboard bool = false
+
+@description('Preserve the existing rule name on redeployment; new dedicated-subscription environments use aetherion-major-incident.')
+param incidentAlertName string = 'aetherion-major-incident'
+
 @description('Publisher email for API Management.')
 param apimPublisherEmail string = 'sre-team@aetherion.example'
 
@@ -35,11 +53,11 @@ param aksNodeCount int = 2
 @description('VM size for AKS worker nodes.')
 param aksNodeVmSize string = 'Standard_D4s_v5'
 
-@description('PostgreSQL SKU. Burstable B-series can have no regional capacity; Standard_D2ds_v5 with tier GeneralPurpose is the fallback.')
-param pgSkuName string = 'Standard_B2s'
+@description('PostgreSQL SKU, checked for regional availability before deployment.')
+param pgSkuName string = 'Standard_D2ds_v5'
 
 @allowed([ 'Burstable', 'GeneralPurpose' ])
-param pgSkuTier string = 'Burstable'
+param pgSkuTier string = 'GeneralPurpose'
 
 @description('Kubernetes version for AKS. Leave empty to let AKS pick the current default; the deploy script resolves the stable GA version at runtime and passes it in.')
 param kubernetesVersion string = ''
@@ -95,7 +113,7 @@ resource amw 'Microsoft.Monitor/accounts@2023-04-03' = {
   properties: {}
 }
 
-resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = if (createRegistry) {
   name: acrName
   location: location
   sku: { name: 'Basic' }
@@ -145,8 +163,8 @@ resource aks 'Microsoft.ContainerService/managedClusters@2024-05-01' = {
   )
 }
 
-resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(acr.id, aks.id, acrPullRoleId)
+resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (createRegistry) {
+  name: guid(acr!.id, aks.id, acrPullRoleId)
   scope: acr
   properties: {
     principalId: aks.properties.identityProfile.kubeletidentity.objectId
@@ -316,8 +334,17 @@ resource grafanaAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   properties: {
     principalId: deployerObjectId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', grafanaAdminRoleId)
-    principalType: 'User'
+    principalType: deployerPrincipalType
   }
+}
+
+resource liveReport 'Microsoft.Dashboard/dashboards@2025-09-01-preview' = if (useAzureMonitorDashboard) {
+  name: '${namePrefix}-live-report'
+  location: location
+  tags: {
+    'hidden-title': 'Aetherion AirOps - Portal Grafana (pilot)'
+  }
+  properties: {}
 }
 
 // -----------------------------------------------------------------------------
@@ -328,13 +355,9 @@ resource grafanaAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 // that exact severity to be caught. The action group makes the alert fully
 // functional in the portal.
 //
-// The rule name carries a suffix that is unique per resource group. An SRE Agent
-// scans every alert in the subscription that holds its managed resource groups, so
-// when many environments share one subscription a common name would let one
-// attendee's alert trigger (and be acknowledged by) another attendee's agent.
-// uniqueString is stable for a given resource group, so redeploys keep the name.
+// Each attendee owns a dedicated subscription. Preserve a legacy rule's name
+// through the incidentAlertName parameter when reconciling an attached environment.
 // -----------------------------------------------------------------------------
-var alertSuffix = take(uniqueString(resourceGroup().id), 6)
 resource incidentActionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
   name: '${namePrefix}-incident-ag'
   location: 'global'
@@ -345,10 +368,15 @@ resource incidentActionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
 }
 
 resource incidentAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
-  name: '${namePrefix}-major-incident-${alertSuffix}'
+  name: incidentAlertName
   location: 'global'
   properties: {
-    description: 'Sev1 major incident for this environment only: Application Insights failed requests spiking (Challenge 5 cross-tier cascade). The SRE Agent response plan filters on Sev1 and on the name of this rule.'
+    description: '''
+Aetherion Sev1: application failed requests are spiking.
+Operate only on this alert's application resource group, AKS namespace aetherion and the app's API Management service. Allowed actions are reversible workload/API configuration repairs and restoring missing database indexes.
+Never delete data resources or application data, reveal secrets, change IAM, widen scope, disable monitoring/security controls, lower recovery targets or replace trusted HTTPS. Restore declared healthy baselines and verify configuration and fresh telemetry.
+A sandbox network/proxy failure is not proof of an Azure outage; external-path health requires an independent client.
+'''
     severity: 1
     enabled: true
     scopes: [ appi.id ]
@@ -377,8 +405,12 @@ resource incidentAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-output acrName string = acr.name
-output acrLoginServer string = acr.properties.loginServer
+output acrName string = createRegistry ? acr!.name : ''
+output applicationImage string = applicationImage
+output redisImage string = redisImage
+output databaseImage string = databaseImage
+output loadGeneratorImage string = loadGeneratorImage
+output acrLoginServer string = createRegistry ? acr!.properties.loginServer : ''
 output aksName string = aks.name
 output aksNodeResourceGroup string = aks.properties.nodeResourceGroup
 output pgServerName string = pg.name
@@ -392,5 +424,6 @@ output logAnalyticsId string = law.id
 output azureMonitorWorkspaceId string = amw.id
 output grafanaName string = grafana.name
 output grafanaEndpoint string = grafana.properties.endpoint
+output liveReportId string = useAzureMonitorDashboard ? liveReport!.id : ''
 output incidentAlertName string = incidentAlert.name
 output incidentActionGroupName string = incidentActionGroup.name

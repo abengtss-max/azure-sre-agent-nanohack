@@ -7,7 +7,7 @@
 #   * Load environment state (scripts/.env.aetherion.json)
 #   * Inject the fault(s) for a challenge WITHOUT revealing the root cause
 #   * Grade the REAL remediation against live cluster / APIM state
-#   * Track linear progress + unlock in a Kubernetes ConfigMap
+#   * Track progress and evidence in a Kubernetes ConfigMap
 #
 # Design principles:
 #   * The SRE Agent is never faked. We only inject faults and grade fixes.
@@ -19,8 +19,11 @@
 # =============================================================================
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'environment-lib.ps1')
 
 $script:NS       = 'aetherion'
+$script:VerificationEvidence = [Collections.Generic.List[object]]::new()
+$script:LastProbeError = ''
 $script:EnvFile  = Join-Path $PSScriptRoot '.env.aetherion.json'
 $script:InjectPs = Join-Path $PSScriptRoot 'inject-failure.ps1'
 
@@ -28,27 +31,16 @@ $script:InjectPs = Join-Path $PSScriptRoot 'inject-failure.ps1'
 # State + infrastructure helpers
 # ---------------------------------------------------------------------------
 function Get-AetherionState {
-    if (-not (Test-Path $script:EnvFile)) {
-        throw "State file not found: $script:EnvFile. Run ./scripts/attach-environment.ps1 -ResourceGroup <your-resource-group> first."
-    }
-    return Get-Content $script:EnvFile -Raw | ConvertFrom-Json
+    return Read-AetherionState -Path $script:EnvFile
 }
 
 function Get-AetherionGatewayIp {
-    if (Test-Path $script:EnvFile) {
-        $st = Get-AetherionState
-        if (-not [string]::IsNullOrWhiteSpace($st.gatewayIp)) { return $st.gatewayIp }
-    }
-
-    $gatewayIp = $null
-    try {
-        $gatewayIp = kubectl get service gateway -n $script:NS `
-            -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>$null
-    } catch { }
-
-    if ([string]::IsNullOrWhiteSpace($gatewayIp)) {
-        throw "State file not found at '$script:EnvFile', and the gateway IP could not be discovered from the current Kubernetes context. Run ./scripts/attach-environment.ps1 -ResourceGroup <your-resource-group> first."
-    }
+    $st = Get-AetherionState
+    if (-not [string]::IsNullOrWhiteSpace($st.gatewayIp)) { return $st.gatewayIp }
+    Connect-AetherionCluster $st
+    $gatewayIp = kubectl get service gateway -n $script:NS -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+    Assert-AetherionCommand $LASTEXITCODE 'Reading this environment gateway IP'
+    if (-not $gatewayIp) { throw 'The saved environment has no gateway IP. Complete provisioning or explicitly attach again.' }
     return $gatewayIp.Trim()
 }
 
@@ -109,10 +101,11 @@ function Get-DesiredReplicas([string]$Service) {
     return [int]$v
 }
 
-function Get-ImageTag([string]$Service) {
-    $v = kubectl get deploy $Service -n $script:NS -o jsonpath='{.spec.template.spec.containers[0].image}' 2>$null
+function Get-ApplicationImage([string]$Service) {
+    $v = kubectl get deploy $Service -n $script:NS -o jsonpath='{.spec.template.spec.containers[0].image}'
+    Assert-AetherionCommand $LASTEXITCODE "Reading the '$Service' application image"
     if ([string]::IsNullOrWhiteSpace($v)) { return '' }
-    return ($v.Split(':')[-1]).Trim()
+    return $v.Trim()
 }
 
 function Get-CpuLimitMilli([string]$Service) {    $v = kubectl get deploy $Service -n $script:NS -o jsonpath='{.spec.template.spec.containers[0].resources.limits.cpu}' 2>$null
@@ -130,13 +123,16 @@ function Get-EnvOverride([string]$Service, [string]$Name) {
     return $v.Trim()
 }
 
-function Get-HpaMax([string]$Service) {    $v = kubectl get hpa $Service -n $script:NS -o jsonpath='{.spec.maxReplicas}' 2>$null
+function Get-HpaMax([string]$Service) {    $v = kubectl get hpa $Service -n $script:NS -o jsonpath='{.spec.maxReplicas}'
+    Assert-AetherionCommand $LASTEXITCODE "Reading the '$Service' autoscaler maximum"
     if ([string]::IsNullOrWhiteSpace($v)) { return 0 }
     return [int]$v
 }
 
 # A second revision rolled out behind the same Service (challenge 4).
-function Test-CanaryPresent([string]$Service) {    $v = kubectl get deploy "$Service-v2" -n $script:NS -o jsonpath='{.spec.replicas}' 2>$null
+function Test-CanaryPresent([string]$Service) {
+    $v = kubectl get deploy "$Service-v2" -n $script:NS --ignore-not-found -o jsonpath='{.spec.replicas}' 2>$null
+    Assert-AetherionCommand $LASTEXITCODE "Checking $Service canary replicas"
     if ([string]::IsNullOrWhiteSpace($v)) { return $false }
     return ([int]$v -gt 0)
 }
@@ -156,26 +152,32 @@ function Test-ApimHealthy {
 
 function Invoke-Fault([string]$Service, [string]$Fault) {
     & $script:InjectPs -Service $Service -Fault $Fault | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Applying the challenge incident'
 }
 
 function Set-Load([string]$Mode) {
-    & (Join-Path $PSScriptRoot "deploy-loadgen.ps1") -Mode $Mode 2>$null | Out-Null
+    & (Join-Path $PSScriptRoot "deploy-loadgen.ps1") -Mode $Mode | Out-Null
+    Assert-AetherionCommand $LASTEXITCODE 'Applying the challenge load profile'
 }
 
 # ---------------------------------------------------------------------------
 # Progress / unlock state (Kubernetes ConfigMap: aetherion-progress)
 # ---------------------------------------------------------------------------
 function Set-ProgressValue([string]$Key, [string]$Value) {
-    # Merge-patch so writing one key never clears the others.
+    $existing = kubectl get configmap aetherion-progress -n $script:NS --ignore-not-found -o name
+    Assert-AetherionCommand $LASTEXITCODE 'Reading the challenge progress record'
     $patch = @{ data = @{ $Key = $Value } } | ConvertTo-Json -Compress
-    kubectl patch configmap aetherion-progress -n $script:NS --type merge -p $patch 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        kubectl create configmap aetherion-progress -n $script:NS --from-literal="$Key=$Value" 2>$null | Out-Null
+    if ($existing) {
+        kubectl patch configmap aetherion-progress -n $script:NS --type merge -p $patch | Out-Null
+    } else {
+        kubectl create configmap aetherion-progress -n $script:NS --from-literal="$Key=$Value" | Out-Null
     }
+    Assert-AetherionCommand $LASTEXITCODE 'Saving challenge progress and evidence'
 }
 
 function Get-ProgressValue([string]$Key) {
-    $v = kubectl get configmap aetherion-progress -n $script:NS -o jsonpath="{.data['$Key']}" 2>$null
+    $v = kubectl get configmap aetherion-progress -n $script:NS --ignore-not-found -o jsonpath="{.data['$Key']}"
+    Assert-AetherionCommand $LASTEXITCODE 'Reading challenge progress'
     if ([string]::IsNullOrWhiteSpace($v)) { return $null }
     return $v
 }
@@ -198,12 +200,14 @@ function Get-ChallengeStartTime([int]$Number) {
     $v = Get-ProgressValue "started-$Number"
     if (-not $v) { return $null }
     try { return [datetime]::Parse($v, $null, [Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime() }
-    catch { return $null }
+    catch { throw "The recorded start time for Challenge $Number is invalid. Start the challenge again; earlier alerts cannot be used as evidence." }
 }
 
-function Confirm-SelfAttest([string]$Prompt) {
-    $ans = Read-Host "$Prompt [y/N]"
-    return ($ans -match '^(y|yes)$')
+function Confirm-SelfAttest([string]$Prompt, [string]$ProbeStatus = 'not-probed') {
+    $ans = Read-Host "[self-attestation] $Prompt [y/N]"
+    $accepted = $ans -match '^(y|yes)$'
+    $script:VerificationEvidence.Add([pscustomobject]@{ Prompt = $Prompt; Type = 'self-attested'; Pass = $accepted; ProbeStatus = $ProbeStatus })
+    return $accepted
 }
 
 # ---------------------------------------------------------------------------
@@ -211,20 +215,19 @@ function Confirm-SelfAttest([string]$Prompt) {
 # ---------------------------------------------------------------------------
 function Get-AetherionSubscriptionId {
     $st = Get-AetherionState
-    if ($st.logAnalyticsId -match '/subscriptions/([0-9a-fA-F-]{36})/') { return $Matches[1] }
-    return (az account show --query id -o tsv 2>$null)
+    Assert-AetherionSubscription $st
+    return Get-AetherionStateSubscriptionId $st
 }
 
 function Get-AgentResource {
     $st = Get-AetherionState
-    $j = az resource list -g $st.resourceGroup --resource-type Microsoft.App/agents -o json 2>$null
-    $agents = if ($j) { $j | ConvertFrom-Json } else { @() }
-    # Only THIS environment's resource group. Many attendees share a subscription, so
-    # falling back to "any agent in the subscription" could grade somebody else's agent.
+    $sub = Get-AetherionSubscriptionId
+    $agents = Invoke-AetherionAzJson -Arguments @('resource', 'list', '--resource-group', $st.resourceGroup,
+        '--resource-type', 'Microsoft.App/agents', '--subscription', $sub) -Operation 'Discovering this environment agent'
     if (-not $agents -or $agents.Count -eq 0) { return $null }
-    $full = az resource show --ids $agents[0].id --api-version 2026-01-01 -o json 2>$null
-    if (-not $full) { return $null }
-    return ($full | ConvertFrom-Json)
+    if (@($agents).Count -gt 1) { throw 'More than one agent exists in this environment. Keep one workshop agent or ask the facilitator to resolve the ambiguity.' }
+    return Invoke-AetherionAzJson -Arguments @('resource', 'show', '--ids', $agents[0].id, '--api-version', '2026-01-01',
+        '--subscription', $sub) -Operation 'Reading this environment agent'
 }
 
 # ---------------------------------------------------------------------------
@@ -250,7 +253,10 @@ function Get-SreEndpoint {
 function Get-SreDataToken {
     if ($script:SreTokenCache -and (Get-Date) -lt $script:SreTokenExpiry) { return $script:SreTokenCache }
     $t = az account get-access-token --resource 'https://azuresre.ai' --query accessToken -o tsv 2>$null
-    if ([string]::IsNullOrWhiteSpace($t)) { return $null }
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($t)) {
+        $script:LastProbeError = 'Could not obtain an SRE Agent data-plane token. Check sign-in and access to azuresre.ai.'
+        return $null
+    }
     $script:SreTokenCache = $t
     $script:SreTokenExpiry = (Get-Date).AddMinutes(40)
     return $t
@@ -259,33 +265,37 @@ function Get-SreDataToken {
 # Unknown routes fall through to the SPA's index.html rather than returning 404,
 # so an HTML body means "no such API", not "empty result".
 function Invoke-SreData([string]$Path) {
-    $ep = Get-SreEndpoint;    if (-not $ep) { return $null }
+    $ep = Get-SreEndpoint;    if (-not $ep) { $script:LastProbeError = 'No SRE Agent data-plane endpoint is available.'; return $null }
     $tok = Get-SreDataToken;  if (-not $tok) { return $null }
     try {
         $r = Invoke-WebRequest -Uri "$ep$Path" -Headers @{ Authorization = "Bearer $tok" } `
             -TimeoutSec 45 -UseBasicParsing -ErrorAction Stop
     }
-    catch { return $null }
-    if (-not $r.Content -or $r.Content -match '<!doctype html>') { return $null }
+    catch { $script:LastProbeError = $_.Exception.Message; return $null }
+    if (-not $r.Content -or $r.Content -match '<!doctype html>') { $script:LastProbeError = 'The agent returned no API JSON (the route may have changed).'; return $null }
     # ConvertFrom-Json turns '[]' into $null, which would be indistinguishable from a
     # failed call. The comma stops PowerShell unrolling the empty array back to $null.
     if ($r.Content.Trim() -eq '[]') { return , @() }
-    try { return ($r.Content | ConvertFrom-Json) } catch { return $null }
+    try { return ($r.Content | ConvertFrom-Json) } catch { $script:LastProbeError = 'The agent API response was not valid JSON.'; return $null }
 }
 
 # Grade objectively when the API answers; ask the attendee when it cannot.
 # $Probe returns $true, $false, or $null meaning "could not determine".
 function Confirm-Verified([string]$Prompt, [scriptblock]$Probe, [string]$Evidence = '') {
     $result = $null
-    try { $result = & $Probe } catch { $result = $null }
+    $script:LastProbeError = ''
+    try { $result = & $Probe } catch { $script:LastProbeError = $_.Exception.Message; $result = $null }
     if ($null -ne $result) {
         $mark = if ($result) { 'OK  ' } else { 'MISS' }
         $colour = if ($result) { 'Green' } else { 'Yellow' }
         $detail = if ($Evidence) { " ($Evidence)" } else { '' }
-        Write-Host ("  [{0}] {1}{2}" -f $mark, $Prompt, $detail) -ForegroundColor $colour
+        Write-Host ("  [{0}] [objective] {1}{2}" -f $mark, $Prompt, $detail) -ForegroundColor $colour
+        $script:VerificationEvidence.Add([pscustomobject]@{ Prompt = $Prompt; Type = 'objective'; Pass = [bool]$result; ProbeStatus = 'verified' })
         return [bool]$result
     }
-    return Confirm-SelfAttest $Prompt
+    $reason = if ($script:LastProbeError) { $script:LastProbeError } else { 'This setting is not available through the current verification API.' }
+    Write-Warning "Objective verification unavailable: $reason"
+    return Confirm-SelfAttest $Prompt -ProbeStatus 'unavailable'
 }
 
 # The response plan list is not exposed on the ARM resource, but connecting an
@@ -303,7 +313,8 @@ function Get-AgentContextGaps {
     $a = Get-AgentResource
     if (-not $a) { return @('agent') }
     $j = az rest --method get --uri "https://management.azure.com$($a.id)/connectors?api-version=2026-01-01" -o json 2>$null
-    if (-not $j) { return @() }
+    Assert-AetherionCommand $LASTEXITCODE 'Reading the agent Log Analytics connectors'
+    if (-not $j) { throw 'The agent connectors response is unavailable; logs context is not verified.' }
     $connectors = ($j | ConvertFrom-Json).value
     $hasLaw = $connectors | Where-Object {
         $_.properties.dataConnectorType -eq 'LogAnalytics' -and $_.properties.provisioningState -eq 'Succeeded'
@@ -320,13 +331,16 @@ function Test-AgentApimAccess {
     if (-not $a) { return $false }
     $identityId = $a.properties.actionConfiguration.identity
     if (-not $identityId) { return $false }
-    $principalId = az identity show --ids $identityId --query principalId -o tsv 2>$null
+    $principalId = az identity show --ids $identityId --query principalId -o tsv --only-show-errors
+    Assert-AetherionCommand $LASTEXITCODE 'Reading the agent principal for APIM verification'
     if (-not $principalId) { return $false }
     $scope = az resource show -g $st.resourceGroup -n $st.apimName `
-        --resource-type Microsoft.ApiManagement/service --query id -o tsv 2>$null
+        --resource-type Microsoft.ApiManagement/service --query id -o tsv --only-show-errors
+    Assert-AetherionCommand $LASTEXITCODE 'Reading the APIM permission scope'
     if (-not $scope) { return $false }
     $n = az role assignment list --assignee-object-id $principalId --scope $scope `
-        --query "[?roleDefinitionName=='API Management Service Contributor'] | length(@)" -o tsv 2>$null
+        --fill-principal-name false --query "[?roleDefinitionName=='API Management Service Contributor'] | length(@)" -o tsv --only-show-errors
+    Assert-AetherionCommand $LASTEXITCODE 'Verifying the scoped agent APIM role'
     return ([int]$n -gt 0)
 }
 
@@ -337,12 +351,10 @@ function Test-OwnIncidentAlertActive {
     $st  = Get-AetherionState
     $sub = Get-AetherionSubscriptionId
     $rule = Get-IncidentAlertName
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) "aeth-alerts-active-$PID.json"
-    az rest --method get --uri "https://management.azure.com/subscriptions/$sub/providers/Microsoft.AlertsManagement/alerts?api-version=2019-05-05-preview&timeRange=1h&monitorCondition=Fired" -o json 2>$null > $tmp
-    if (-not (Test-Path $tmp)) { return $false }
-    $raw = Get-Content $tmp -Raw; Remove-Item $tmp -ErrorAction SilentlyContinue
-    if ([string]::IsNullOrWhiteSpace($raw)) { return $false }
-    foreach ($al in ($raw | ConvertFrom-Json).value) {
+    $alerts = Invoke-AetherionAzJson -Arguments @('rest', '--method', 'get', '--uri',
+        "https://management.azure.com/subscriptions/$sub/providers/Microsoft.AlertsManagement/alerts",
+        '--url-parameters', 'api-version=2019-05-05-preview', 'timeRange=1h', 'monitorCondition=Fired') -Operation 'Reading active incident alerts'
+    foreach ($al in $alerts.value) {
         $e = $al.properties.essentials
         if ($e.alertRule -match [regex]::Escape($rule) -and $e.monitorCondition -eq 'Fired') { return $true }
     }
@@ -355,7 +367,7 @@ function Wait-OwnIncidentAlertClear([int]$TimeoutMinutes = 12) {
     Write-Host "only appears after it resolves, so waiting for it to clear (up to $TimeoutMinutes min)..." -ForegroundColor Yellow
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
     while ((Get-Date) -lt $deadline -and (Test-OwnIncidentAlertActive)) { Start-Sleep -Seconds 30; Write-Host "  still firing..." -ForegroundColor Gray }
-    if (Test-OwnIncidentAlertActive) { Write-Host "  It has not cleared. Run ./scripts/reset-environment.ps1, wait about 6 minutes, then start again." -ForegroundColor Yellow }
+    if (Test-OwnIncidentAlertActive) { throw 'The previous alert has not cleared. Reset, wait for resolution, and start Challenge 5 again; a new auto-trigger cannot be verified yet.' }
     else { Write-Host "  Cleared." -ForegroundColor Green }
 }
 
@@ -369,20 +381,14 @@ function Test-MajorIncidentAlertFired([datetime]$Since) {
     $age = ((Get-Date).ToUniversalTime() - $Since).TotalHours
     $range = if ($age -le 1) { '1h' } elseif ($age -le 8) { '8h' } elseif ($age -le 24) { '1d' } else { '7d' }
     $uri = "https://management.azure.com/subscriptions/$sub" +
-           "/providers/Microsoft.AlertsManagement/alerts" +
-           "?api-version=2019-05-05-preview&timeRange=$range"
+           "/providers/Microsoft.AlertsManagement/alerts"
 
-    # az emits JSON as a string[]; piping that into ConvertFrom-Json corrupts fields.
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) "aeth-alerts-$PID.json"
-    az rest --method get --uri $uri -o json 2>$null > $tmp
-    if (-not (Test-Path $tmp)) { return $false }
-    $raw = Get-Content $tmp -Raw
-    Remove-Item $tmp -ErrorAction SilentlyContinue
-    if ([string]::IsNullOrWhiteSpace($raw)) { return $false }
+    $alerts = Invoke-AetherionAzJson -Arguments @('rest', '--method', 'get', '--uri', $uri,
+        '--url-parameters', 'api-version=2019-05-05-preview', "timeRange=$range") -Operation 'Reading incident alert history'
 
     $styles = [Globalization.DateTimeStyles]::AdjustToUniversal -bor `
               [Globalization.DateTimeStyles]::AssumeUniversal
-    foreach ($al in ($raw | ConvertFrom-Json).value) {
+    foreach ($al in $alerts.value) {
         $e = $al.properties.essentials
         # Match the rule name AND this resource group: other attendees in the same
         # subscription have look-alike rules, and the alert list is subscription-wide.
@@ -400,7 +406,7 @@ function Test-MajorIncidentAlertFired([datetime]$Since) {
 }
 
 # ---------------------------------------------------------------------------
-# Challenge catalogue (scenario-driven, 8-challenge storyline)
+# Challenge catalogue (six core challenges and two optional extras)
 #   Start = scriptblock that injects the fault / narrates the scenario
 #   Check = scriptblock returning @{ Pass = [bool]; Detail = 'string' }
 #
@@ -424,33 +430,41 @@ function Test-MajorIncidentAlertFired([datetime]$Since) {
 # route moved, agent not created yet) so the caller can fall back to asking.
 # ---------------------------------------------------------------------------
 
-# Challenge 1: the repo must be attached AND finished cloning. A repo stuck in
-# 'Cloning' looks connected in the portal but silently starves extra A.
+function Get-OnlyConfiguredRepository($Response) {
+    if (-not $Response.PSObject.Properties['value']) { throw 'The repository API returned an unexpected response.' }
+    $repos = @($Response.value | Where-Object { $null -ne $_ })
+    if ($repos.Count -ne 1 -or $Response.nextLink) { return $null }
+    return $repos[0]
+}
+
+# Readiness does not establish that the attendee selected the correct private copy.
 function Test-CodeRepoReady {
     $r = Invoke-SreData '/api/v2/repos'
     if ($null -eq $r) { return $null }
-    $repos = @($r.value)
-    if ($repos.Count -eq 0) { return $false }
-    return [bool](@($repos | Where-Object {
-                $_.properties.url -match 'aetherion-airops-platform' -and
-                $_.properties.cloneStatus -eq 'Ready'
-            }).Count -gt 0)
+    $repository = Get-OnlyConfiguredRepository $r
+    return [bool]($repository -and $repository.properties.cloneStatus -eq 'Ready')
 }
 
 function Get-CodeRepoDetail {
     $r = Invoke-SreData '/api/v2/repos'
     if ($null -eq $r) { return '' }
-    $m = @($r.value) | Where-Object { $_.properties.url -match 'aetherion-airops-platform' } | Select-Object -First 1
-    if (-not $m) { return 'no aetherion-airops-platform repo attached' }
+    $m = Get-OnlyConfiguredRepository $r
+    if (-not $m) { return 'expected exactly one application-copy repository' }
     return "$($m.properties.cloneStatus)"
 }
 
-# Challenge 1: a recurring schedule, not a one-off run.
+# Challenge 1: verify recurrence and UTC time, not merely the presence of a task.
 function Test-ScheduledTaskExists {
     $r = Invoke-SreData '/api/v1/scheduledtasks'
     if ($null -eq $r) { return $null }
-    $tasks = @(if ($r.value) { $r.value } elseif ($r.tasks) { $r.tasks } else { $r })
-    return [bool]($tasks.Count -gt 0)
+    $tasks = @(if ($r.PSObject.Properties['value']) { $r.value } elseif ($r.PSObject.Properties['tasks']) { $r.tasks } else { $r })
+    foreach ($task in $tasks) {
+        if ($task.status -ne 'Active' -or "$($task.cronExpression)".Trim() -notmatch '^0\s+8\s+\*\s+\*\s+\*$' -or -not $task.threadId) { continue }
+        try { $nextRun = [datetimeoffset]$task.nextExecutionTime }
+        catch [System.Management.Automation.PSInvalidCastException] { throw 'The daily health-check task has an invalid next execution timestamp.' }
+        if ($nextRun.UtcDateTime.TimeOfDay -eq [timespan]::FromHours(8)) { return $true }
+    }
+    return $false
 }
 
 # Extra B: the subagent exists, its tools are scoped rather than inherited,
@@ -537,8 +551,8 @@ function Get-AgentRunMode {
 function Get-AppRepoSlug {
     $r = Invoke-SreData '/api/v2/repos'
     if ($null -ne $r) {
-        $m = @($r.value) | Where-Object { $_.properties.url -match 'aetherion-airops-platform' } | Select-Object -First 1
-        if ($m -and $m.properties.url -match 'github\.com/([^/]+/[^/.]+)') { return $Matches[1] }
+        $m = Get-OnlyConfiguredRepository $r
+        if ($m -and $m.properties.url -match '^https://github\.com/([a-z0-9-]+/[a-z0-9_.-]+?)(?:\.git)?/?$') { return $Matches[1] }
     }
     return $null
 }
@@ -575,22 +589,18 @@ $script:Challenges = [ordered]@{
         Start = {
             Write-Host "No incident - the platform is green on purpose while you get oriented." -ForegroundColor Gray
             Write-Host "Open the Ops Center and Grafana, connect your SRE Agent to the resource group"
-            Write-Host "in Review mode, capture a healthy baseline, then schedule that health check to"
-            Write-Host "run every morning so drift is caught proactively."
+            Write-Host "in Review mode and record timestamped healthy measurements."
+            Write-Host "In SRE Agent -> Live reports -> New report, create 'Aetherion Operations Baseline'."
+            Write-Host "Open it from the gallery and Reload to verify current app data; Grafana is separate."
+            Write-Host "Schedule the normal chat's daily health check at 08:00 UTC, not report rebuilding."
         }
         Check = {
             $s = Get-AetherionStatus
-            $allOk = $true
-            foreach ($p in $s.services.PSObject.Properties) { if (-not $p.Value.ok) { $allOk = $false } }
+            $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy (overall=$($s.overall))" } }
             $agent = [bool](Get-AgentResource)
             if (-not $agent) {
                 Write-Host "  No Microsoft.App/agents resource found - create the SRE Agent before grading." -ForegroundColor Yellow
-            }
-            $apim = $agent -and (Test-AgentApimAccess)
-            if ($agent -and -not $apim) {
-                Write-Host "  The agent cannot manage API Management, so challenge 5 would be unfixable." -ForegroundColor Yellow
-                Write-Host "  Run: ./scripts/grant-agent-apim-access.ps1" -ForegroundColor Yellow
             }
             $gaps = if ($agent) { Get-AgentContextGaps } else { @('agent') }
             $ctx  = ($gaps.Count -eq 0)
@@ -601,25 +611,27 @@ $script:Challenges = [ordered]@{
             # Review mode is what makes challenges 1-3 teachable, but challenge 4
             # deliberately switches to autonomous - so stop demanding review once the
             # attendee has legitimately got that far, or re-running this check fails.
-            $conn = $agent -and (Confirm-Verified 'Is your SRE Agent scoped to the resource group and running in Review mode?' `
+            $conn = $agent -and (Confirm-Verified 'Is your SRE Agent running in Review mode?' `
                 {
                     $m = Get-AgentRunMode
                     if (-not $m) { $null }
                     elseif (Get-ChallengeStartTime 4) { $true }
                     else { $m -eq 'review' }
                 } "run mode: $(Get-AgentRunMode)")
-            $code = $agent -and (Confirm-Verified 'Does Builder -> Code Access list your aetherion-airops-platform repo as Connected and Ready?' `
+            $code = $agent -and (Confirm-Verified 'Does Build + configure -> Context -> Code access show exactly one Connected repository with a successful Last synced time?' `
                 { Test-CodeRepoReady } (Get-CodeRepoDetail))
+            $appCopy = $agent -and (Confirm-SelfAttest 'Does that connected GitHub URL match your private application copy, not the public template or lab repository?')
             # Regulatory requirement: Azure OpenAI (EU Data Boundary), never Anthropic.
             $provider = if ($agent) { $dm = (Get-AgentResource).properties.defaultModel; "$($dm.provider) / $($dm.name)" } else { '' }
             $model = $agent -and (Confirm-Verified 'Is the agent on the Azure OpenAI model provider (not Anthropic)?' `
-                { if ([string]::IsNullOrWhiteSpace($provider.Trim(' /'))) { $null } else { $provider -notmatch 'Anthropic|Claude' } } "model: $provider")
+                { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } else { $dm.provider -in @('AzureOpenAI', 'MicrosoftFoundry') } } "model: $provider")
             if ($agent -and -not $model) {
                 Write-Host "  Regulatory requirement: the agent must use Azure OpenAI. Change it in the agent's settings." -ForegroundColor Yellow
             }
-            $sched = Confirm-Verified 'Have you created a scheduled daily health check?' { Test-ScheduledTaskExists }
-            $base = Confirm-SelfAttest 'Have you recorded a healthy baseline you could compare a future incident against?'
-            @{ Pass = ($allOk -and $agent -and $apim -and $ctx -and $conn -and $model -and $code -and $base -and $sched); Detail = "platform healthy=$allOk, agentExists=$agent, modelProvider=$model, apimAccess=$apim, logsConnected=$ctx, codeConnected=$code, agent connected=$conn, baseline=$base, schedule=$sched" }
+            $sched = Confirm-Verified 'Is a recurring daily 08:00 UTC task Active, with its next run at 08:00 UTC?' { Test-ScheduledTaskExists }
+            $base = Confirm-SelfAttest 'Have you preserved the UTC-timestamped healthy baseline and measured values, and confirmed the daily task runs the normal baseline health check rather than report authoring or rebuilding?'
+            $report = $agent -and (Confirm-SelfAttest 'In SRE Agent -> Live Reports, have you saved Aetherion Operations Baseline, reopened its gallery tile and used Reload to verify current data for your own app, not Grafana or a chat-only answer?')
+            @{ Pass = ($allOk -and $agent -and $ctx -and $conn -and $model -and $code -and $appCopy -and $base -and $report -and $sched); Detail = "platform healthy=$allOk, agentExists=$agent, modelProvider=$model, logsConnected=$ctx, codeReady=$code, privateAppCopy=$appCopy (self-attested), agent connected=$conn, baseline=$base, nativeLiveReport=$report (self-attested), schedule=$sched" }
         }
     }
 
@@ -636,15 +648,13 @@ $script:Challenges = [ordered]@{
         }
         Check = {
             $done = Confirm-SelfAttest 'Have you confirmed the check-in degradation AND formed a read-only root-cause hypothesis backed by at least two evidence sources (no fix yet)?'
-            # Banked so challenge 5 can show the attendee how much cheaper the same
-            # failure class was the second time, instead of asking them to remember.
             $mins = $null
             if ($done) {
                 $t0 = Get-ChallengeStartTime 2
                 if ($t0) {
                     $mins = [int][math]::Round(([DateTime]::UtcNow - $t0).TotalMinutes)
-                    Set-ProgressValue 'crew-minutes-cold' "$mins"
-                    Write-Host "  Time on this incident: ${mins} min - banked for the comparison in challenge 5." -ForegroundColor Gray
+                    Set-ProgressValue 'checkin-investigation-minutes' "$mins"
+                    Write-Host "  Check-in investigation: ${mins} min. Preserved as a task observation, not a memory-performance benchmark." -ForegroundColor Gray
                 }
             }
             @{ Pass = $done; Detail = "symptom observed + read-only hypothesis formed=$done, minutes=$mins" }
@@ -741,15 +751,21 @@ $script:Challenges = [ordered]@{
             Write-Host "instead of waiting for a human."
             Write-Host ""
             Write-Host "  YOUR alert name (Title contains):  $alert" -ForegroundColor Green
-            Write-Host "  Other attendees share this subscription and have look-alike alerts. A plan that does" -ForegroundColor Yellow
-            Write-Host "  not filter on your exact name will react to theirs, and theirs to yours." -ForegroundColor Yellow
+            Write-Host '  Use this exact title and your dedicated subscription; do not monitor unrelated resource groups.' -ForegroundColor Yellow
         }
         Check = {
             $ok     = (Test-ServiceHealthy 'baggage' 400)
             $err    = Get-ServiceErrorRate 'baggage'
             $canary = Test-CanaryPresent 'baggage'
-            $auto = Confirm-Verified 'Did the agent remediate baggage while running in Autonomous mode (you supervised, did not fix it by hand)?' `
-            { $m = Get-AgentRunMode; if (-not $m) { $null } else { $m -eq 'autonomous' } } "run mode: $(Get-AgentRunMode)"
+            $apim = Test-AgentApimAccess
+            if (-not $apim) {
+                Write-Host "  Challenge 5 requires API Management Service Contributor on this app's APIM only." -ForegroundColor Yellow
+                Write-Host "  Run: ./scripts/grant-agent-apim-access.ps1" -ForegroundColor Yellow
+            }
+            $mode = Get-AgentRunMode
+            $auto = Confirm-Verified "Is the agent's saved run mode Autonomous?" `
+            { if (-not $mode) { $null } else { $mode -eq 'autonomous' } } "run mode: $mode"
+            $agentRecovery = Confirm-SelfAttest 'Did the agent remediate baggage within your guardrails, with its actions reviewed (not a manual fix)?'
 
             $conn = Test-IncidentPlatformConnected
             if (-not $conn) {
@@ -784,7 +800,7 @@ $script:Challenges = [ordered]@{
                     Write-Host "  until Challenge 5 is open. Your alert name: $alert" -ForegroundColor Yellow
                 }
             }
-            @{ Pass = ($ok -and $err -eq 0 -and (-not $canary) -and $auto -and $plan); Detail = "baggage healthy=$ok errorRate=$err% canaryStillServing=$canary autonomous=$auto platformConnected=$conn responsePlan=$plan" }
+            @{ Pass = ($ok -and $err -eq 0 -and (-not $canary) -and $auto -and $agentRecovery -and $plan -and $apim); Detail = "baggage healthy=$ok errorRate=$err% canaryStillServing=$canary autonomous=$auto agentRecovery=$agentRecovery (self-attested) platformConnected=$conn responsePlan=$plan apimAccess=$apim" }
         }
     }
 
@@ -819,24 +835,24 @@ $script:Challenges = [ordered]@{
             Write-Host "    18:26  The agent is already acting on its own, unattended" -ForegroundColor Gray
         }
         Check = {
-            $tagFlight = Get-ImageTag 'flight-ops'
+            $imageFlight = Get-ApplicationImage 'flight-ops'
+            $expectedImage = Get-ExpectedAetherionApplicationImage (Get-AetherionState)
             $okCrew    = Test-ServiceHealthy 'crew-scheduling' 800
             $latCrew   = Get-ServiceLatencyMs 'crew-scheduling'
             $cpuBook   = Get-CpuLimitMilli 'booking'
+            $hpaBook   = Get-HpaMax 'booking'
             $apimOk    = Test-ApimHealthy
             $since     = Get-ChallengeStartTime 5
-            if (-not $since) { $since = [DateTime]::UtcNow.AddHours(-4) }
-            $fired     = Test-MajorIncidentAlertFired $since
+            $fired = if ($since) { Test-MajorIncidentAlertFired $since } else { $false }
             $s         = Get-AetherionStatus
-            $allOk     = $true
-            foreach ($p in $s.services.PSObject.Properties) { if (-not $p.Value.ok) { $allOk = $false } }
+            $allOk = Test-AllAetherionServicesServing $s
             if (-not $fired) {
                 Write-Host "  No Sev1 'major incident' alert fired since this challenge started - the auto-trigger path did not exercise." -ForegroundColor Yellow
                 Write-Host "  Check the Sev1 response plan from challenge 4, then re-run start-challenge 5." -ForegroundColor Yellow
                 Write-Host "  If your alert was already firing when you started, run ./scripts/reset-environment.ps1," -ForegroundColor Yellow
                 Write-Host "  wait about 6 minutes for it to resolve, then run start-challenge 5 again." -ForegroundColor Yellow
             }
-            $pass = ($allOk -and $apimOk -and $tagFlight -eq 'latest' -and $okCrew -and $cpuBook -ge 500 -and $fired)
+            $pass = ($allOk -and $apimOk -and $imageFlight -eq $expectedImage -and $okCrew -and $cpuBook -ge 500 -and $hpaBook -ge 6 -and $fired)
             if ($pass -and $s.overall -ne 'operational') {
                 # Expected: this challenge runs an 80-VU 'major' surge, and crew is graded
                 # against an 800 ms incident ceiling while the board uses a 400 ms
@@ -846,17 +862,17 @@ $script:Challenges = [ordered]@{
                 Write-Host "  against the 800ms incident ceiling). Challenge 6 drops the load back to normal." -ForegroundColor Gray
             }
             if ($pass) {
-                $cold = Get-ProgressValue 'crew-minutes-cold'
+                $investigation = Get-ProgressValue 'checkin-investigation-minutes'
                 $t0 = Get-ChallengeStartTime 5
-                if ($cold -and $t0) {
-                    $warm = [int][math]::Round(([DateTime]::UtcNow - $t0).TotalMinutes)
+                if ($investigation -and $t0) {
+                    $recovery = [int][math]::Round(([DateTime]::UtcNow - $t0).TotalMinutes)
                     Write-Host ""
-                    Write-Host "  Same failure class, second time round: ${cold} min in challenge 2, ${warm} min here." -ForegroundColor Cyan
-                    Write-Host "  That gap is what the agent's memory and your runbooks bought you." -ForegroundColor Cyan
-                    Write-Host "  Take the number to challenge 6 - it is the one figure leadership will remember." -ForegroundColor Cyan
+                    Write-Host "  Task observations: C2 check-in investigation ${investigation} min; C5 multi-fault recovery ${recovery} min." -ForegroundColor Cyan
+                    Write-Host "  Different tasks, load and approval paths: this is not causal evidence of memory savings." -ForegroundColor Cyan
+                    Write-Host "  Report the evidence and limitations in challenge 6." -ForegroundColor Cyan
                 }
             }
-            @{ Pass = $pass; Detail = "overall=$($s.overall) apimOk=$apimOk flight=:$tagFlight crew=${latCrew}ms bookingCpu=${cpuBook}m alertFired=$fired" }
+            @{ Pass = $pass; Detail = "overall=$($s.overall) apimOk=$apimOk flightImage=$imageFlight crew=${latCrew}ms bookingCpu=${cpuBook}m bookingHpaMax=$hpaBook alertFired=$fired" }
         }
     }
 
@@ -866,7 +882,7 @@ $script:Challenges = [ordered]@{
         Start = {
             # Peak departure is over: drop the load generator back to steady state so
             # the board actually reads green while leadership is being briefed.
-            # Without this the challenge-7 'major' surge (80 VUs) keeps running and
+            # Without this the challenge-5 'major' surge (80 VUs) keeps running and
             # the Ops Center stays amber, contradicting "boarding has resumed".
             Set-Load 'normal'
             Write-Host "The platform is stable and boarding has resumed. Close out the major incident." -ForegroundColor Gray
@@ -875,26 +891,25 @@ $script:Challenges = [ordered]@{
             Write-Host "(impact, root cause, recovery, risk, lessons), then have the agent render the briefing as a PDF with a"
             Write-Host "timeline chart. Distinguish symptom, root cause, mitigation and corrective action."
             Write-Host ""
-            Write-Host "  Then close the loop for real: add the GitHub Connector and file the RCA as an" -ForegroundColor Gray
+            Write-Host "  Optional: close the loop through GitHub. Add the Connector and file the RCA as an" -ForegroundColor Gray
             Write-Host "  issue, then connect the GitHub MCP server and have the agent branch, commit and" -ForegroundColor Gray
-            Write-Host "  open a pull request. It has been reading that repo all day without ever being" -ForegroundColor Gray
-            Write-Host "  able to change a line of it." -ForegroundColor Gray
+            Write-Host "  open a pull request. Review does not gate every external tool write: restrict" -ForegroundColor Gray
+            Write-Host "  token/tool permissions and explicitly authorize the intended publication." -ForegroundColor Gray
         }
         Check = {
             $s = Get-AetherionStatus
-            $allOk = $true
-            foreach ($p in $s.services.PSObject.Properties) { if (-not $p.Value.ok) { $allOk = $false } }
+            $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy yet (overall=$($s.overall)) - resolve challenge 5 first" } }
-            $done = Confirm-SelfAttest 'Have you produced an executive leadership briefing AND an engineering RCA handover for the major incident?'
+            $done = Confirm-SelfAttest 'Have you produced the leadership briefing AND engineering RCA handover, and opened a readable briefing PDF with an incident-timeline chart?'
             $pub = Confirm-Verified 'Did the agent publish the RCA as an issue on your copy of aetherion-airops-platform?' `
             { Test-RcaIssueFiled } $(if ($slug = Get-AppRepoSlug) { "repo: $slug" } else { '' })
-            $mcp = Confirm-Verified 'Did you connect an MCP server and have the agent open a pull request on your fork through it?' `
+            $mcp = Confirm-Verified 'Did you connect an MCP server and have the agent open a pull request on your private template copy through it?' `
             { Test-PullRequestOpened }
             # The issue and the pull request are the stretch tasks: reported, not required.
             if (-not ($pub -and $mcp)) {
                 Write-Host "  (Stretch tasks 5 and 6 are optional: the RCA issue and the pull request are not required to pass.)" -ForegroundColor Gray
             }
-            @{ Pass = ($allOk -and $done); Detail = "platform healthy=$allOk, briefing + handover produced=$done | stretch: RCA issue=$pub, pull request=$mcp" }
+            @{ Pass = ($allOk -and $done); Detail = "platform healthy=$allOk, briefing + handover + readable PDF/timeline self-attested=$done | stretch: RCA issue=$pub, pull request=$mcp" }
         }
     }
 }
@@ -942,13 +957,15 @@ function Start-AetherionChallenge([int]$Number) {
         throw "Unknown challenge '$(Get-ChallengeArg $Number)'. Use 1..$(Get-MaxChallenge), or A / B."
     }
     $ch = Get-ChallengeByNumber $Number
+    Connect-AetherionCluster (Get-AetherionState)
 
     Write-Host ""
     Write-Host "=== $(Get-ChallengeLabel $Number) : $($ch.Title) ===" -ForegroundColor Cyan
     Write-Host ""
-    # The agent's identity is created with the agent, so this cannot live in Bicep.
-    # Idempotent and silent when the agent does not exist yet.
-    & (Join-Path $PSScriptRoot 'grant-agent-apim-access.ps1') -IfPresent
+    if ($Number -in 4, 5) {
+        & (Join-Path $PSScriptRoot 'grant-agent-apim-access.ps1') -IfPresent
+        & (Join-Path $PSScriptRoot 'grant-agent-monitor-access.ps1')
+    }
     Set-ChallengeStartTime $Number
     & $ch.Start
     Write-Host ""
@@ -965,9 +982,16 @@ function Test-AetherionChallenge([int]$Number) {
         throw "Unknown challenge '$(Get-ChallengeArg $Number)'. Use 1..$(Get-MaxChallenge), or A / B."
     }
     $ch = Get-ChallengeByNumber $Number
+    Connect-AetherionCluster (Get-AetherionState)
+    $script:VerificationEvidence.Clear()
     Write-Host ""
     Write-Host "=== Grading $(Get-ChallengeLabel $Number) : $($ch.Title) ===" -ForegroundColor Cyan
     $result = & $ch.Check
+    if ($script:VerificationEvidence.Count -gt 0) {
+        Set-ProgressValue "evidence-$Number" (ConvertTo-Json -InputObject $script:VerificationEvidence.ToArray() -Compress)
+        $attested = @($script:VerificationEvidence | Where-Object { $_.Type -eq 'self-attested' }).Count
+        Write-Host "  Evidence: $($script:VerificationEvidence.Count - $attested) objective check(s), $attested self-attested check(s)." -ForegroundColor Gray
+    }
 
     Write-Host ""
     Write-Host "  $($result.Detail)" -ForegroundColor Gray

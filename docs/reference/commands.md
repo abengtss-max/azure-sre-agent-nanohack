@@ -1,39 +1,49 @@
 # Commands
 
-All scripts live in `scripts/` and are PowerShell 7 (`pwsh`). Run them from the
-repository root, signed in with `az login` and the correct subscription selected.
-`.sh` equivalents exist for the cross-platform ones.
+Use **PowerShell 7** from the lab/kit root. Scripts bind local state, the assigned
+subscription and an isolated kubeconfig; they do not use an unrelated selected cluster.
 
 ## Provisioning
 
-| Command | What it does |
-|---------|--------------|
-| `./scripts/00-check-providers.ps1` | Verifies and registers required resource providers (idempotent) |
-| `./scripts/01-deploy-infra.ps1 -ResourceGroup <your-rg> -Location swedencentral` | Provisions infrastructure via Bicep |
-| `./scripts/02-build-push-images.ps1 -ResourceGroup <your-rg>` | Builds and pushes the app image to ACR |
-| `./scripts/03-deploy-app.ps1 -ResourceGroup <your-rg>` | Deploys the app + k6 to AKS and wires APIM to the gateway |
-| `./scripts/03b-setup-https.ps1` | Configures HTTPS on the gateway (Let's Encrypt) |
-| `./scripts/03c-setup-grafana.ps1` | Provisions the Grafana dashboards and Azure Monitor data source |
-| `./scripts/04-validate.ps1` | Validates the estate is healthy and generating traffic (reads the resource group from local state) |
-| `./scripts/attach-environment.ps1 -ResourceGroup <your-rg>` | **NanoHack:** attaches to your pre-provisioned environment and writes the local state file the challenge scripts read |
-| `./scripts/provision-environment.ps1` | Facilitator only. End-to-end provisioning wrapper. Always provisions into a **uniquely named** `rg-aetherion-microhack-<suffix>` and prints the name |
+| Command | Purpose |
+|---|---|
+| `.\scripts\provision-environment.ps1 -SubscriptionId "<id>"` | The normal attendee entry point: stable groups, approved prebuilt release, HTTPS/report and required validation |
+| Same command with `-PreflightOnly` | Read-only resource/permission/capacity checks; no registrations or state writes |
+| Same command with `-ReleaseFile "<approved-json>"` | Use a facilitator-approved digest-only release file |
+| `.\scripts\04-validate.ps1` | Validate images, service/edge health, trusted HTTPS, load and monitoring; only then record ready |
+
+Rerun the **same command** after fixing a failure. Saved region, names, credentials
+and healthy image are reused. Normal attendees do not run image builds.
 
 ## Running the hack
 
-| Command | What it does |
-|---------|--------------|
-| `./scripts/start-challenge.ps1 <n>` | Sets up and briefs challenge `n` |
-| `./scripts/check-challenge.ps1 <n>` | Validates your work for challenge `n` |
-| `./scripts/reset-environment.ps1` | Restores a clean, healthy baseline between runs (add `-ResetProgress` to also re-lock challenges for a fresh run) |
+| Command | Purpose |
+|---|---|
+| `.\scripts\start-challenge.ps1 <N>` | Start/brief core challenge 1-6 |
+| `.\scripts\check-challenge.ps1 <N>` | Check objective evidence and labelled self-attestation |
+| Use `A` or `B` instead of `<N>` | Run/check an optional extra |
+| `.\scripts\reset-environment.ps1` | Restore and verify the same environment's baseline |
+| Same reset with `-ResetProgress` | Also clear live-script progress for a fresh run, not browser storage |
+| `.\scripts\grant-agent-monitor-access.ps1` | Repair the agent's required monitoring role in your own subscription; start C4/C5 also ensures it |
 
-## Teardown
+Follow the storyline order; commands do not enforce a linear unlock. Browser progress
+is manually marked and does not read the live grader.
 
-!!! warning "Facilitator only"
-    In the NanoHack your facilitator owns teardown. Attendees do not run the delete commands below.
+## Recovery, not normal setup
 
-| Command | What it does |
-|---------|--------------|
-| `./scripts/reset-environment.ps1` | Restores a clean, healthy baseline between runs (add `-ResetProgress` to also re-lock challenges for a fresh run) |
-| `./scripts/99-teardown.ps1` | Lists the microhack(s) in your subscription and lets you pick which to delete. Removes the hack resource group **and** its `-loadgen` pair |
-| `./scripts/99-teardown.ps1 -ResourceGroup <rg>` | Deletes a specific microhack (and its `-loadgen` pair) non-interactively |
-| `./scripts/99-teardown.ps1 -All` | Deletes every Aetherion microhack in the subscription |
+```powershell
+.\scripts\attach-environment.ps1 -SubscriptionId "<id>" -ResourceGroup "rg-aetherion"
+.\scripts\04-validate.ps1
+```
+
+Attachment recovers actual deployment/image/credential metadata without renaming resources.
+Use `-Force` only to explicitly replace existing local state. It is not proof of readiness.
+
+The numbered deployment scripts are stages of the wrapper, not a second required checklist.
+An explicit legacy `-BuildImage` path retains ACR compatibility; it is not an automatic fallback.
+
+## Cleanup
+
+**Facilitators own cleanup through the private event roster.** There is no attendee
+“delete all subscriptions/groups” command. Keep local state private, and ask the
+facilitator if you need to repeat the workshop.

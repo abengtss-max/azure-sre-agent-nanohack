@@ -1,4 +1,4 @@
-// Client-side MicroHack progress tracking (localStorage). No backend required.
+// Client-side NanoHack checklist, independent of live script grading.
 (function () {
   "use strict";
 
@@ -11,21 +11,36 @@
   // Progress is non-essential storage, so it is only persisted once the reader
   // has agreed. Without agreement it lives in memory for this tab only.
   var sessionOnly = null;
+  var storageAvailable = true;
   function mayPersist() {
-    return !!(window.aetConsent && window.aetConsent.allows("functional"));
+    return storageAvailable && !!(window.aetConsent && window.aetConsent.allows("functional"));
   }
 
   function load() {
     if (!mayPersist()) return new Set(sessionOnly || []);
-    try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); }
-    catch (e) { return new Set(); }
+    try {
+      var stored = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!Array.isArray(stored) || stored.some(function (n) { return PATH.indexOf(n) === -1; })) {
+        throw new Error("Saved checklist must contain only core challenge numbers.");
+      }
+      sessionOnly = stored;
+      return new Set(sessionOnly);
+    } catch (e) {
+      storageAvailable = false;
+      console.warn("NanoHack progress storage unavailable; using a session-only checklist.", e);
+      return new Set(sessionOnly || []);
+    }
   }
   function save(set) {
     var sorted = Array.from(set).sort(function (a, b) { return a - b; });
-    if (!mayPersist()) { sessionOnly = sorted; return; }
+    sessionOnly = sorted;
+    if (!mayPersist()) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(sorted));
-    } catch (e) { /* storage disabled — session-only */ }
+    } catch (e) {
+      storageAvailable = false;
+      console.warn("NanoHack progress was not saved to browser storage; it remains session-only.", e);
+    }
   }
   function doneCount(set) {
     return PATH.filter(function (n) { return set.has(n); }).length;
@@ -34,12 +49,18 @@
 
   function seenIntro() {
     if (!mayPersist()) return false;
-    try { return localStorage.getItem("nanohack:seen-intro") === "1"; } catch (e) { return false; }
+    try { return localStorage.getItem("nanohack:seen-intro") === "1"; }
+    catch (e) {
+      storageAvailable = false;
+      console.warn("NanoHack introduction preference unavailable; using session-only storage.", e);
+      return false;
+    }
   }
 
   function currentChallenge() {
     var m = location.pathname.match(/challenges\/(\d{2})-/);
-    return m ? parseInt(m[1], 10) : null;
+    var n = m ? parseInt(m[1], 10) : null;
+    return PATH.indexOf(n) === -1 ? null : n;
   }
   function isHome() {
     var p = location.pathname;
@@ -80,7 +101,7 @@
     foot.className = "aet-steps-foot";
     var hint = document.createElement("span");
     hint.className = "aet-steps-hint";
-    hint.textContent = "Progress is saved in this browser";
+    hint.textContent = mayPersist() ? "Manual checklist saved in this browser" : "Manual checklist is session-only";
     var reset = document.createElement("button");
     reset.type = "button";
     reset.className = "aet-progress-reset";
@@ -101,16 +122,17 @@
   function status(n, set) {
     if (set.has(n)) return "done";
     if (missingBefore(n, set).length === 0) return "open";
-    return "locked";
+    return "upcoming";
   }
   function applyStatus(a, st) {
     a.classList.toggle("aet-nav-done", st === "done");
-    a.classList.toggle("aet-nav-locked", st === "locked");
-    if (st === "locked") a.setAttribute("title", "Locked \u2014 finish the previous challenge first");
-    else if ((a.getAttribute("title") || "").indexOf("Locked") === 0) a.removeAttribute("title");
+    a.classList.remove("aet-nav-locked");
+    if (st === "upcoming") a.setAttribute("title", "Recommended: follow the earlier challenges for the storyline");
+    else if (/^(Locked|Recommended)/.test(a.getAttribute("title") || "")) a.removeAttribute("title");
   }
   function markNav(set) {
-    document.querySelectorAll(".md-nav__link").forEach(function (a) {
+    document.querySelectorAll(".md-nav--primary .md-nav__link").forEach(function (a) {
+      if (a.closest(".md-nav--secondary")) return;
       var href = a.getAttribute("href") || "";
       var m = href.match(/(\d{2})-[a-z]/);
       if (!m) return;
@@ -128,6 +150,9 @@
   function rerender() {
     var set = load();
     markNav(set);
+    var current = currentChallenge();
+    var guidance = document.querySelector(".aet-locked-note");
+    if (guidance && current && status(current, set) !== "upcoming") guidance.remove();
     document.querySelectorAll(".aet-steps-wrap").forEach(function (w) {
       var cur = w.dataset.current ? parseInt(w.dataset.current, 10) : null;
       var lbl = w.dataset.label || "Your progress";
@@ -183,7 +208,7 @@
         header.parentNode.insertBefore(addFooter(makeSteps(set, challenge)), header.nextSibling);
       }
 
-      if (status(challenge, set) === "locked" && !document.querySelector(".aet-locked-note")) {
+      if (status(challenge, set) === "upcoming" && !document.querySelector(".aet-locked-note")) {
         var missing = missingBefore(challenge, set);
         var linkFor = function (n) {
           var pad = n < 10 ? "0" + n : String(n);
@@ -198,9 +223,8 @@
         var note = document.createElement("div");
         note.className = "aet-locked-note";
         note.innerHTML =
-          '<span class="aet-lock-ico" aria-hidden="true"></span>' +
-          "<span>This challenge is <strong>locked</strong>. Complete " + list +
-          " first for the intended flow \u2014 or read ahead if you\u2019re just exploring.</span>";
+          "<span><strong>Recommended order:</strong> complete " + list +
+          " for the storyline. Pages and scripts are not locked; browser marks do not validate live work.</span>";
         var h1 = document.querySelector(".md-content h1");
         if (h1) h1.parentNode.insertBefore(note, h1.nextSibling);
       }
@@ -212,12 +236,17 @@
           coach.className = "aet-coach";
           coach.innerHTML =
             "<div><strong>New here?</strong> Mark each challenge complete with the button near the bottom \u2014 " +
-            "the progress bar fills and the next challenge unlocks. Your progress saves in this browser. " +
+            "this is your manual checklist, separate from script validation. Storage is optional. " +
             '<button type="button" class="aet-coach-close">Got it</button></div>';
           sb.parentNode.insertBefore(coach, sb.nextSibling);
           coach.querySelector(".aet-coach-close").addEventListener("click", function () {
             if (mayPersist()) {
-              try { localStorage.setItem("nanohack:seen-intro", "1"); } catch (e) {}
+              try { localStorage.setItem("nanohack:seen-intro", "1"); }
+              catch (e) {
+                storageAvailable = false;
+                console.warn("NanoHack introduction preference was not saved; storage is session-only.", e);
+                rerender();
+              }
             }
             coach.remove();
           });
@@ -301,6 +330,7 @@
   if (window.aetConsent && typeof window.aetConsent.onChange === "function") {
     window.aetConsent.onChange(function () {
       if (mayPersist() && sessionOnly && sessionOnly.length) save(new Set(sessionOnly));
+      rerender();
       boot();
     });
   }

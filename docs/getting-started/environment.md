@@ -1,222 +1,133 @@
 # Set up your environment
 
-This is the only setup step. Your facilitator has already built the Aetherion AirOps
-platform for you; one command attaches your laptop to it, then hands you straight to
-Challenge 1.
+**One attendee, one dedicated Azure subscription. You provision with one script.**
+Your facilitator assigns the subscription, approves the region/release and owns cleanup.
+The core session targets 3-4 hours; setup and optional extras are additional and will be timed in the pilot.
 
-!!! info "You do not delete anything"
-    The environment lives in a shared subscription and your facilitator tears it down
-    after the session. **Do not run `./scripts/99-teardown.ps1`.**
+!!! info "Public review release"
+    The published kit includes **1.0.0-rc.20261130.1** in `scripts/release-images.json`.
+    It is approved for public review, not yet certified for event delivery.
+    Final human acceptance remains pending; use your facilitator's approved kit for an event.
 
-## 1. Install the required tools (Windows)
+## 1. Install the tools
 
-Setup is written for **Windows**. The scripts are PowerShell 7, so macOS and Linux
-need `pwsh` installed and the `winget` step replaced with your own package manager.
+Use **PowerShell 7 (`pwsh`)**, not Windows PowerShell 5.1.
+Install **Azure CLI, kubectl, Helm and Git**. Use kubectl within one minor version of the approved AKS server; the current candidate uses **1.35.9**. Helm is required for the retained HTTPS implementation; **Docker is not required** for the approved prebuilt-image path.
+GitHub CLI is optional for C6 write-back verification.
 
-| Tool | Minimum version | Notes |
-|------|-----------------|-------|
-| PowerShell | 7.0 | required |
-| Azure CLI | 2.60 | required |
-| kubectl | any recent | required |
-| Git | any recent | required |
-| GitHub CLI (`gh`) | any recent | optional, but the steps below and Challenge 6 give `gh` one-liners, and the Challenge 6 grader uses it to confirm your work instead of asking you |
+On Windows:
 
 ```powershell
-winget install --id Microsoft.PowerShell --exact --accept-source-agreements --accept-package-agreements
-winget install --id Microsoft.AzureCLI --exact --accept-source-agreements --accept-package-agreements
-winget install --id Kubernetes.kubectl --exact --accept-source-agreements --accept-package-agreements
-winget install --id Git.Git --exact --accept-source-agreements --accept-package-agreements
-winget install --id GitHub.cli --exact --accept-source-agreements --accept-package-agreements
+winget install --id Microsoft.PowerShell --exact
+winget install --id Microsoft.AzureCLI --exact
+winget install --id Helm.Helm --exact
+winget install --id Git.Git --exact
 ```
 
-After installs complete, restart your terminal so the commands are available on
-PATH, and sign in to the GitHub CLI once with `gh auth login`.
+Restart your terminal, enter `pwsh`, and confirm `$PSVersionTable.PSVersion`.
+Install the matching kubectl client rather than an incompatible latest version:
 
-!!! warning "Run every command in PowerShell 7 (`pwsh`)"
-    Windows PowerShell 5.1 is the default on Windows and is **not** supported: the
-    scripts stop with a version error. Start your session with `pwsh` and confirm
-    with `$PSVersionTable.PSVersion` (must be 7.0 or later).
+```powershell
+az aks install-cli --client-version v1.35.9
+$env:PATH = "$HOME\.azure-kubectl;$HOME\.azure-kubelogin;$env:PATH"
+kubectl version --client
+```
 
-## 2. Get the two repositories
+The PATH line applies to this session; repeat it after restarting unless those directories are already on your user PATH.
+On macOS/Linux, install the same tools with your package manager, keep kubectl within the supported minor-version range, and run the `.ps1` scripts in `pwsh`.
 
-You use **two** repositories in this NanoHack. Keeping them straight matters:
-one drives the hack, the other is the "production" application the agent
-investigates.
+??? note "Optional tools container"
+    The repository includes a dev-container configuration with Node.js 24, PowerShell, Azure CLI, kubectl **1.35.9**, Helm and GitHub CLI.
+    Its actual startup, feature installation, post-create command and runtime tests have passed automated validation on Linux/AMD64.
+    You still need a working container host; venue access and sign-in must be verified before the event.
+    Local tool installation remains supported.
 
-| | What it is | You get it by | Used for |
-|---|---|---|---|
-| **Lab clone** | This workshop: challenges, scripts, runbooks, the subagent and skill files | `git clone` | Running `start-challenge` / `check-challenge`, and the `knowledge/` files in the optional Extra A |
-| **Your app repo** | The Aetherion AirOps application source | **Use this template** | The repo you connect the **SRE Agent** to, and the one it writes to in Challenge 6 |
+## 2. Keep the repositories separate
 
-**a) Clone the lab repo.** It drives the hack (challenges + scripts):
+| Repository | Purpose |
+|---|---|
+| **NanoHack lab / approved script kit** | Provisioning, challenge commands and optional knowledge/extension files |
+| **Your private app template copy** | Source grounding for the agent; optional C6 issue/PR destination |
+
+Get the **facilitator-approved event kit**, including its digest-only `scripts/release-images.json`.
+The public lab is also available here:
 
 ```powershell
 git clone https://github.com/abengtss-max/azure-sre-agent-nanohack.git
-cd azure-sre-agent-nanohack
+Set-Location azure-sre-agent-nanohack
 ```
 
-**b) Create your own copy of the application repo.** This is the Aetherion AirOps
-*application* source that the Azure SRE Agent connects to for change correlation.
-It is a **template repository**, so you get your own standalone copy in one click:
+A clone without the approved release file is **not a ready event kit**. Do not invent an image or switch to an attendee image build to bypass that gate.
 
-1. Open <https://github.com/abengtss-max/aetherion-airops-platform>
-2. Click **Use this template** → **Create a new repository**.
-3. Choose **your own account** as the owner, keep the name
-   `aetherion-airops-platform`, and create it.
+Create your app copy:
 
-It is created **private**, which is correct — leave it that way. The agent reads
-it through the Code Access connection you make in Challenge 1, not anonymously.
+1. Open <https://github.com/abengtss-max/aetherion-airops-platform>.
+2. **Use this template → Create a new repository**.
+3. Choose your account, name it `aetherion-airops-platform`, and explicitly select **Private**.
+4. Keep Issues enabled. **Do not fork** or connect the agent to the lab repository.
 
-You'll connect the SRE Agent to **your copy** in Challenge 1.
+Code Access in C1 reads your copy through its connection. **No C6 write-back PAT is needed during setup**; create one only if doing the optional GitHub work.
 
-??? tip "Why a template and not a fork"
-    A fork would work, but GitHub turns **Issues off on every new fork** and
-    Challenge 6 has the agent file the incident RCA as an issue. A template copy
-    arrives with Issues already enabled, so that failure never happens.
+## 3. Sign in to your assigned subscription
 
-    Creating it under your **personal account** also avoids the token-approval
-    step in **c)** below.
-
-    The copy starts with a single commit rather than the upstream history. Nothing
-    in the hack depends on that history: Challenge 3 correlates change from the
-    Kubernetes **rollout history**, and reads the repo only to answer *"what does
-    the manifest declare"*.
-
-**c) Create a GitHub Personal Access Token now.** Challenge 6 has the agent write
-back to your repo — it files the incident RCA as an issue and opens a pull request
-— and the GitHub MCP connector it uses for that accepts **a PAT only**. There is no
-OAuth option on that connector.
-
-Go straight to
-**[github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new)**
-(*Settings → Developer settings → Personal access tokens → Fine-grained tokens*)
-and fill it in like this:
-
-| Field | Set it to |
-|---|---|
-| **Token name** | `aetherion-microhack` |
-| **Expiration** | **Custom** → tomorrow's date. The token only has to outlive today |
-| **Resource owner** | your own account |
-| **Repository access** | **Only select repositories** → `aetherion-airops-platform` |
-| **Repository permissions → Contents** | **Read and write** — create a branch and commit |
-| **Repository permissions → Pull requests** | **Read and write** — open the PR |
-| **Repository permissions → Issues** | **Read and write** — file the RCA |
-
-Click **Generate token** and **copy it now** — GitHub shows it once. Keep it in
-your password manager until Challenge 6.
-
-Prefer a classic token? **[github.com/settings/tokens/new](https://github.com/settings/tokens/new)**
-with the top-level **`repo`** scope works too.
-
-## 3. Check you have access
-
-Your facilitator has already built your Aetherion environment. You were assigned a
-**resource group** (for example `rg-aetherion-nanohack-07`) in a shared subscription,
-and you have access to that resource group and its paired `-loadgen` group only.
-
-- Your **resource group name**, and the subscription it is in, from your facilitator.
-- This repository cloned locally and opened in VS Code.
+The facilitator must grant **Owner on your dedicated subscription before provisioning**: you need to create groups, register providers and assign the agent's roles.
+This is your attendee access, not the agent's investigation scope.
 
 ```powershell
 az login
-az account set --subscription "<subscription-id>"
+az account show --subscription "<assigned-subscription-id>" --query "{id:id,name:name}" -o table
 ```
 
-## 4. Attach to your environment
+Confirm the exact GUID with your facilitator. Work only in that subscription and the app environment it contains.
 
-You do **not** provision anything. Run this once, with the resource group you were
-given. It reads your environment and prepares the local files the challenge
-scripts need:
+## 4. Provision with one script
+
+From the lab/kit root:
 
 ```powershell
-./scripts/attach-environment.ps1 -ResourceGroup <your-resource-group>
+.\scripts\provision-environment.ps1 -SubscriptionId "<assigned-subscription-id>"
 ```
 
-It prints your Ops Center and Grafana addresses and **your alert name**. Note these two:
+The default groups are **`rg-aetherion`** and **`rg-aetherion-loadgen`**.
+The script checks prerequisites, registers providers, deploys infrastructure/application, configures **trusted HTTPS** and the **Grafana telemetry dashboard**, then validates.
+A failed stage is not readiness; `-SkipValidate` is explicitly unverified.
+It does **not** create an SRE Agent Live Report: you create that yourself in Challenge 1, after connecting your agent.
 
-| You need | Where | Why |
-|---|---|---|
-| **Resource group name** | Challenge 1 | Scope the agent to **your** group only |
-| **Alert name** (etherion-major-incident-xxxxxx) | Challenge 4 | Your response plan must filter on it, because other attendees in this subscription have look-alike alerts |
-
-You can print the alert name again at any time:
+For a read-only resource/capacity check first:
 
 ```powershell
-(Get-Content ./scripts/.env.aetherion.json | ConvertFrom-Json).incidentAlertName
+.\scripts\provision-environment.ps1 -SubscriptionId "<assigned-subscription-id>" -PreflightOnly
 ```
 
-!!! tip "Use the wait. Read about the airline."
-    Read **[Meet Aetherion](overview.md)** now: who you are, what the airline does, and
-    who you'll be working with. You'll arrive at Challenge 1 knowing what you're
-    looking at.
+This does not create resources, register providers or write environment state.
+Quota/SKU listings do not guarantee allocation, portal eligibility or venue network access.
 
-!!! warning "Work only in your own resource group"
-    Other attendees share this subscription. Never scope the agent, run a script, or
-    change a resource in a resource group that is not yours.
+**While provisioning, read [Meet Aetherion](overview.md).**
+After success, retain the printed **Ops Center HTTPS URL**, **Grafana dashboard URL**, app group and **actual alert name**.
+New environments use `aetherion-major-incident`; attached older environments retain their real names.
 
-!!! danger "Choose the Azure OpenAI model provider when you create the agent"
-    A regulatory requirement: **Azure OpenAI** (the GPT / ChatGPT models) is covered by EU Data Boundary
-    commitments. **Anthropic** is not (data may be processed in the United States). Challenge 1 shows where.
+!!! warning "Protect state and leave cleanup to your facilitator"
+    Local state contains database credentials/APIM keys; never commit, paste or share it.
+    The scripts isolate their kubeconfig and reject a different selected subscription.
+    Attendees do not tear down or broaden the agent to subscription/node-group Reader access.
 
-??? tip "If attach fails"
-    - **Resource group not found:** check the exact name and that
-      `az account show` is the subscription your facilitator gave you.
-    - **No `aetherion-infra-*` deployment:** your environment is not finished yet; tell
-      your facilitator.
-    - **Cannot read the APIM key or AKS credentials:** you are missing access on your
-      resource group; tell your facilitator.
-    - **Already attached:** add `-Force` to replace the local state.
+## If a stage fails
 
-## 5. What gets deployed
+- Fix the printed error, then **rerun the same provisioning command**. Saved settings and names are reused; it does not create another suffixed environment.
+- Missing access/providers/quota, blocked policy, unavailable regional capacity or registry access: involve the facilitator. Use only an approved alternate region/SKU.
+- No local state but groups already exist: **do not overwrite credentials**. Recover explicitly:
 
-[![Aetherion AirOps: Azure SRE Agent MicroHack environment architecture](../assets/architecture/aetherion-architecture.png){ .arch-diagram loading=lazy }](../assets/architecture/aetherion-architecture.png)
+    ```powershell
+    .\scripts\attach-environment.ps1 -SubscriptionId "<assigned-subscription-id>" -ResourceGroup "rg-aetherion"
+    .\scripts\04-validate.ps1
+    ```
 
-*Request/data flow runs left to right (solid blue); telemetry and control flow to
-observability and the Azure SRE Agent (dashed purple); alerting is shown in red.
-**Click the diagram to open it full size.** See the [full architecture reference](../reference/architecture.md) for the deep dive.*
+- HTTPS, Grafana dashboard import or telemetry validation failing: resolve it before C1, rather than treating HTTP fallback as setup success.
 
-| Layer | Resources |
-|-------|-----------|
-| Edge | Azure API Management (subscription-key auth, rate limiting) |
-| Compute | AKS cluster `aetherion-aks`, namespace `aetherion`: 6 microservices + in-cluster Redis cache |
-| Data | Azure Database for PostgreSQL Flexible Server · in-cluster Redis cache |
-| Observability | Application Insights `aetherion-appi` · Log Analytics `aetherion-law` · Azure Managed Grafana |
-| Agent | Azure SRE Agent `aetherion-sre-agent` |
+??? info "Architecture and deeper help"
+    [Architecture](../reference/architecture.md) explains the independent Ops Center/API front doors.
+    [Commands](../reference/commands.md) lists recovery entry points.
+    [Troubleshooting](../reference/troubleshooting.md) covers common failures.
 
-## 6. Confirm it's healthy, then start
-
-When attach finishes, open the Operations Center address it printed. You're ready
-when it loads with all tiles green.
-
-Check it on its own at any time:
-
-```powershell
-./scripts/04-validate.ps1
-```
-
-[Meet Aetherion →](overview.md){ .md-button .md-button--primary }
-
----
-
-<details markdown="1"><summary>What each component is for (reference)</summary>
-
-| Component | Purpose | Where |
-|-----------|---------|-------|
-| Operations Center GUI | Live service health, risk gauge, flight map, incidents, business impact | `https://sreagenthack-XXXXX.<region>.cloudapp.azure.com/` |
-| API front door | Partner/mobile entry point, subscription-key auth, rate limiting | `<apim-gateway-url>/aetherion/api/status` |
-| PostgreSQL database | System of record for bookings, crews, and telemetry writes | Azure Database for PostgreSQL Flexible Server |
-| Redis cache | Low-latency cache for booking/check-in read patterns | In-cluster `redis` container in AKS |
-| Dashboards | Metrics, traces, log visualizations | Azure Managed Grafana |
-| App telemetry | Requests, dependencies, exceptions, app map | Application Insights `aetherion-appi` |
-| Logs | Container and node logs/metrics | Log Analytics `aetherion-law` |
-| Compute | All microservices | AKS `aetherion-aks`, namespace `aetherion` |
-| Load generator | Produces synthetic traffic during the workshop | Azure Container Instance in a separate resource group (not monitored by the agent) |
-| Change history | Resource and deployment changes | Azure Activity Log + GitHub repo |
-| Azure SRE Agent | Investigate, plan, and remediate with approval or bounded autonomy | Azure portal → `aetherion-sre-agent` |
-
-Microservices: `gateway`, `flight-ops`, `crew-scheduling`, `booking`, `baggage`,
-`telemetry-ingest`. Synthetic workshop traffic is generated externally by the load
-generator (see the table above).
-
-</details>
-
+!!! success "Ready means validation passed"
+    [Meet Aetherion →](overview.md){ .md-button .md-button--primary }

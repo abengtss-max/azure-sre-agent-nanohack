@@ -5,7 +5,7 @@ not replace it. It grounds its reasoning in your source of truth (code and
 runbooks), receives signals from your monitoring stack, and hands work off to the
 systems your team already lives in.
 
-In this MicroHack, **GitHub** is the hands-on integration. The agent reads the
+In this NanoHack, **GitHub Code Access** is the source-grounding integration. The agent reads the
 Aetherion AirOps repository to correlate incidents with recent changes. The
 remaining integrations are listed so you understand the wider picture when you take
 the agent back to your own environment.
@@ -27,7 +27,9 @@ the agent back to your own environment.
 
 ## Incident & ticketing
 
-Not used in this hack. In your own environment the agent can push findings and
+**Azure Monitor incidents and response plans are used in C4/C5.** External ticketing is
+optional: C6 can publish a GitHub issue/PR with explicitly restricted write access.
+In your own environment the agent can push findings and
 follow-up actions to **ServiceNow**, **PagerDuty**, or **Jira** so incidents,
 paging, and corrective work stay in the systems your team already uses.
 

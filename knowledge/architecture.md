@@ -15,7 +15,7 @@ Internet
 Azure API Management               Envoy Gateway (Gateway API) + HTTPS
 (Consumption tier)                 cert-manager + Let's Encrypt
   single API front door,           public front door for the Ops Center UI at
-  subscription-key auth            https://sreagenthack-XXXXX.<region>.cloudapp.azure.com
+  subscription-key auth            the saved environment HTTPS hostname
   product: aetherion-ops           TLS terminate -> gateway service
   api:     aetherion (/aetherion)
    │                               │
@@ -30,7 +30,7 @@ Azure API Management               Envoy Gateway (Gateway API) + HTTPS
    ├── baggage            (baggage throughput, in-memory)
    └── telemetry-ingest   (aircraft/ground telemetry -> PostgreSQL)
    │
-   ├── Azure Database for PostgreSQL Flexible Server (Burstable B2s, db: aetherion)
+   ├── Azure Database for PostgreSQL Flexible Server (General Purpose D2ds_v5, db: aetherion)
     └── Redis (in-cluster, namespace `aetherion`) - check-in/session state
 ```
 
@@ -40,7 +40,7 @@ Two front doors sit in front of the cluster:
   partners and the mobile app; it enforces subscription-key auth and rate limits.
 - **Envoy Gateway** (Gateway API implementation, non-nginx) fronts the Ops Center
   GUI over HTTPS. **cert-manager** issues a trusted **Let's Encrypt** certificate for
-  the auto-assigned DNS label `sreagenthack-XXXXX.<region>.cloudapp.azure.com` and
+  the stable saved DNS label under `<region>.cloudapp.azure.com` and
   terminates TLS before forwarding to the `gateway` service.
 
 ## Components
@@ -50,17 +50,25 @@ Two front doors sit in front of the cluster:
 | API front door | API Management `aetherion-apim-*` | Auth, routing, throttling |
 | HTTPS front door | Envoy Gateway + cert-manager (in-cluster) | TLS for the Ops Center UI via Let's Encrypt |
 | Compute | AKS `aetherion-aks` (namespace `aetherion`) | Runs all microservices |
-| Registry | ACR `aetherionacr*` | Holds `aetherion-airops:latest` |
+| Images | Approved public GHCR/Docker Hub release | Immutable application/supporting digests; ACR is an explicit legacy build path only |
 | Relational DB | PostgreSQL Flexible Server `aetherion-pg-*` | Flights, crew, bookings |
 | Cache | Redis (in-cluster Deployment + Service, namespace `aetherion`) | Check-in/session state |
 | Telemetry | Application Insights `aetherion-appi` | App traces/metrics/logs |
 | Logs | Log Analytics `aetherion-law` | Central log store (AKS + AppInsights) |
 | Container metrics | Azure Monitor workspace `aetherion-amw-*` (managed Prometheus) | Pod and node CPU/memory time series, scraped from AKS |
-| Dashboards | Managed Grafana `aetherion-grafana-*` | Azure Monitor data source |
+| Telemetry dashboard | Managed Grafana `aetherion-grafana-*` | 13 Azure Monitor data panels for independent verification; any Portal Grafana comparison is separately gated |
+| Native Live Report | Inside the attendee's Azure SRE Agent | Attendee creates Aetherion Operations Baseline in C1, saves it in Live Reports and reloads it during C2-C6 using connected read-only tools |
+
+Native Live Reports are not provisioned Grafana dashboards, chat-only answers or
+the C6 PDF. Preserve UTC-timestamped baseline measurements separately: report
+versions retain layout/configuration, not historical data. Missing or stale
+report data is an evidence gap, not healthy status; do not broaden resource
+scope or add write tools to repair a report.
 
 ## Microservice roles
 
-All services run from **one image** (`aetherion-airops:latest`) with behaviour
+All services run from **one approved immutable image**, saved as `applicationImage`,
+with behaviour
 selected by the `ROLE` environment variable.
 
 | Service | ROLE | Key endpoints | Depends on |

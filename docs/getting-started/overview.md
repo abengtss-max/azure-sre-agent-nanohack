@@ -101,7 +101,7 @@ act on its own — still inside limits you set.
 
 | # | Challenge | What you practice |
 |---|-----------|-------------------|
-| 1 | Onboard the Agent and Establish the Baseline | Connect the agent read-only, capture a baseline + a daily proactive health check |
+| 1 | Onboard the Agent and Establish the Baseline | Connect the agent, record a healthy baseline, create your native Live Report and schedule a daily health check |
 | 2 | Detect and Investigate Without Touching Production | Detect a symptom, then read-only telemetry/log correlation and a defensible hypothesis |
 | 3 | Controlled Recovery | Human-approved remediation of the check-in incident |
 | 4 | Autonomous Recovery and Sev1 Plan | Let the agent fix a bounded incident on its own, then arm the Sev1 response plan |
@@ -118,29 +118,33 @@ knowledge) and **Extra B** (a specialist subagent and a reusable skill).
 
 The challenges form **one continuous storyline**, not a set of unrelated
 tutorials. Each challenge begins where the last one ended: the baseline you
-capture early is the evidence you compare against later; the permissions you
+capture early is the evidence you compare against later; your saved SRE Agent
+Live Report is reloaded for current measurements, not mistaken for that historical
+baseline; the permissions you
 reason about become the approvals you rely on; the autonomy you earn and the Sev1
 plan you arm are what meet you in the final incident.
 
-Challenges unlock **linearly**: you finish one before the next opens. You drive
-each challenge yourself with two commands:
+Follow the narrative order: C3 continues C2, and C5 needs C4's response plan.
+The scripts do **not** enforce a linear lock. Browser progress is a separate,
+manual checklist, not proof that live validation passed. Drive each challenge with:
 
 ```powershell
-./scripts/start-challenge.ps1 <N>   # opens the incident for challenge N (root cause hidden)
-./scripts/check-challenge.ps1 <N>   # validates the required end state and unlocks challenge N+1
+.\scripts\start-challenge.ps1 <N>
+.\scripts\check-challenge.ps1 <N>
 ```
 
 - `start-challenge.ps1` injects the incident (or sets up a configuration
   exercise) **without telling you the root cause**. That is your job to find.
 - `check-challenge.ps1` verifies the real end state against the live cluster and
-  API Management, then unlocks the next challenge. A symptom-only or "wait it
+  API Management, with labelled self-attestations where needed. A symptom-only or "wait it
   out" fix will not pass. The underlying fault must genuinely be cleared.
 
 **Work from evidence.** Each challenge gives you the scenario, the business
 stakes, the signals you can inspect, the guardrails, and progressive hints,
-which is enough to investigate and solve it yourself. Start read-only, use the least
-privilege that gets the job done, and let write actions go through approval
-unless a challenge explicitly enables bounded automation. Verify recovery with
+which is enough to investigate and solve it yourself. Start read-only and use the least
+privilege that gets the job done. Review gates supported Azure mitigations, not
+every external GitHub/MCP/sandbox write; restrict those tools separately.
+Verify recovery with
 telemetry after every change, and preserve the evidence you will need for the
 incident summary at the end of the shift.
 
@@ -161,4 +165,3 @@ investigation, then controlled recovery.
     out what *healthy* looks like before something isn't.
 
     [Start Challenge 1 →](../challenges/01-onboard-and-baseline.md){ .md-button .md-button--primary }
-

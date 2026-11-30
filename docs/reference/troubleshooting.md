@@ -1,89 +1,75 @@
 # Troubleshooting
 
-Common friction points during setup and delivery. For live application incidents,
-that *is* the hack. Start from the [Operations Center](../getting-started/environment.md)
-and let the agent investigate.
+For deliberate incidents, use the Operations Center, independent telemetry and
+[your saved SRE Agent Live Report](../getting-started/portal-walkthrough.md#d3-live-report).
+For setup failures, fix the reported cause and rerun the **same provisioning command**.
 
 ## Setup
 
-??? question "Provisioning fails on a missing resource provider"
-    Run `./scripts/00-check-providers.ps1`. It registers the required providers
-    idempotently. Registration can take a few minutes to propagate, so re-run the
-    failed script afterwards.
+??? question "Access, provider, quota, policy or regional capacity fails"
+    Your attendee identity needs Owner on its **dedicated subscription before provisioning**.
+    The wrapper registers required providers and checks full autoscale headroom.
+    Ask the facilitator about policy/region/capacity; a SKU listing is not an allocation guarantee.
+    Do not bypass the approved image release or silently select another subscription.
 
-??? question "`az` commands hit the wrong subscription"
-    Confirm the active subscription with `az account show`. Set the right one with
-    `az account set --subscription "<subscription-id>"` before re-running.
+??? question "Wrong subscription or missing local state"
+    Compare `az account show` with the assigned GUID and saved state. Select that subscription explicitly.
+    If groups already exist without state, recover with `attach-environment.ps1 -SubscriptionId "<id>" -ResourceGroup "rg-aetherion"`.
+    Do not rotate the database password or create a second environment to evade the guard.
 
-??? question "AKS pods are not becoming Ready"
-    Check events with `kubectl get pods -n aetherion` and
-    `kubectl describe pod <name> -n aetherion`. Image pull or resource pressure are
-    the usual causes. `./scripts/04-validate.ps1` reports overall health.
+??? question "No approved image release or image pulls fail"
+    Obtain the facilitator-approved `release-images.json`. Anonymous manifest verification must pass before deployment.
+    Private GHCR visibility, venue registry restrictions or a missing digest are provisioning blockers.
+    Inspect `kubectl describe pod <name> -n aetherion` and rerun after the cause is resolved.
 
-??? question "The Operations Center GUI will not load over HTTPS"
-    HTTPS is provisioned by `./scripts/03b-setup-https.ps1` (Envoy Gateway +
-    Let's Encrypt). Until the certificate is issued, use the direct
-    `http://<gateway-public-ip>/` endpoint.
+??? question "HTTPS, Grafana or telemetry is not ready"
+    Trusted certificate issuance, Grafana dashboard import and request telemetry are required.
+    The wrapper reports failures; use `.\scripts\04-validate.ps1` after repairing them.
+    Direct HTTP is a diagnostic path, **not** a substitute for attendee-ready HTTPS.
+    Managed Grafana is independent telemetry, not your native SRE Agent Live Report.
 
 ## During the hack
 
-??? question "The agent cannot see or act on a resource"
-    This is almost always RBAC. The agent acts through its **own managed identity**.
-    Grant Reader broadly and narrow write roles only where remediation is intended.
-    See [SRE Agent basics](../getting-started/sre-agent-fundamentals.md).
+??? question "My native Live Report is missing, empty or stale"
+    Create it **inside your agent → Live Reports → + New report**, after setup.
+    Check read/write access on the agent and healthy supported data connectors.
+    Inspect app subscription/group/workspace filters and the query time window;
+    select **Reload** and verify timestamps/measurements against independent telemetry.
+    Report creation grants no new source access. Repair the specific connection
+    with the facilitator; do not broaden roles or label missing data healthy.
+    A provisioned Grafana link or normal chat answer is not this task's completion.
+    Report versions preserve layout, not old readings; use the saved C1 baseline.
 
-??? question "The agent proposes a plan but never executes"
-    That is **Review mode** working as designed. It waits for explicit approval.
-    Approve the plan, or promote the fault class to **Autonomous** once you trust it.
+??? question "The agent cannot read the cluster or correct logs"
+    Connect **Reader on the app resource group only**, and the app's **`aetherion-law`**.
+    Do not broaden Reader to the subscription or node groups. Connect your private app template copy for source grounding.
 
-??? question "A challenge validation keeps failing"
-    Re-read the challenge's **Challenge tasks** section, then run
-    `./scripts/check-challenge.ps1 <n>`. If the environment drifted, reset it with
-    `./scripts/reset-environment.ps1` and retry.
+??? question "The plan has no approval button"
+    A proposed plan is not a pending write. After reviewing it, explicitly request application.
+    The approval card appears on an attempted supported Azure action. Inspect its command and acting identity.
+    Review does not automatically govern external GitHub/MCP/sandbox writes.
 
-??? question "The environment is in a weird state after several faults"
-    Run `./scripts/reset-environment.ps1` to restore a clean, healthy baseline, then
-    re-inject only the fault for the current challenge.
+??? question "C4/C5 response plan never triggers"
+    Verify **Azure Monitor connected**, exactly **one enabled plan**, **Sev1**, exact saved alert title,
+    empty exclusion, **Meta Agent**, **Autonomous**, and **cooldown disabled**.
+    The agent needs subscription Monitoring Contributor; run `.\scripts\grant-agent-monitor-access.ps1` if necessary.
+    Allow propagation and prior-alert resolution. Do not restart the whole incident until you have diagnosed the trigger.
 
-??? question "The agent is looking at the wrong resource group"
-    Provisioning creates a uniquely suffixed `rg-aetherion-microhack-<suffix>`, and
-    re-provisioning leaves the previous one running. If the agent reports resources
-    that don't match your board, its **Azure resources** scope is pointed at an older
-    environment. Re-open the agent's setup, re-select the resource group the
-    provisioner printed, and delete the stale environments with
-    `./scripts/99-teardown.ps1`.
+??? question "Board green but customers still fail"
+    The board bypasses APIM. Run the two [C5 checks](../challenges/05-major-incident.md#tasks)
+    from your own machine. A sandbox proxy error is not proof of an Azure edge fault.
 
-??? question "Knowledge files stay stuck and never reach Indexed (Extra A)"
-    Bulk upload can partially fail without reporting it. Open **Builder → Knowledge
-    Sources** and check every file individually reached **Indexed**; re-upload any
-    that didn't, one at a time. An un-indexed runbook is invisible to the agent, so
-    the advice stays generic and the challenge looks broken when it isn't.
+??? question "A live check is not yet passing"
+    Read its evidence/detail and the challenge's **Done** section. Missing health/probes are not success.
+    Reset only if needed: `.\scripts\reset-environment.ps1` verifies the baseline but interrupts the current incident.
+    Preserve the C2 chat and do not reset between C2 and C3.
 
-??? question "The Sev1 response plan never fires (Challenge 4 → 7)"
-    This is the failure that only surfaces once Challenge 5 is already open. Check
-    **Incidents → Triggers & response plans**:
-
-    - **Status** must be **On**, and **Severity** must be exactly **Sev1** — a
-      broader filter fires on everything, a mismatched one catches nothing.
-    - **Azure Monitor** must be connected as an incident platform.
-    - No leftover **quickstart** plan should be competing with yours.
-
-    Fix it, then re-run `./scripts/start-challenge.ps1 5`.
-
-??? question "GitHub writes fail in Challenge 6"
-    The GitHub MCP connector accepts a **PAT only**, and the token you created during
-    setup expires quickly by design. Confirm it hasn't expired, and that it is scoped
-    to *your* `aetherion-airops-platform` copy with **Contents**, **Pull requests**
-    and **Issues** set to read and write. A token missing one of those fails at the
-    step that needs it, not at connection time.
-
-??? question "The agent runs out of tools after adding an MCP server (Challenge 6)"
-    Tools are capped at an **80-tool budget** across the agent. A full MCP server can
-    consume most of it on its own. Disable the tools you don't need on the connector
-    so the agent keeps the Azure and Kubernetes tools the rest of the day depends on.
+??? question "Optional knowledge or GitHub work fails"
+    For Extra A, check every file is **Indexed**; retry un-indexed files individually.
+    For optional C6 writes, verify the short-lived token, selected app repository, required write scopes and tool policies.
+    Select only necessary MCP tools within the agent's shared tool limit. Core C6 does not depend on a token or PR.
 
 ## Still stuck
 
-Re-read the hints in the current challenge and work forward from the evidence in
-the Operations Center, Application Insights, and Grafana. Reset with
-`./scripts/reset-environment.ps1` if the estate is in a confusing state.
+Ask the facilitator with the **stage/error and assigned environment**, not a pasted state file,
+credential, token or kubeconfig. Preserve evidence before resetting.

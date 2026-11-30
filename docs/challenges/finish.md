@@ -11,6 +11,7 @@
 <div class="grid cards why-cards" markdown>
 
 - :material-radar: **Detect & investigate** incidents read-only, with evidence-backed root cause
+- :material-chart-line: **Create & reuse a native Live Report** in Azure SRE Agent, checking refreshed data against saved baseline measurements
 - :material-account-check-outline: **Recover safely** under approval or bounded autonomy
 - :material-book-open-variant: **Ground & extend** the agent with runbooks, subagents and skills (the optional extras)
 - :material-file-chart-outline: **Close the loop**: RCA handover and a leadership briefing
@@ -35,9 +36,11 @@ lesson in miniature:
 ### Your environment
 
 !!! info "Your facilitator removes it"
-    The environment runs in a shared subscription and your facilitator tears it down
-    after the session. **Do not run the teardown script.** If you want to run the
-    NanoHack again, ask your facilitator.
+    Your environment is in your **dedicated subscription**. The facilitator owns
+    verified resource/access cleanup after the session; **do not run teardown**.
+    Retain your briefing/evidence and revoke any optional GitHub token you created.
+    The environment's platform/agent costs continue until cleanup is verified.
+    Ask your facilitator before another run.
 
 ### Where to go next
 

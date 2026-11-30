@@ -4,14 +4,19 @@
 #
 # Dot-source this file, then:
 #   Invoke-AetherionDbSql -Sql 'CREATE INDEX ...' -Name 'crew-index'
+. (Join-Path $PSScriptRoot 'environment-lib.ps1')
 
 function Invoke-AetherionDbSql {
     param(
         [Parameter(Mandatory = $true)][string]$Sql,
         [Parameter(Mandatory = $true)][string]$Name,
-        [int]$TimeoutSec = 300
+        [int]$TimeoutSec = 300,
+        [pscustomobject]$State
     )
 
+    if (-not $State) { $State = Read-AetherionState }
+    Connect-AetherionCluster $State
+    $databaseImage = Get-AetherionSupportingImage $State 'databaseImage'
     $ns = 'aetherion'
     $jobName = "$Name-$([guid]::NewGuid().ToString('N').Substring(0, 6))"
 
@@ -32,7 +37,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: psql
-          image: postgres:16-alpine
+          image: $databaseImage
           env:
             - { name: PGHOST, valueFrom: { secretKeyRef: { name: aetherion-secrets, key: PGHOST } } }
             - { name: PGUSER, valueFrom: { secretKeyRef: { name: aetherion-secrets, key: PGUSER } } }
@@ -40,29 +45,35 @@ spec:
             - { name: PGDATABASE, valueFrom: { configMapKeyRef: { name: aetherion-config, key: PGDATABASE } } }
             - { name: PGPORT, valueFrom: { configMapKeyRef: { name: aetherion-config, key: PGPORT } } }
             - { name: PGSSLMODE, value: "require" }
-          command: ["psql", "-v", "ON_ERROR_STOP=1", "-c", "__SQL__"]
+          command: ["psql", "-v", "ON_ERROR_STOP=1", "-c", __SQL__]
           resources: { requests: { cpu: "50m", memory: "64Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
 "@
 
     # Substituted rather than interpolated: SQL routinely contains $ (dollar-quoted
     # blocks), which an expandable string would eat.
-    $manifest = $manifest.Replace('__SQL__', $Sql)
-
-    $manifest | kubectl apply -f - 2>$null | Out-Null
-    kubectl wait --for=condition=complete "job/$jobName" -n $ns --timeout="${TimeoutSec}s" 2>$null | Out-Null
-    $ok = ($LASTEXITCODE -eq 0)
-    if (-not $ok) {
-        Write-Warning "Database maintenance job '$jobName' did not complete. Logs:"
-        kubectl logs "job/$jobName" -n $ns --tail=20 2>$null
+    $manifest = $manifest.Replace('__SQL__', ($Sql | ConvertTo-Json -Compress))
+    $ok = $false
+    try {
+        $manifest | kubectl apply -f - | Out-Null
+        Assert-AetherionCommand $LASTEXITCODE "Applying database job '$jobName'"
+        kubectl wait --for=condition=complete "job/$jobName" -n $ns --timeout="${TimeoutSec}s" | Out-Null
+        $ok = $LASTEXITCODE -eq 0
+        if (-not $ok) {
+            Write-Warning "Database job '$jobName' failed or timed out. Logs:"
+            kubectl logs "job/$jobName" -n $ns --tail=20 | Out-Host
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Could not read logs for '$jobName'." }
+        }
     }
-
-    # Remove the job AND its events. Events outlive the job by about an hour, and a
-    # one-off job sitting a minute before an incident is a far more attractive
-    # explanation than the real cause - an investigator will stop there.
-    $pods = (kubectl get pods -n $ns -l "job-name=$jobName" -o jsonpath='{.items[*].metadata.name}' 2>$null) -split '\s+' | Where-Object { $_ }
-    kubectl delete "job/$jobName" -n $ns --ignore-not-found 2>$null | Out-Null
-    foreach ($obj in (@($jobName) + $pods)) {
-        kubectl delete events -n $ns --field-selector "involvedObject.name=$obj" --ignore-not-found 2>$null | Out-Null
+    finally {
+        $podNames = kubectl get pods -n $ns -l "job-name=$jobName" -o jsonpath='{.items[*].metadata.name}'
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not discover database-job pods for cleanup."; $ok = $false }
+        $pods = ($podNames -join ' ') -split '\s+' | Where-Object { $_ }
+        kubectl delete "job/$jobName" -n $ns --ignore-not-found | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not clean up database job '$jobName'."; $ok = $false }
+        foreach ($obj in (@($jobName) + $pods)) {
+            kubectl delete events -n $ns --field-selector "involvedObject.name=$obj" --ignore-not-found | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Could not clean up events for '$obj'."; $ok = $false }
+        }
     }
     return $ok
 }

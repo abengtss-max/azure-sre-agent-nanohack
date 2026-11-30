@@ -4,8 +4,8 @@
 *[HPA]: Horizontal Pod Autoscaler — Kubernetes control loop that adds or removes pods as load changes.
 *[RBAC]: Role-Based Access Control — Azure's permission model; roles decide what an identity may do.
 *[OBO]: On-behalf-of — the agent performs an action using your credentials after you approve it.
-*[AAU]: Agent Activity Unit — the consumption/billing unit for Azure SRE Agent usage.
-*[Tier 0]: The most business-critical services whose failure has immediate business impact (e.g. check-in, crew scheduling).
+*[AAU]: Azure Agent Unit — the consumption/billing unit for Azure SRE Agent usage.
+*[Tier 0]: The most business-critical services whose failure has immediate business impact (e.g. flight operations, crew scheduling).
 *[P1]: Priority 1 — a critical, business-stopping incident.
 *[P2]: Priority 2 — a major incident that degrades service but is not a full outage.
 *[SEV1]: Severity 1 — critical incident.
@@ -15,13 +15,14 @@
 *[connection pool]: A fixed set of reusable database connections; when it is exhausted, requests queue or fail.
 *[replica]: One running copy (pod) of a service; more replicas share the load.
 *[replicas]: Running copies (pods) of a service; more replicas share the load.
-*[front door]: The single public entry point (API Management) through which all client traffic passes.
+*[front door]: API Management serves partner/mobile APIs; the independent HTTPS Ops Center bypasses it.
 *[managed identity]: An Azure identity for a workload (here, the agent) so it can authenticate without stored secrets.
 *[Reader]: The built-in Azure role that grants read-only access — see everything, change nothing.
-*[Review mode]: SRE Agent run mode where it proposes a plan and waits for your approval before any write.
+*[Review mode]: Gates supported Azure mitigation actions on human approval; not a universal GitHub/MCP/sandbox write barrier.
 *[Autonomous mode]: SRE Agent run mode where it executes approved classes of action without pausing for each step.
 *[knowledge base]: Markdown/text files that ground the agent in Aetherion's own architecture and runbooks.
 *[Grafana]: Dashboarding tool used here to visualise AKS and Application Insights metrics.
+*[Live Report]: Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.
 *[Log Analytics]: Azure service that stores and queries container and platform logs.
 *[Application Insights]: Azure application-performance monitoring — requests, dependencies, exceptions, latency.
 *[Activity Log]: Azure's record of control-plane changes (who changed what, and when).

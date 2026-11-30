@@ -13,6 +13,7 @@ them together, not just one service.
 - **Investigates read-only**: produces an evidence-backed root-cause hypothesis before anyone touches production.
 - **Remediates safely**: proposes a least-disruptive plan you approve, or acts autonomously within a bounded, RBAC-scoped posture.
 - **Learns your operations**: grounds in your runbooks and architecture, and remembers past incidents so recurrences resolve faster.
+- **Builds Live Reports**: you describe a reusable operational view; the agent saves it in **Live Reports**, with data retrieved through its connected tools. You create one in C1 and reload it later. This is separate from the provisioned Grafana dashboard and the C6 PDF.
 - **Extends to your team**: custom specialist subagents, reusable skills, alert-triggered response plans, scheduled health checks, and a Python sandbox for reports.
 
 ### Why it matters
@@ -30,9 +31,13 @@ them together, not just one service.
 ## How you control it: two independent dials
 
 **Permissions** (Azure RBAC, what the agent's identity is *allowed* to do) and
-**run mode** (*how* it acts: **Review** proposes and waits for approval;
+**run mode** (*how* it acts: **Review** gates supported Azure actions when attempted;
 **Autonomous** acts within its permissions and guardrails) are the two controls
 that matter all day. You start read-only and earn autonomy.
+
+**Review is not a blanket GitHub/MCP/sandbox write barrier.** Restrict external
+tool/token permissions and policies separately. An approval card appears on an
+attempted Azure write, not on a proposed plan.
 
 | Control | Options | What it decides |
 |---|---|---|
@@ -79,6 +84,7 @@ rounds out the picture.
 [Overview](https://learn.microsoft.com/en-us/azure/sre-agent/overview) ·
 [Create and set up](https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up) ·
 [Complete your setup](https://learn.microsoft.com/en-us/azure/sre-agent/complete-setup) ·
+[Live Reports (preview)](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports) ·
 [Permissions & run modes](https://learn.microsoft.com/en-us/azure/sre-agent/permissions) ·
 [Security overview](https://learn.microsoft.com/en-us/azure/sre-agent/security-overview) ·
 [Team onboarding & memory](https://learn.microsoft.com/en-us/azure/sre-agent/team-onboard) ·
