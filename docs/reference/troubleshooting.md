@@ -30,6 +30,25 @@ For setup failures, fix the reported cause and rerun the **same provisioning com
 
 ## During the hack
 
+??? question "Everything stopped responding at once (HTTPS resets, `no such host` from kubectl)"
+    The environment's compute may have been **stopped**, for example by tenant cost-control automation overnight.
+    Resources and data remain, but the cluster and database are not running. Check, then start them:
+
+    ```powershell
+    az aks show -g rg-aetherion -n aetherion-aks --query powerState.code -o tsv
+    az postgres flexible-server list -g rg-aetherion --query "[].{name:name,state:state}" -o table
+    ```
+
+    If either shows **Stopped**, start the database first, then the cluster, and wait several minutes:
+
+    ```powershell
+    az postgres flexible-server start -g rg-aetherion -n "<server-name-from-the-list>"
+    az aks start -g rg-aetherion -n aetherion-aks
+    .\scripts\04-validate.ps1
+    ```
+
+    Tell your facilitator: the same automation can stop it again. Do not recreate the environment or the agent.
+
 ??? question "My native Live Report is missing, empty or stale"
     Create it **inside your agent → Live Reports → + New report**, after setup.
     Check read/write access on the agent and healthy supported data connectors.

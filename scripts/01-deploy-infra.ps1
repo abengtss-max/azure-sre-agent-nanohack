@@ -52,6 +52,13 @@ Write-Host 'Resolving the signed-in ARM identity without a Microsoft Graph depen
 $deployerObjectId = Get-AetherionSignedInObjectId
 $principalType = if ($account.user.type -eq 'servicePrincipal') { 'ServicePrincipal' } else { 'User' }
 $pgPassword = if ($state.pgAdminPassword) { $state.pgAdminPassword } else { 'Aeth!' + [guid]::NewGuid().ToString('N') + '9x' }
+if ($state.apimName) {
+    # Azure cannot change an existing APIM tier; fail before any state is rewritten.
+    $liveApimSku = az apim show --name $state.apimName --resource-group $ResourceGroup --subscription $SubscriptionId --query sku.name --output tsv --only-show-errors 2>$null
+    if ($LASTEXITCODE -eq 0 -and $liveApimSku -and $liveApimSku.Trim() -ne $ApimSkuName) {
+        throw "The existing API Management service '$($state.apimName)' is '$($liveApimSku.Trim())' and Azure cannot change its tier. Rerun without -ApimSkuName, or with -ApimSkuName $($liveApimSku.Trim()). Nothing was changed."
+    }
+}
 foreach ($entry in @{
     resourceGroup = $ResourceGroup; subscriptionId = $SubscriptionId; location = $Location; namePrefix = $NamePrefix
     pgAdminPassword = $pgPassword; pgSkuName = $PgSkuName; pgSkuTier = $PgSkuTier

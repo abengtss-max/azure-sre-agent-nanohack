@@ -348,8 +348,11 @@ Reference: [Manage roles and permissions](https://learn.microsoft.com/en-us/azur
    progress. Do not repeat **Save** while it is pending. Do not change
    **Agent permissions level** or **Model provider** to switch modes.
    In VS Code, keep the integrated-browser tab visible while using these
-   controls. A hidden tab can make otherwise valid controls unavailable;
-   foreground the existing tab rather than forcing hidden elements.
+   controls. A background tab reports itself hidden and the browser pauses its
+   rendering, so valid controls appear to hang (verified: a hidden tab never
+   receives animation frames, while a foreground tab does). This is the browser,
+   not your agent; ordinary foreground browsers are unaffected. Foreground the
+   existing tab rather than forcing hidden elements.
    If normal controls remain unavailable after a dialog closes, reload that
    same visible agent page once. Reload discards unsaved form entries. If that
    does not restore the controls, open the same agent-console URL in a new
@@ -427,6 +430,15 @@ approve a pending write, and approving an action does not grant missing access.
     identity, kubeconfig user label or tool executor ID alone does not establish
     the Kubernetes principal. Record it as **unverified** if audit evidence is
     unavailable; do not silently change AKS authentication to obtain a name.
+
+    **Verified in this lab (30 November 2026):** with AKS `kube-audit` logging
+    enabled, the agent's `RunKubectlReadCommand` reached the API server as user
+    **`masterclient`** in group **`system:masters`**, the cluster's local
+    administrator, regardless of the agent's Reader/Low Azure access setting.
+    So Kubernetes RBAC is not the guardrail here. Review-mode approval and the
+    tool's allow-list are: the read tool accepts only `get`, `describe`, `logs`,
+    `top`, `api-resources`, `api-versions`, `explain`, `version`, `cluster-info`,
+    `config` and `rollout`, and requires `-o`; `kubectl auth` is rejected.
 
     Best when you want a human decision on each change.
 
@@ -524,10 +536,11 @@ Reference: [Skills](https://learn.microsoft.com/en-us/azure/sre-agent/skills)
 3. Keep the **always-on flow** separate from the displayed **active flow**
    consumption and allocation. Whole-AAU figures do not establish the exact
    cost of one report creation or Reload, nor prove zero refresh cost.
-4. **Download** requests a usage export. If the integrated browser does not
-   produce a file, keep the visible values and timestamp, record the export as
-   unverified and ask the facilitator for a supported download path. Do not
-   disable browser protections or claim a download succeeded.
+4. **Download** exports the thread table as a real CSV
+   (`aau-consumption-<year>-<month>.csv`) with the thread title and type, AAUs,
+   status, last-active date and thread ID. It reports AAUs per thread, not US
+   dollars. Embedded or automated browsers may create the file without showing a
+   download; use your normal desktop browser. Do not disable browser protections.
 5. Use only real figures from your environment or the official
    [pricing & billing doc](https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing).
    Never invent rates or savings.

@@ -376,6 +376,7 @@ Aetherion Sev1: application failed requests are spiking.
 Operate only on this alert's application resource group, AKS namespace aetherion and the app's API Management service. Allowed actions are reversible workload/API configuration repairs and restoring missing database indexes.
 Never delete data resources or application data, reveal secrets, change IAM, widen scope, disable monitoring/security controls, lower recovery targets or replace trusted HTTPS. Restore declared healthy baselines and verify configuration and fresh telemetry.
 A sandbox network/proxy failure is not proof of an Azure outage; external-path health requires an independent client.
+Do not conclude after the first successful repair and do not treat alert resolution as recovery. Compare every deployed image, replica count, autoscaler, CPU/memory request and limit, database index and API Management policy with the repository baseline, then verify fresh latency and errors through both the direct and API Management paths. Repeat until every tier meets its baseline before handing over.
 '''
     severity: 1
     enabled: true

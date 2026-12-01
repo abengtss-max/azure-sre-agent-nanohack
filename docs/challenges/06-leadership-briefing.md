@@ -18,10 +18,10 @@ No fault is added; load returns to steady state. Wait for a healthy board.
 ## Steps {#tasks}
 
 1. Select **Settings → General → Agent mode → Edit → Review → Save**. Wait until General shows **Review**; the incident response plan has its own mode.
-2. **Reload your saved SRE Agent Live Report** to confirm steady-state recovery against independent telemetry. Preserve its current UTC readings alongside the original C1 measurements, hypothesis, actions and service/edge evidence; saved report versions are not historical snapshots.
-3. In a **new normal chat**, supply your preserved incident evidence. Produce a concise **leadership briefing** and a separate **engineering RCA handover**.
-4. Include rollout history/change causes and the APIM policy's **Azure Activity Log** evidence; distinguish missing evidence from “no change.”
-5. Render a **downloadable PDF with an incident-timeline chart** in the agent's Python sandbox; open it and check its contents.
+2. **Reload your saved SRE Agent Live Report** to confirm steady-state recovery. Preserve its UTC readings with your C1 measurements, hypothesis, actions and service/edge evidence; report versions are not historical snapshots.
+3. In a **new normal chat**, supply that evidence. Produce a concise **leadership briefing** and a separate **engineering RCA handover**.
+4. Include rollout history, change causes and the APIM policy's **Azure Activity Log** evidence; distinguish missing evidence from “no change.”
+5. Render a **downloadable PDF with an incident-timeline chart** in the agent's Python sandbox; open it and check it.
 
 ![Challenge 6 storyboard: Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-panel loading=lazy }
 
@@ -51,7 +51,7 @@ Healthy platform; defensible briefing and RCA; **opened, readable PDF with a tim
 
 ## Keep for later
 
-Retain the PDF, RCA, native report link and timestamped evidence for the next on-call. A report link does not grant access or freeze its data. C2 investigation and C5 recovery times are different tasks, not causal proof of memory savings.
+Retain the PDF, RCA, report link and timestamped evidence for the next on-call. A report link does not grant access or freeze its data. C2 and C5 times are different tasks, not proof of memory savings.
 
 ??? tip "Hints"
     - Leadership wants impact; engineering needs exact actions, sources and residual risks.

@@ -19,9 +19,9 @@ The script waits for a prior alert to clear and refuses if it cannot. Allow faul
 
 ## Steps {#tasks}
 
-1. Open the **alert-created `[Sev1] <your alert name>` thread**, not a new chat. Check its alert-description operating bounds and audit each unattended action against cluster/change evidence.
+1. Open the **alert-created `[Sev1] <your alert name>` thread**, not a new chat. Check its operating bounds and audit each unattended action against cluster/change evidence.
 2. Order remaining recovery by business tier: flight board and legal-to-fly first.
-3. Ask whether earlier investigations/runbooks apply; distinguish remembered evidence from a new hypothesis.
+3. Ask whether earlier investigations or runbooks apply; separate remembered evidence from new hypotheses.
 4. Recover with reversible, sanctioned actions; never delete data resources.
 5. **From your own machine**, compare the backend and APIM separately:
 
@@ -33,7 +33,7 @@ The script waits for a prior alert to clear and refuses if it cannot. Allow faul
         -SkipHttpErrorCheck).StatusCode
     ```
 
-6. **Reload your saved SRE Agent Live Report** during triage and after recovery. Record UTC windows/values and verify every fix against independent telemetry, not Aria's summary. Keep the report read-only; use the incident thread for remediation.
+6. **Reload your saved SRE Agent Live Report** during triage and after recovery. Record UTC windows and values, and verify every fix against independent telemetry, not Aria's summary. Keep the report read-only; remediate in the incident thread.
 
 ![Challenge 5 storyboard: Sam, Aria and Elena restore global check-in before peak departure](../assets/storyboard/img-challenge-7.webp){ .story-panel loading=lazy }
 
@@ -79,9 +79,10 @@ Save the thread, action audit, service/edge evidence and elapsed recovery time. 
     - The incident has its own context: do not assume C4 chat guardrails transferred. Retain the provisioned alert's app/namespace bounds, no data deletion, no IAM expansion and no monitoring/security bypass.
     - No thread: check the actual alert is Fired, the title filter, Meta Agent, cooldown and monitoring role. Ask the facilitator before restarting the whole incident.
     - Audit flight recovery with `kubectl rollout history deploy/flight-ops -n aetherion` and its deployed image.
+    - The agent may repair several tiers on its own yet hold an image change for explicit approval, saying so and leaving the alert open. Audit what it did, confirm what remains, then approve in the same incident thread. Name the exact pinned image you approve.
     - Direct 200 but APIM failure localizes the edge; the agent's APIM role is scoped to that service.
     - A flight rollback or zero failed gateway requests does not prove crew latency, booking capacity or the APIM path recovered. Audit all targets and continue in the same incident thread.
-    - If the agent reports no Azure Monitor incident-update channel, retain its evidence and explicitly record the update as undelivered. An investigation-record update is not proof that the Azure Monitor alert received the same update; do not widen access just to hide that limitation.
+    - The Azure Monitor integration **acknowledges** the alert automatically (check **Acknowledged** in Azure Monitor) and syncs later alert state into the thread. Azure Monitor alerts have no comment or update field, so record progress in the incident thread. Do not widen access to hunt for an alert-update tool.
     - Compare observations with C1. Recovery timing mixes investigation, approvals, workload and cache effects.
 
 ??? note "Incident timeline (fictional scenario)"

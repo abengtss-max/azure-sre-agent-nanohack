@@ -19,9 +19,9 @@ Let errors appear. Keep the **actual alert name** printed by the script; new env
 
 ### A. Autonomous recovery
 
-1. **Reload your saved SRE Agent Live Report**; correlate failing baggage requests with the board/Grafana and routing evidence. A clean application-role row alone does not establish service health. Reuse the report after recovery.
-2. State allowed changes, forbidden data-resource deletion and rollback. Choose **Settings → General → Agent mode Edit → Autonomous → Save**, then let Aria recover.
-3. Verify recovery and review its action log before proceeding.
+1. **Reload your saved SRE Agent Live Report**; correlate failing baggage requests with the board, Grafana and routing evidence. A clean application-role row alone is not health. Reload it again after recovery.
+2. State allowed changes, no data-resource deletion and rollback. Choose **Settings → General → Agent mode Edit → Autonomous → Save**, then let Aria recover.
+3. Verify recovery and review its action log.
 
 ### B. Prepare the Sev1 response
 
@@ -54,11 +54,7 @@ Choose **Next → Create**. It must be the **only plan**.
     ```
 
 !!! warning "Scope the trigger, even in your dedicated subscription"
-    The agent scans subscription alerts. Match the **exact title**, not severity alone.
-    Baggage can fire the same Sev1 rule; C5 must wait for that alert to clear.
-    C4 chat instructions do not automatically carry into C5's new incident thread.
-    The provisioned alert description carries the app/namespace and no-data-deletion
-    bounds; these are operating instructions, not a replacement for IAM/tool controls.
+    The agent scans subscription alerts, so match the **exact title**, not severity alone. Baggage can fire the same Sev1 rule; C5 waits for it to clear. C4 chat instructions do not carry into C5's new thread: the provisioned alert description carries the app/namespace and no-data-deletion bounds, which supplement, not replace, IAM/tool controls.
 
 ## Done {#success-criteria}
 
@@ -70,9 +66,7 @@ Baggage is healthy; actions stayed within your bounds; **one enabled plan has ev
     ```powershell
     .\scripts\check-challenge.ps1 4
     ```
-    Inspect plan evidence/probe labels, not just a green tile. Saved mode is
-    checked separately from your explicit action-log/guardrails attestation;
-    **Autonomous** alone does not prove that the agent performed the repair.
+    Inspect plan evidence and probe labels, not just a green tile. Saved mode is checked separately from your action-log/guardrails attestation; **Autonomous** alone does not prove the agent repaired anything.
 
 ## Keep for later
 

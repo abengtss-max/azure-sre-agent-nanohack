@@ -18,16 +18,16 @@ No fault is injected. If the board is unhealthy, reset and wait for a verified b
 
 ## Steps {#tasks}
 
-1. Open the **Operations Center** and **Grafana dashboard** printed by provisioning. Confirm healthy services and live AKS/Application Insights signals. Grafana is independent telemetry, **not** your SRE Agent Live Report.
-2. Open **[Azure SRE Agent](https://sre.azure.com/) → Create agent**. Use your dedicated subscription, existing app group (default `rg-aetherion`), and approved region. Use a short name such as `sre-alex-7c2f`: its **first 15 characters must be unique and different from the resource group's**. Create separate agent Application Insights. [Exact wizard steps](../getting-started/portal-walkthrough.md#d-create-agent).
-3. Select **Azure OpenAI**, not Anthropic; confirm the wizard's **Covered by EU Data Boundary commitments** label. Keep **Review** mode.
-4. After deployment, select **Set up your agent** and change **Quickstart** to **Full setup**. Connect:
-    - **Code → Connect repositories → GitHub → Repository URL:** your **private template copy of `aetherion-airops-platform`**, never the lab repository. Complete repository-scoped authentication; no extra write-back PAT is needed here.
-    - **Logs → Connect logs:** the application's **`aetherion-law`**, not the agent's workspace.
-    - **Azure resources → Add resources:** **Reader on your app resource group only**. Do not select Subscription or `MC_…` node groups.
-5. In a normal agent chat, capture the baseline below. Record its **UTC timestamp and measured values**; spot-check replicas/latency against the board and Grafana.
-6. In the agent, select **Live reports → New report** and use the second prompt below. Review the proposed tools: allow only expected **read-only** access to your app. Wait for **Aetherion Operations Baseline** to save; open its tile from the gallery and select **Reload**. Verify your resource filters, time window, current data and at least two measurements against independent telemetry. Missing tools/data are a blocker to resolve, not “healthy.” [Click-by-click help](../getting-started/portal-walkthrough.md#d3-live-report).
-7. Return to the **normal baseline chat**, not report authoring. Ask: “Schedule this health check daily at **08:00 UTC** and report drift.” Do not schedule report authoring or rebuilding. [Verify the task](../getting-started/portal-walkthrough.md#d4-schedule).
+1. Open the **Operations Center** and **Grafana dashboard** from provisioning and confirm healthy services. Grafana is independent telemetry, **not** your Live Report.
+2. Open **[Azure SRE Agent](https://sre.azure.com/) → Create agent** in your dedicated subscription and existing app group (default `rg-aetherion`). Use a short name like `sre-alex-7c2f`: its **first 15 characters must be unique and differ from the group's**. Create separate agent Application Insights. [Exact steps](../getting-started/portal-walkthrough.md#d-create-agent).
+3. Select **Azure OpenAI** (not Anthropic or OpenAI · Preferred) and confirm its **EU Data Boundary** label. Keep **Review** mode.
+4. After deployment, select **Set up your agent → Full setup** (not Quickstart) and connect:
+    - **Code → Connect repositories → GitHub → Repository URL:** your **private copy of `aetherion-airops-platform`**, never the lab repository. Use repository-scoped authentication; no write-back PAT.
+    - **Logs → Connect logs:** the app's **`aetherion-law`**, not the agent's workspace.
+    - **Azure resources → Add resources:** **Reader on your app resource group only**, never Subscription or `MC_…` groups.
+5. In a normal chat, capture the baseline below. Record its **UTC timestamp and values**; spot-check them against the board and Grafana.
+6. Select **Live reports → New report** and use the second prompt. Allow only expected **read-only** tools. When **Aetherion Operations Baseline** saves, open it from the gallery, select **Reload** and verify its filters, window and two measurements against independent telemetry. Missing data is a blocker, not “healthy.” [Help](../getting-started/portal-walkthrough.md#d3-live-report).
+7. In the **baseline chat**, not report authoring, ask: “Schedule this health check daily at **08:00 UTC** and report drift.” [Verify the task](../getting-started/portal-walkthrough.md#d4-schedule).
 
 ![Challenge 1 storyboard: Sam and Aria onboard the SRE Agent and read the baseline](../assets/storyboard/img-challenge-1.webp){ .story-panel loading=lazy }
 
@@ -60,7 +60,7 @@ No fault is injected. If the board is unhealthy, reset and wait for a verified b
 
 ## Done {#success-criteria}
 
-Healthy platform, correct model/connections, a timestamped baseline, **your native report saved in Live Reports and successfully reloaded with meaningful app data**, and an enabled daily **08:00 UTC** health-check task.
+Healthy platform, correct connections, a timestamped baseline, **your native report saved and reloaded with meaningful data**, and an enabled daily **08:00 UTC** task.
 
 ## Check
 
@@ -68,15 +68,14 @@ Healthy platform, correct model/connections, a timestamped baseline, **your nati
     ```powershell
     .\scripts\check-challenge.ps1 1
     ```
-    Native report/data quality, the private-copy URL identity and baseline/chat context are **self-attested**. Clone readiness and the Active daily **08:00 UTC** schedule are separately probed. A Grafana link or chat answer does not satisfy the report check.
+    The report, private-copy URL and baseline chat are **self-attested**; clone readiness and the Active **08:00 UTC** schedule are probed. A Grafana link or chat answer does not satisfy the report check.
 
 ## Keep for later
 
-Save the baseline chat, UTC measurements and native report link for C2-C6. **Report versions preserve layout, not historical data**; later Reloads are not your original baseline.
-
-Creating/editing a report uses active-flow AAUs. Connector-only refresh does not; model analysis on refresh does, and underlying data-query charges can still apply. [Live Reports and costs](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports). [Review-mode scope](../getting-started/sre-agent-fundamentals.md#how-you-control-it-two-independent-dials).
+Save the baseline chat, UTC measurements and report link for C2-C6. **Report versions preserve layout, not historical data.**
 
 ??? tip "Hints"
+    - Editing a report uses AAUs; connector-only Reload does not, but model analysis and data queries can still cost. [Live Reports and costs](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports). [Review-mode scope](../getting-started/sre-agent-fundamentals.md#how-you-control-it-two-independent-dials).
     - Ask which repositories and log sources are connected; expect your app copy and `aetherion-law`.
     - Check **Build + configure → Context → Code access** shows only your app
       copy, **Connected** and a successful **Last synced** time. The verifier
@@ -104,10 +103,12 @@ Creating/editing a report uses active-flow AAUs. Connector-only refresh does not
        the same agent once. Persistent failure needs facilitator/network help
        with the displayed Resource ID and Session ID, not another agent or
        broader permissions.
-       If the console loads but buttons stop responding, foreground its tab
-       and reload once. If that still fails, open the same agent-console URL
-       in a new visible tab, wait for loading to finish and inspect the saved
-       state before repeating an action. Do not create another agent.
+       If the console loads but buttons stop responding, the tab is probably in
+       the background: browsers pause hidden tabs, so clicks wait forever. This
+       is the browser, not your agent. Foreground the tab and reload once. If
+       that still fails, open the same agent-console URL in a new visible tab,
+       wait for loading to finish and inspect the saved state before repeating
+       an action. Do not create another agent.
     6. Use **Code → Connect repositories**, paste your private app-copy URL, and
        review the credential scope after it finishes loading. If OAuth offers
        **All repositories**, stop and follow the

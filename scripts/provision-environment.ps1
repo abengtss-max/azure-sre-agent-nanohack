@@ -46,7 +46,7 @@ if ($existing) {
     }
     if (-not $PSBoundParameters.ContainsKey('ResourceGroup')) { $ResourceGroup = $existing.resourceGroup }
     if ($existing.resourceGroup -ne $ResourceGroup) { throw "Existing state belongs to '$($existing.resourceGroup)', not '$ResourceGroup'." }
-    foreach ($setting in 'Location', 'NamePrefix', 'KubernetesVersion', 'PgSkuName', 'PgSkuTier', 'AksNodeCount', 'AksNodeVmSize') {
+    foreach ($setting in 'Location', 'NamePrefix', 'KubernetesVersion', 'ApimSkuName', 'PgSkuName', 'PgSkuTier', 'AksNodeCount', 'AksNodeVmSize') {
         if (-not $PSBoundParameters.ContainsKey($setting) -and $existing.$setting) {
             Set-Variable -Name $setting -Value $existing.$setting
         }
