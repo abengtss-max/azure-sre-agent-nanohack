@@ -2106,8 +2106,8 @@
 <p>Checkpoint: <strong>Settings</strong> → <strong>General</strong> shows Review and Azure OpenAI.</p>
 <h2 id="part-b-baseline-and-live-report">Part B · Baseline and live report<a class="headerlink" href="#part-b-baseline-and-live-report" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Start a new chat and paste the baseline prompt. Copy the time and values into your <a href="../../help/shift-log/">shift log</a>.</li>
-<li>Select <strong>Live reports</strong> → <strong>New report</strong> and paste the report prompt. Allow only read-only tools. <a href="../../help/live-report/">How to</a></li>
+<li>Start a new chat and <a href="#baseline-prompt">paste the baseline prompt</a>. Copy the time and values into your <a href="../../help/shift-log/">shift log</a>.</li>
+<li>Select <strong>Live reports</strong> → <strong>New report</strong> and <a href="#report-prompt">paste the report prompt</a>. Allow only read-only tools. <a href="../../help/live-report/">How to</a></li>
 <li>Open the saved report and select <strong>Reload</strong>. Check two values against Application Insights.</li>
 </ol>
 <p>Checkpoint: the report shows current data.</p>
@@ -2117,13 +2117,13 @@
 <li>Check the task is <strong>On</strong> under <strong>Automation</strong> → <strong>Scheduled tasks</strong>. <a href="../../help/schedule-health-check/">How to</a></li>
 </ol>
 <h2 id="prompts">Prompts<a class="headerlink" href="#prompts" title="Permanent link">&para;</a></h2>
-<p>Baseline prompt:</p>
+<p>Baseline prompt: { #baseline-prompt }</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Generate a healthy baseline for the aetherion namespace: services, ready
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>replicas, PostgreSQL, Redis and API dependencies, booking and flight-board
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>latency, and signals to watch. Cite the data, time window and UTC timestamp.
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Make no Azure resource changes.
 </code></pre></div>
-<p>Report prompt:</p>
+<p>Report prompt: { #report-prompt }</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Create a live report named "Aetherion Operations Baseline". Use only my
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>connected read-only sources for rg-aetherion and aetherion-law. For each
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>service, show request count, failure rate and p95 duration for the last
