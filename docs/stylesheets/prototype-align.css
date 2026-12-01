@@ -90,7 +90,6 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 
 .md-grid { max-width: 70rem; }
 .md-content__inner { max-width: 39rem; }
-.aet-wide .md-content__inner { max-width: none; }
 
 /* ---- Sidebar and table of contents --------------------------------------- */
 .md-nav__item--section > .md-nav__link {
@@ -207,11 +206,48 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
   border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg);
 }
 /* ---- Code ---------------------------------------------------------------- */
-.md-typeset .highlight, .md-typeset .highlight pre { border-radius: 10px; }
-.md-typeset pre { border: 1px solid var(--pt-border); border-radius: 10px; }
+.md-typeset .highlight { border: 1px solid var(--pt-border); border-radius: 10px; background: var(--md-code-bg-color); overflow: hidden; position: relative; margin: 1em 0; }
+.md-typeset .highlight pre { border: 0; border-radius: 0; margin: 0; }
 .md-typeset pre { font-size: .84em; }
 .md-typeset pre > code { font-size: 1em; line-height: 1.65; padding: .8rem 1rem; }
 .md-code__button { border-radius: 6px; }
+
+/* Header bar: grey for commands, Azure blue for prompts (same colours everywhere). */
+.aet-code-h {
+  display: flex; align-items: center; min-height: 2.1rem; padding: 0 .9rem; border-bottom: 1px solid var(--pt-border);
+  font-size: .72em; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--pt-soft);
+}
+.aet-code-h.is-prompt { color: var(--pt-azure-text); background: var(--pt-t-azure); }
+.aet-has-head pre { position: static; }
+.aet-has-head .md-code__nav { top: .25rem; right: .4rem; background: transparent; }
+.aet-has-head .md-code__button {
+  display: inline-flex; align-items: center; gap: .35rem; width: auto; height: 1.6rem; padding: 0 .5rem; border: 1px solid var(--pt-border);
+  border-radius: 6px; color: var(--pt-soft); font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 1;
+}
+.aet-has-head .md-code__button::before { content: "Copy"; order: 2; }
+.aet-has-head .md-code__button:hover { color: var(--pt-text); border-color: var(--pt-border-strong); }
+.aet-has-head .md-code__button::after { width: 1em; height: 1em; margin: 0; }
+.aet-has-head .md-code__button.md-code__button--active::before,
+.aet-has-head .md-code__button[data-md-state="done"]::before { content: "Copied"; }
+
+/* ---- Home challenge cards (prototype .card) ---------------------------------- */
+.aet-ch-card { position: relative; }
+.aet-card-num {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: .45rem; border-radius: 50%;
+  background: var(--pt-t-azure-2); color: var(--pt-azure-text); font-size: .86em; font-weight: 800;
+}
+.md-typeset .grid.cards > ul > li.aet-ch-card > p:first-of-type a { color: var(--pt-text); font-size: 1em; }
+.md-typeset .grid.cards > ul > li.aet-ch-card > p:first-of-type { margin-top: 0; margin-bottom: .2rem; }
+.md-typeset .grid.cards > ul > li.aet-ch-card > p:nth-of-type(2) { margin: 0; color: var(--pt-soft); font-size: .9em; line-height: 1.45; }
+.md-typeset .grid.cards > ul > li.aet-ch-card > hr { display: none; }
+.aet-ch-card > p:first-of-type a::after { content: ""; position: absolute; inset: 0; }
+.aet-ch-card.is-done .aet-card-num { background: var(--pt-green); color: transparent; }
+.aet-ch-card.is-done .aet-card-num::after {
+  content: ""; position: absolute; left: 9px; top: 10px; width: 9px; height: 5px;
+  border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+}
+.aet-wide .md-content__inner { max-width: 65rem; }
+.aet-wide .md-typeset .grid.cards > ul { grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); }
 
 /* ---- Tables -------------------------------------------------------------- */
 .md-typeset__table { border: 1px solid var(--pt-border); border-radius: 10px; }
