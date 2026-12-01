@@ -43,7 +43,8 @@ Checkpoint: the report shows current data.
 
 ## Prompts
 
-Baseline prompt: { #baseline-prompt }
+Baseline prompt:
+{ #baseline-prompt }
 
 ```text
 Generate a healthy baseline for the aetherion namespace: services, ready
@@ -52,7 +53,8 @@ latency, and signals to watch. Cite the data, time window and UTC timestamp.
 Make no Azure resource changes.
 ```
 
-Report prompt: { #report-prompt }
+Report prompt:
+{ #report-prompt }
 
 ```text
 Create a live report named "Aetherion Operations Baseline". Use only my
