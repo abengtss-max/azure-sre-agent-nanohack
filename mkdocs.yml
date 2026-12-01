@@ -27,23 +27,42 @@ theme:
       primary: custom
       accent: custom
       toggle:
-        icon: material/weather-night
+        icon: proto/moon
         name: Switch to light mode
     - scheme: default
       primary: custom
       accent: custom
       toggle:
-        icon: material/weather-sunny
+        icon: proto/sun
         name: Switch to dark mode
-  font:
-    text: Inter
-    code: JetBrains Mono
+  # System font stack (set in extra CSS) matches the approved prototype and avoids
+  # any request to a font provider.
+  font: false
   logo: assets/sre-agent-logo.png
   # Favicon uses the fictional Aetherion AirOps scenario mark so the docs tab is
   # distinguishable from the real Azure SRE Agent portal tab (issue #54).
   favicon: assets/aetherion-airops-favicon.svg
   icon:
     repo: fontawesome/brands/github
+    menu: proto/menu
+    search: proto/search
+    close: proto/close
+    top: proto/top
+    previous: proto/arrow-left
+    next: proto/arrow-right
+    admonition:
+      note: proto/note
+      abstract: proto/list
+      info: proto/info
+      tip: proto/tip
+      success: proto/ok
+      question: proto/q
+      warning: proto/warn
+      failure: proto/warn
+      danger: proto/warn
+      bug: proto/warn
+      example: proto/list
+      quote: proto/note
   features:
     - navigation.tabs
     - navigation.tabs.sticky
@@ -64,6 +83,7 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/prototype-align.css
 
 extra_javascript:
   - javascripts/consent.js

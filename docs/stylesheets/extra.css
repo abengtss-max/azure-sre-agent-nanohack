@@ -473,12 +473,7 @@
   color: var(--aet-healthy) !important;
   font-weight: 700;
 }
-.md-nav__link.aet-nav-done::before {
-  content: "\2713";
-  margin-right: .4rem;
-  font-weight: 900;
-  color: var(--aet-healthy);
-}
+.md-nav__link.aet-nav-done::before { content: none; }
 
 /* ---- Soft-locked challenges (azure lock icon) --------------------------- */
 :root {
