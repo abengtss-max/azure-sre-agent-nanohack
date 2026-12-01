@@ -2103,11 +2103,11 @@
 </div>
 <ol>
 <li>Open <a href="https://sre.azure.com/">sre.azure.com</a>, select <strong>Create agent</strong> and pick your subscription, <code>rg-aetherion</code> and region. <a href="../../help/create-agent/">How to</a></li>
-<li>Choose <strong>Azure OpenAI (1x)</strong>, not <strong>OpenAI (1x) · Preferred</strong>, and keep <strong>Review</strong> mode.</li>
+<li>Keep <strong>OpenAI (1x) · Preferred</strong>, never Anthropic, and keep <strong>Review</strong> mode.</li>
 <li>After deployment, select <strong>Set up your agent</strong>, then <strong>Full setup</strong>.</li>
 <li>Connect your app repository copy, the <code>aetherion-law</code> workspace and <strong>Reader</strong> on <code>rg-aetherion</code>. <a href="../../help/connect-agent/">How to</a></li>
 </ol>
-<p>Checkpoint: <strong>Settings</strong> → <strong>General</strong> shows Review and Azure OpenAI.</p>
+<p>Checkpoint: <strong>Settings</strong> → <strong>General</strong> shows Review and OpenAI.</p>
 <h2 id="part-b-baseline-and-live-report">Part B · Baseline and live report<a class="headerlink" href="#part-b-baseline-and-live-report" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Start a new chat and <a href="#baseline-prompt">paste the baseline prompt</a>. Copy the time and values into your <a href="../../help/shift-log/">shift log</a>.</li>
@@ -2138,7 +2138,7 @@
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the agent has Azure OpenAI, Review mode and three connections</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the agent has OpenAI, Review mode and three connections</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your shift log has the baseline time and values</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your live report reloads with current data</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the 08:00 UTC health check is On</li>

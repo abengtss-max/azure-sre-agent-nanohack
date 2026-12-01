@@ -1943,12 +1943,12 @@
 <li>Open <a href="https://sre.azure.com/">sre.azure.com</a>, sign in and select <strong>Create agent</strong>.</li>
 <li>Select your <strong>Subscription</strong>, wait for the list to reload, then select the existing resource group <code>rg-aetherion</code>.</li>
 <li>Enter an <strong>Agent name</strong>, for example <code>sre-alex-7c2f</code>. Choose your facilitator’s <strong>Region</strong>, normally Sweden Central.</li>
-<li>Under <strong>Model provider</strong>, select <strong>Azure OpenAI (1x)</strong>, not <strong>OpenAI (1x) · Preferred</strong>. Check it says <strong>Covered by EU Data Boundary commitments</strong>.</li>
+<li>Under <strong>Model provider</strong>, keep <strong>OpenAI (1x)</strong>, the one marked <strong>Preferred</strong>. Check it says <strong>Covered by EU Data Boundary commitments</strong>. Never pick Anthropic.</li>
 <li>Keep <strong>Create new</strong> for the managed identity and Application Insights. They belong to the agent, not the app.</li>
 <li>Select <strong>Next</strong>, check the summary, then select <strong>Create</strong>.</li>
 <li>Wait for <strong>Deployment succeeded</strong>, usually 2–5 minutes, then select <strong>Set up your agent</strong>.</li>
 </ol>
-<p><img alt="The Basics tab. The default is OpenAI (1x) Preferred; select Azure OpenAI (1x) instead" loading="lazy" src="../../assets/howto/create-agent-basics-tab-with-subscription.png" /></p>
+<p><img alt="The Basics tab with OpenAI (1x) Preferred selected, the default" loading="lazy" src="../../assets/howto/create-agent-basics-tab-with-subscription.png" /></p>
 <p><strong>It worked if</strong> the deployment succeeded and the setup page opens. Next: <a href="../connect-agent/">Connect your agent</a>.</p>
 <details class="question">
 <summary>If something looks wrong</summary>
