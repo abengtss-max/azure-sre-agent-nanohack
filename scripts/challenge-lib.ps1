@@ -909,7 +909,7 @@ $script:Challenges = [ordered]@{
             Write-Host "Nothing is broken in this challenge; there is no fault to find." -ForegroundColor Gray
             Write-Host "Make two files from the evidence in your Challenge 5 thread: an editable leadership deck"
             Write-Host "(.pptx, 6 slides or fewer, plain language, no commands) and a separate engineering RCA."
-            Write-Host "Mark anything missing [NEEDS INPUT]. Keep symptom, root cause, mitigation and permanent fix apart."
+            Write-Host "Invent nothing: say what was not measured, in words. Keep symptom, root cause, mitigation and permanent fix apart."
             Write-Host ""
             Write-Host "  Optional: close the loop through GitHub. Add the Connector and file the RCA as an" -ForegroundColor Gray
             Write-Host "  issue, then connect the GitHub MCP server and have the agent branch, commit and" -ForegroundColor Gray
@@ -921,7 +921,7 @@ $script:Challenges = [ordered]@{
             $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
             Add-CheckResult 'Every service is green' $allOk 'Finish Challenge 5 first'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy yet (overall=$($s.overall)) - resolve challenge 5 first" } }
-            $deck = Confirm-SelfAttest 'Your editable .pptx deck has 6 slides or fewer and no technical detail on the slides' -Fix 'Help > Check your leadership deck'
+            $deck = Confirm-SelfAttest 'Your .pptx deck has 6 slides, no placeholders and no technical detail on the slides' -Fix 'Help > Check your leadership deck'
             $rca = Confirm-SelfAttest 'Your separate RCA has actions, verification, remaining risks and evidence gaps' -Fix 'Challenge 6, step 6'
             $done = $deck -and $rca
             $pub = Confirm-Verified 'Optional: the RCA is an issue on your app copy' `

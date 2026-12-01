@@ -10,7 +10,7 @@ description: Brief non-technical leadership with a short editable PowerPoint dec
 
 Boarding resumes. A green Operations Center doesn't close the incident. Elena isn't technical, but she needs to know what happened, whether we're stable and what could still go wrong.
 
-**Your goal:** make two files for two audiences: a short leadership deck in PowerPoint, and a separate engineering RCA.
+**Your goal:** make two finished files for two audiences: a short leadership deck in PowerPoint, and a separate engineering RCA. They build on Challenges 2 to 5: the evidence is already in your Sev1 thread.
 
 ## Start
 
@@ -29,7 +29,7 @@ No fault is added and load returns to steady state. Wait until every tile in the
     !!! warning "Stay in the Sev1 thread"
         A new chat doesn't hold the evidence the agent gathered.
 
-4. Paste your shift log notes, then [paste the prompt](#prompt).
+4. [Paste the prompt](#prompt). It is complete: you add nothing.
 5. Download both files and open the deck. Check it against the [leadership deck checklist](../help/leadership-deck.md). [How to](../help/download-file.md)
 6. Check the RCA holds the technical detail and the deck holds none.
 
@@ -38,39 +38,41 @@ The deck answers six questions: What happened? Are we stable now? Why did it hap
 ## Prompt
 
 ```text
-Using only the preserved evidence in this incident thread and my notes,
-create two separate files. Do not infer missing facts or numbers: mark each
-one [NEEDS INPUT].
+Write the close-out for the major incident in this thread, for Aetherion
+AirOps airline leadership and for the engineers who take over. Use only
+the evidence in this thread. Never invent a figure, time or cause. If
+something was not measured, say so once, in plain words, instead of using
+a placeholder. Make no resource changes and publish nothing.
 
-A. An editable executive PowerPoint (.pptx), 6 slides at most, for
-non-technical airline leadership. Cover the summary and current status,
-passenger impact, a simple timeline of the key business and control
-points, root cause and recovery in plain
-language, remaining risk, and corrective actions with owner, date and
-status. End with the decision needed, or write "For information only".
-Keep symptom, root cause, mitigation and permanent fix separate, and
-confirmed facts apart from risks and actions. Use
-outcome-led titles, little text and traffic-light status. Avoid technical
-terms such as p95, replicas or rollout, or explain them. If you use the
-Challenge 2 and Challenge 5 times, say they are one sample from one team,
-not a benchmark. Put technical evidence and references in the speaker
-notes, not on the slides.
+Create two separate files and save both as downloads.
 
-B. A separate engineering RCA: symptom, root cause, mitigation, permanent
-fix, each action and how it was verified, recovery validation, remaining
-risks, evidence gaps, what could cause a repeat, corrective actions with
-owner, due date and status, rollout history with change causes, and API
-Management Activity Log evidence for the policy change. Explain that
-in-cluster changes may not appear in the Activity Log.
+1. A leadership deck: an editable PowerPoint (.pptx) of 6 slides for
+non-technical executives. Answer in order: what happened and the passenger
+impact; are we stable now; why it happened; how we recovered, with a
+simple timeline of the key moments; could it happen again; what happens
+next. Use outcome-led titles, plain language, little text and traffic-light
+status. Keep symptom, root cause, recovery and permanent fix separate, and
+facts apart from risks and actions. Show each corrective action with a
+proposed owner (a team) and a proposed target date within 30 days. End
+with the decision you ask leadership to make, or "For information only".
+No placeholders, commands or technical terms such as p95, replicas or
+rollout on the slides. Put the technical evidence in the speaker notes.
 
-Make no resource changes and publish nothing. Save both as downloadable
-files.
+2. A complete engineering RCA handover: symptom, root cause, mitigation,
+permanent fix, every action taken and how it was verified, recovery
+validation, remaining risks, evidence gaps, what could cause a repeat,
+corrective actions with owner, due date and status, rollout history with
+change causes, and API Management Activity Log evidence for the policy
+change. Explain that in-cluster changes may not appear in the Activity Log.
+
+Don't use the Challenge 2 and Challenge 5 exercise times unless you say they
+are one sample from one team, not a benchmark.
 ```
 
 !!! success "You're done when"
     - [ ] the platform is healthy
-    - [ ] the deck is an editable `.pptx` of six slides or fewer, in plain language, with no commands
-    - [ ] every missing fact says **[NEEDS INPUT]**, not a guess
+    - [ ] the deck is an editable `.pptx` of six slides, in plain language, with no commands or placeholders, ending in a decision
+    - [ ] nothing is invented: what wasn't measured is said once, in words, and each action has a proposed owner and date
     - [ ] the RCA is a separate file with actions, verification, remaining risks and evidence gaps
 
     ```powershell
