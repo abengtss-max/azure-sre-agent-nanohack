@@ -13,8 +13,12 @@ Setup
 
 Challenge 1 · Onboard and baseline
   Agent name:
+  Baseline chat name:
   Baseline time (UTC):
   Baseline values:
+  Booking p95 latency (ms):
+  Flight Ops p95 latency (ms):
+  Failure rate (%):
   Live report link:
 
 Challenge 2 · Detect and investigate
@@ -26,6 +30,7 @@ Challenge 2 · Detect and investigate
 
 Challenge 3 · Controlled recovery
   Time you approved the change (UTC):
+  Command the agent ran:
   Booking latency after the fix:
 
 Challenge 4 · Autonomous recovery and Sev1 plan
@@ -37,8 +42,16 @@ Challenge 5 · Final major incident
   What the agent did on its own:
   What you fixed, in order:
   API Management check returned:
+  Time everything was healthy again (UTC):
 
 Challenge 6 · Leadership briefing
   PDF file name:
+  RCA file name:
   Open risks:
+
+Extras (optional)
+  Extra A, answer before the runbooks:
+  Extra A, answer with the runbooks:
+  Extra B, tools you kept:
+  Extra B, which agent owns the skill, and why:
 ```

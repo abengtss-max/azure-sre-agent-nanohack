@@ -15,14 +15,14 @@ The platform is stable, so it's a good time to invest in tooling. You've repeate
 ## Start
 
 ```powershell
-./scripts/start-challenge.ps1 B
+.\scripts\start-challenge.ps1 B
 ```
 
-No fault is injected, so the board stays green while you build.
+No fault is injected, so the Operations Center stays green while you build.
 
 ## Steps
 
-1. In your lab clone, read `agents/aks-triage.agent.yaml` and `skills/crew-query-path-recovery/SKILL.md`. Ask why these eight tools, and not the other 46.
+1. In your lab clone, read `agents/aks-triage.agent.yaml` and `skills/crew-query-path-recovery/SKILL.md`. Ask the agent why these eight tools, and not the other 46.
 2. Create the `aks-triage` subagent from the **YAML** tab, not the Form. [How to](../help/subagent.md)
 3. Check it has the kubectl read tool, not the write tool.
 
@@ -46,10 +46,10 @@ causes and evidence. Tell me which agent produced the answer.
     - [ ] `aks-triage` has a deliberate tool set, with the kubectl read tool present and the write tool absent
     - [ ] you invoked it by name and its triage is useful
     - [ ] the skill captures the recovery with its limits and loads
-    - [ ] you can say why the main agent owns the skill
+    - [ ] you can say which agent owns the skill, and why
 
     ```powershell
-    ./scripts/check-challenge.ps1 B
+    .\scripts\check-challenge.ps1 B
     ```
 
 **Keep for later:** your tool list and who owns the skill, in your [shift log](../help/shift-log.md).

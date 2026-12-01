@@ -1,6 +1,6 @@
 # Create your agent
 
-Challenge 1, Part A. Creating the agent gives it no access yet; you connect it next.
+[← Challenge 1 · Part A](../challenges/01-onboard-and-baseline.md#part-a-create-and-connect-your-agent). Creating the agent gives it no access yet; you connect it next.
 
 **Before you start:** setup has finished and you know your subscription ID.
 
@@ -10,7 +10,7 @@ Challenge 1, Part A. Creating the agent gives it no access yet; you connect it n
 4. Under **Model provider**, select **Azure OpenAI (1x)**, not **OpenAI (1x) · Preferred**. Check it says **Covered by EU Data Boundary commitments**.
 5. Keep **Create new** for the managed identity and Application Insights. They belong to the agent, not the app.
 6. Select **Next**, check the summary, then select **Create**.
-7. Wait for **Deployment succeeded**, then select **Set up your agent**.
+7. Wait for **Deployment succeeded**, usually 2–5 minutes, then select **Set up your agent**.
 
 <!-- SCREENSHOT NEEDED: the Basics tab with subscription, resource group, agent name, region and model provider filled in. Save it as docs/assets/howto/create-agent-basics-tab-with-subscription.png, then remove the comment markers from the next line. -->
 <!-- ![The Basics tab with subscription, resource group, agent name, region and model provider filled in](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy } -->

@@ -1,6 +1,6 @@
 # Check the agent's work yourself
 
-Use these to confirm what the agent tells you. They only read; they change nothing.
+[← Challenge 5](../challenges/05-major-incident.md). Use these to confirm what the agent tells you. They only read; they change nothing.
 
 ## Pods and rollouts
 
@@ -19,7 +19,7 @@ Changes made straight to the cluster don’t appear in the Activity log.
 
 ## The API front door
 
-When customers fail but the board looks healthy, compare a direct call with a call through API Management:
+When customers fail but the Operations Center looks healthy, compare a direct call with a call through API Management:
 
 ```powershell
 $st = Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json
@@ -30,3 +30,10 @@ $st = Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json
 ```
 
 If the direct call returns 200 but the API Management call fails, the problem is at the front door.
+
+## A value in Application Insights
+
+1. In the [Azure portal](https://portal.azure.com), open `aetherion-appi`.
+2. Select **Performance** for response times, or **Failures** for failed requests.
+3. Set the same time range as your live report.
+4. Compare the value with your report. Small differences are normal while new data arrives.

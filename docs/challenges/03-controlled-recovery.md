@@ -12,6 +12,8 @@ Elena wants check-in restored safely. The incident from Challenge 2 is still ope
 
 **Your goal:** fix the booking fault with your approval, then check the setting and the latency.
 
+In Review mode the agent asks for your approval before it changes anything. If its own access isn't enough, it can ask to use yours for that one change.
+
 ## Start
 
 ```powershell

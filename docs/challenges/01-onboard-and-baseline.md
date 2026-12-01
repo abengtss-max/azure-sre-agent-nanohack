@@ -32,7 +32,7 @@ Checkpoint: **Settings** → **General** shows Review and Azure OpenAI.
 
 1. Start a new chat and [paste the baseline prompt](#baseline-prompt). Copy the time and values into your [shift log](../help/shift-log.md).
 2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only read-only tools. [How to](../help/live-report.md)
-3. Open the saved report and select **Reload**. Check two values against Application Insights.
+3. Open the saved report and select **Reload**. Check two values against [Application Insights](../help/verify-yourself.md#a-value-in-application-insights).
 
 Checkpoint: the report shows current data.
 
@@ -48,7 +48,7 @@ Baseline prompt:
 
 ```text
 Generate a healthy baseline for the aetherion namespace: services, ready
-replicas, PostgreSQL, Redis and API dependencies, booking and flight-board
+replicas, PostgreSQL, Redis and API dependencies, booking and Flight Ops
 latency, and signals to watch. Cite the data, time window and UTC timestamp.
 Make no Azure resource changes.
 ```

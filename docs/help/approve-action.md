@@ -1,6 +1,6 @@
 # Approve an action
 
-Challenge 3. In Review mode, the agent asks before it changes your Azure resources.
+[← Challenge 3](../challenges/03-controlled-recovery.md). In Review mode, the agent asks before it changes your Azure resources.
 
 1. Ask the agent for a fix and read its plan.
 2. Tell it to go ahead, for example “Apply the booking remediation now.”
@@ -13,7 +13,7 @@ Challenge 3. In Review mode, the agent asks before it changes your Azure resourc
 
 **It worked if** the card shows **Completed** and the change matches the plan.
 
-The card appears only when the agent tries a change, not when it proposes a plan. Only a user with the **Azure SRE Agent Administrator** role can approve.
+The card appears only when the agent tries a change, not when it proposes a plan. Only a user with the **Azure SRE Agent Administrator** role can approve. You have this role because you created the agent.
 
 ??? question "If something looks wrong"
     - No card: ask the agent to apply the plan.

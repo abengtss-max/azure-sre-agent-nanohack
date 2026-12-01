@@ -24,4 +24,4 @@ Traffic enters through the API front door and reaches the services and their dat
 - Your live report: built inside the agent in Challenge 1.
 - Activity log and GitHub: what changed, and when.
 
-The Operations Center doesn’t go through API Management, so you can still see the board when the API is down.
+The Operations Center doesn’t go through API Management, so you can still see the Operations Center when the API is down.

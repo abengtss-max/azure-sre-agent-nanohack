@@ -1,6 +1,6 @@
 # Schedule the daily health check
 
-Challenge 1, Part C. The agent checks the platform every morning and reports drift.
+[← Challenge 1 · Part C](../challenges/01-onboard-and-baseline.md#part-c-daily-health-check). The agent checks the platform every morning and reports drift.
 
 **Before you start:** your baseline chat from Part B is open.
 

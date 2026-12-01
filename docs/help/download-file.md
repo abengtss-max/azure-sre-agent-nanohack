@@ -1,6 +1,6 @@
 # Download a file from chat
 
-Challenge 6. The agent shares files as buttons, not links.
+[← Challenge 6](../challenges/06-leadership-briefing.md). The agent shares files as buttons, not links.
 
 1. In the chat that made the file, wait for the reply to finish.
 2. Select the button with the PDF’s file name.

@@ -1,6 +1,6 @@
 # Create a subagent
 
-Extra B. A subagent is a specialist with its own instructions and only the tools it needs.
+[← Extra B](../challenges/extra-b-engineer-the-agent.md). A subagent is a specialist with its own instructions and only the tools it needs.
 
 1. In the agent, open **Builder** → **Agent Canvas** and select **Create subagent**.
 2. Switch to the **YAML** tab and paste `agents/aks-triage.agent.yaml` from your lab repository.

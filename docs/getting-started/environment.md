@@ -4,7 +4,7 @@ Your facilitator gives you your own Azure subscription. You run one script that 
 
 ## 1 · Install the tools
 
-You need PowerShell 7, Azure CLI, kubectl, Helm and Git. On Windows:
+You need PowerShell 7, Azure CLI, kubectl, Helm, Git and a GitHub account. On Windows:
 
 ```powershell
 winget install --id Microsoft.PowerShell --exact

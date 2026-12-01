@@ -15,22 +15,29 @@ Crew scheduling is failing and Marco can't confirm who is legal to fly the eveni
 ## Start
 
 ```powershell
-./scripts/start-challenge.ps1 A
+.\scripts\start-challenge.ps1 A
 ```
 
 Crew scheduling degrades in two or three minutes and its neighbors follow. Read the whole board first.
 
 ## Steps
 
-1. [Paste the prompt](#prompt) before you load anything. Keep the answer as your control.
-2. Compare pod CPU with PostgreSQL CPU to find the origin service.
-
-    !!! warning "Add `runbook-database.md` last, on its own"
-        Adding all seven together can lose it, even when the page says **Indexed**.
-
+1. [Paste the prompt](#prompt) before you load anything. Keep this answer to compare later.
+2. Ask the agent to compare pod CPU with PostgreSQL CPU, to find the origin service.
 3. Add the runbooks from your lab clone's `knowledge/` folder. [How to](../help/knowledge-files.md)
+
+    !!! warning "Add `runbook-database.md` last, alone"
+        Adding all seven together can lose it.
+
 4. Ask again in a new chat: use my runbooks, cite the limit you follow, and don't delete or restart the database.
-5. Tell the agent to apply the fix. Approve each card, then check `/api/crew`.
+5. Tell the agent to apply the fix. Approve each card, then time `/api/crew` with the command below.
+
+Time `/api/crew`:
+
+```powershell
+$st = Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json
+(Measure-Command { Invoke-WebRequest "http://$($st.gatewayIp)/api/crew" -UseBasicParsing }).TotalMilliseconds
+```
 
 ## Prompt
 
@@ -46,7 +53,7 @@ what you would do about it.
     - [ ] `/api/crew` is under 400 ms while the roster rush is still running
 
     ```powershell
-    ./scripts/check-challenge.ps1 A
+    .\scripts\check-challenge.ps1 A
     ```
 
 **Keep for later:** your control answer and your grounded answer, in your [shift log](../help/shift-log.md).

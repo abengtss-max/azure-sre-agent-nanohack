@@ -6,6 +6,14 @@
   // numbered, so they are never tracked, required or counted.
   var PATH = [1, 2, 3, 4, 5, 6];
   var TOTAL = PATH.length;
+  var CHALLENGE_SLUGS = {
+    1: "01-onboard-and-baseline", 2: "02-detect-and-investigate", 3: "03-controlled-recovery",
+    4: "04-autonomous-recovery", 5: "05-major-incident", 6: "06-leadership-briefing"
+  };
+  var CHALLENGE_NAMES = {
+    1: "Onboard and baseline", 2: "Detect and investigate", 3: "Controlled recovery",
+    4: "Autonomous recovery and Sev1 plan", 5: "Final major incident", 6: "Leadership briefing"
+  };
   var KEY = "nanohack:progress:v1";
 
   // Progress is non-essential storage, so it is only persisted once the reader
@@ -46,16 +54,6 @@
     return PATH.filter(function (n) { return set.has(n); }).length;
   }
   function pct(set) { return Math.round((doneCount(set) / TOTAL) * 100); }
-
-  function seenIntro() {
-    if (!mayPersist()) return false;
-    try { return localStorage.getItem("nanohack:seen-intro") === "1"; }
-    catch (e) {
-      storageAvailable = false;
-      console.warn("NanoHack introduction preference unavailable; using session-only storage.", e);
-      return false;
-    }
-  }
 
   function currentChallenge() {
     var m = location.pathname.match(/challenges\/(\d{2})-/);
@@ -243,9 +241,12 @@
     var html = '<span class="aet-dots-label">Challenge ' + challenge + " of " + TOTAL + "</span>";
     PATH.forEach(function (i) {
       var cls = "aet-dot" + (set.has(i) ? " is-done" : "") + (i === challenge ? " is-current" : "");
-      html += '<i class="' + cls + '"></i>';
+      var label = "Challenge " + i + ": " + CHALLENGE_NAMES[i];
+      html += '<a class="' + cls + '" href="../' + CHALLENGE_SLUGS[i] + '/" title="' + label + '" aria-label="' + label + '"' +
+        (i === challenge ? ' aria-current="page"' : "") + "></a>";
     });
     dots.innerHTML = html;
+    dots.setAttribute("role", "group");
     dots.setAttribute("aria-label", "Challenge " + challenge + " of " + TOTAL + ", " + doneCount(set) + " complete");
   }
 

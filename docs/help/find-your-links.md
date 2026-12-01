@@ -1,6 +1,6 @@
 # Find your links
 
-You need these in Set up and Challenge 1.
+You need these in [Set up](../getting-started/environment.md) and [Challenge 1](../challenges/01-onboard-and-baseline.md).
 
 **Before you start:** the setup script has finished.
 
@@ -12,11 +12,11 @@ You need these in Set up and Challenge 1.
 <!-- SCREENSHOT NEEDED: the Operations Center with every service tile green. Save it as docs/assets/howto/find-your-links-operations-center-with-every.png, then remove the comment markers from the next line. -->
 <!-- ![The Operations Center with every service tile green](../assets/howto/find-your-links-operations-center-with-every.png){ loading=lazy } -->
 
-**It worked if** the board is green and Grafana shows recent data.
+**It worked if** every tile is green and Grafana shows recent data.
 
 Grafana is a second view for double-checking the agent. Your live report is different: you create it inside the agent in Challenge 1.
 
 ??? question "If something looks wrong"
     - Lost the Operations Center link: run `(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).httpsUrl`.
-    - Grafana asks for access: ask your facilitator for Grafana Viewer on the workspace.
+    - Grafana asks for access: sign in with the same account you use for Azure. If it still refuses, ask your facilitator to run the access step again.
     - There’s no HTTPS link: setup isn’t finished. Run the setup script again.

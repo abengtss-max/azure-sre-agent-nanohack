@@ -18,7 +18,7 @@ Check-in has slowed during a departure surge. Challenge 3 fixes this same incide
 .\scripts\start-challenge.ps1 2
 ```
 
-Wait a few minutes until the board shows the slowdown. Requests can succeed and still be slow.
+Wait a few minutes until the Operations Center shows the slowdown. Requests can succeed and still be slow.
 
 ## Steps
 

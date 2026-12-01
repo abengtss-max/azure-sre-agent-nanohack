@@ -1,6 +1,6 @@
 # Check what the agent costs
 
-Challenge 4, optional: Priya’s cost questions.
+[← Challenge 4](../challenges/04-autonomous-recovery.md), optional: Priya’s cost questions.
 
 1. In the agent, open **Build + configure** → **Monitor** → **Agent consumption**.
 2. Select the month, then **Refresh**.

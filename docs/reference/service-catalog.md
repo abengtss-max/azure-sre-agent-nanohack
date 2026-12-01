@@ -6,7 +6,7 @@ Every service runs from one Node.js image, in the AKS namespace `aetherion`.
 
 | Service | What it does | Depends on |
 |---|---|---|
-| `gateway` | Serves the board and routes API calls | The other services |
+| `gateway` | Serves the Operations Center and routes API calls | The other services |
 | `flight-ops` | Flight status and departures | None |
 | `crew-scheduling` | Crew rosters and duty time | PostgreSQL |
 | `booking` | Booking and check-in | PostgreSQL, Redis |

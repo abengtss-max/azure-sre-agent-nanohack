@@ -1,6 +1,6 @@
 # Create and reload your live report
 
-You create the report in Challenge 1 and reload it in every challenge after that.
+You create the report in [Challenge 1 · Part B](../challenges/01-onboard-and-baseline.md#part-b-baseline-and-live-report) and reload it in every challenge after that.
 
 **Before you start:** your agent is connected to your app repository copy, `aetherion-law` and `rg-aetherion`.
 
@@ -19,7 +19,7 @@ You create the report in Challenge 1 and reload it in every challenge after that
 
 1. Open the report from the gallery and select **Reload**.
 2. Check the time window and when the data was retrieved.
-3. Compare two values with Application Insights for the same time window.
+3. Compare two values with [Application Insights](verify-yourself.md#a-value-in-application-insights) for the same time window.
 
 **It worked if** the panels show recent data and the two values are close. New data can shift counts a little.
 

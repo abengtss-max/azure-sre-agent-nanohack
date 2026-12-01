@@ -1,6 +1,6 @@
 # Switch agent mode
 
-Challenges 4 and 6. In Review mode the agent waits for your approval. In Autonomous mode it acts within its permissions.
+[← Challenge 4](../challenges/04-autonomous-recovery.md#part-a-let-the-agent-fix-it) and [Challenge 6](../challenges/06-leadership-briefing.md). In Review mode the agent waits for your approval. In Autonomous mode it acts within its permissions.
 
 1. Open **Settings** → **General**.
 2. Beside **Agent mode**, select **Edit**.

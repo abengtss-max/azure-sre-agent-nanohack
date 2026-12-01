@@ -1,6 +1,6 @@
 # Add knowledge files
 
-Extra A. The runbooks teach the agent Aetherion’s own rules.
+[← Extra A](../challenges/extra-a-ground-the-agent.md). The runbooks teach the agent Aetherion’s own rules.
 
 1. Ask your question first, before adding anything, and keep the answer.
 2. In the agent, open **Builder** → **Knowledge Sources**.

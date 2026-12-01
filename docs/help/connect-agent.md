@@ -1,6 +1,6 @@
 # Connect your agent
 
-Challenge 1, Part A. The agent can only see what you connect here.
+[← Challenge 1 · Part A](../challenges/01-onboard-and-baseline.md#part-a-create-and-connect-your-agent). The agent can only see what you connect here.
 
 **Before you start:** you selected Set up your agent and changed Quickstart to Full setup.
 

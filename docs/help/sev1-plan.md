@@ -1,6 +1,6 @@
 # Set up the Sev1 response plan
 
-Challenge 4, Part B. The settings are in the table on the challenge page.
+[← Challenge 4 · Part B](../challenges/04-autonomous-recovery.md#part-b-prepare-the-sev1-plan). The settings are in the table there.
 
 **Before you start:** your alert name is in your [shift log](shift-log.md).
 
@@ -9,7 +9,7 @@ Challenge 4, Part B. The settings are in the table on the challenge page.
 3. In **Triggers & response plans**, delete the default quickstart plan if there is one.
 4. Select **Add a response plan** and enter the settings from the table.
 5. Under **Severity**, choose only **Sev1**, not **All severity**.
-6. Clear **Alert reinvestigation cooldown** → **Enable**.
+6. Under **Alert reinvestigation cooldown**, untick **Enable**.
 7. Select **Next**, then **Create**. Check the plan shows **On**.
 
 <!-- SCREENSHOT NEEDED: the response plan form with Sev1, your alert name and Meta Agent. Save it as docs/assets/howto/sev1-plan-response-plan-form-with.png, then remove the comment markers from the next line. -->

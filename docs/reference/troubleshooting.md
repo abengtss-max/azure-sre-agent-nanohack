@@ -27,6 +27,16 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** use the name setup printed. Find it with `(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName`.
 
+??? question "kubectl isn't recognised"
+    **Why:** setup adds kubectl to the path for that terminal only.
+
+    **Fix:** run the `az aks install-cli` and `PATH` lines from [Set up](../getting-started/environment.md) again in this terminal.
+
+??? question "start-challenge.ps1 isn't recognised"
+    **Why:** the scripts run from the lab folder.
+
+    **Fix:** run `Set-Location azure-sre-agent-nanohack`, then the command again.
+
 ## Agent portal
 
 ??? question "The agent site doesn't load"
@@ -85,7 +95,7 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 ??? question "The Sev1 plan never starts an investigation"
     **Fix:** check Azure Monitor is connected and exactly one plan is On, with **Sev1** only, your exact alert name, **Meta Agent**, **Autonomous** and no cooldown. If the agent lacks its monitoring role, run `.\scripts\grant-agent-monitor-access.ps1`.
 
-??? question "The board is green but customers still fail"
+??? question "The Operations Center is green but customers still fail"
     **Why:** the Operations Center doesn’t go through API Management.
 
     **Fix:** run the [front door check](../help/verify-yourself.md) from your own machine.

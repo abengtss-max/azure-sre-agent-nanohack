@@ -81,6 +81,6 @@ Finished early? Extra A gives the agent Aetherion’s runbooks. Extra B builds a
 - Keep your [shift log](../help/shift-log.md) up to date. Later challenges need it.
 
 !!! success "Your shift starts now"
-    The board is green, Aria is waiting, and nothing is on fire yet. Find out what healthy looks like before something isn’t.
+    The Operations Center is green, Aria is waiting, and nothing is on fire yet. Find out what healthy looks like before something isn’t.
 
     [Start Challenge 1](../challenges/01-onboard-and-baseline.md){.md-button.md-button--primary }

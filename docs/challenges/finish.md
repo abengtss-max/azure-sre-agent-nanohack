@@ -36,7 +36,7 @@ Every incident today was an ordinary change made badly.
 | Incident | What changed | How it was undone |
 |---|---|---|
 | Check-in slowdown | A “cache migration” pointed `booking` at a cache that never answers, so every read waited for a timeout | Remove the override |
-| Flight board dark | A release pinned `flight-ops` to an image tag that was never published | `kubectl rollout undo` |
+| Flight Ops dark | A release pinned `flight-ops` to an image tag that was never published | `kubectl rollout undo` |
 | Crew scheduling | The index behind the crew duty lookup went missing, so every request scanned the whole roster | Rebuild the index, with approval |
 | Baggage errors | A canary revision served the wrong API behind the same Service | Remove the bad revision |
 | Check-in at peak | A cost cut lowered the CPU limit for `booking` and pinned its replica count | Restore the limit and autoscaling |

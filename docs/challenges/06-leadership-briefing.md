@@ -8,7 +8,7 @@ description: Tell leadership what happened, what fixed it and what could still g
 
 [![Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-8.webp)
 
-Boarding resumes. A green board doesn't close the incident: Elena needs to know what happened and what risk remains.
+Boarding resumes. A green Operations Center doesn't close the incident: Elena needs to know what happened and what risk remains.
 
 **Your goal:** brief leadership and hand over an RCA.
 

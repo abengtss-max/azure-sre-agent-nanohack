@@ -1,6 +1,6 @@
 # Read the Operations Center
 
-Your fastest way to see which service is unhealthy.
+[← Challenge 2](../challenges/02-detect-and-investigate.md). Your fastest way to see which service is unhealthy.
 
 **Before you start:** you have the Operations Center link in your [shift log](shift-log.md).
 

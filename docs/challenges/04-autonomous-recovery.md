@@ -18,16 +18,16 @@ Baggage is failing for some passengers. This time the agent fixes it without you
 .\scripts\start-challenge.ps1 4
 ```
 
-Let errors appear. Note the alert name the script prints; new environments use `aetherion-major-incident`.
+Let errors appear. Note the alert name the script prints, usually `aetherion-major-incident`.
 
 ## Part A · Let the agent fix it
 
 1. Reload your live report and see which baggage requests fail. [How to](../help/live-report.md)
-2. Start a new chat. State your limits: allowed changes, no deleting data resources, and how to roll back.
-3. Switch **Agent mode** to **Autonomous**. [How to](../help/agent-mode.md)
-4. [Paste the prompt](#prompt), then check the action log.
+2. Switch **Agent mode** to **Autonomous**. [How to](../help/agent-mode.md)
+3. Start a new chat and [paste the prompt](#prompt). It includes your limits.
+4. Read the actions the agent lists in its reply. Check that each one stayed within your limits.
 
-Checkpoint: after a reload, baggage is healthy and the log shows only allowed changes.
+Checkpoint: after a reload, baggage is healthy and the reply lists only allowed changes.
 
 ## Part B · Prepare the Sev1 plan
 
@@ -46,7 +46,7 @@ Checkpoint: after a reload, baggage is healthy and the log shows only allowed ch
 | Severity | **Sev1** |
 | Title contains | **Your exact saved alert name** |
 | Title does not contain | **Empty** |
-| Response subagent | **Meta Agent** |
+| Response subagent | **Meta Agent** (the default) |
 | Agent autonomy level | **Autonomous** |
 | Alert reinvestigation cooldown | **Disabled**, not the default three hours |
 
@@ -55,9 +55,11 @@ Checkpoint: your plan is the only plan, and it's On.
 ## Prompt
 
 ```text
-Baggage returns intermittent errors to a slice of traffic. Within the limits
-I set, find the fault, apply the safe, reversible fix on your own, and
-report each action and why automating it was safe.
+Baggage returns intermittent errors to a slice of traffic. My limits: make
+only reversible changes inside rg-aetherion, never delete a data resource,
+and tell me how to roll back each change. Within these limits, find the
+fault, apply the fix on your own, and report each action and why
+automating it was safe.
 ```
 
 !!! success "You're done when"
@@ -69,7 +71,7 @@ report each action and why automating it was safe.
     .\scripts\check-challenge.ps1 4
     ```
 
-**Keep for later:** the action log, your alert name and the plan settings, in your [shift log](../help/shift-log.md).
+**Keep for later:** the agent’s action list, your alert name and the plan settings, in your [shift log](../help/shift-log.md).
 
 ??? tip "Hints"
     - Think about how much a change affects, and whether you can undo it, before you switch mode.
