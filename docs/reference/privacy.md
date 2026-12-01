@@ -10,6 +10,7 @@ It keeps one thing, your challenge progress, in your own browser (`localStorage`
 |---|---|---|---|
 | `nanohack:consent:v1` | Strictly necessary | Remembers your storage choice | You clear it, or the notice changes |
 | `nanohack:progress:v1` | Functional | Remembers which challenges you marked complete | You clear it |
+| `nanohack:checks:v1` | Functional | Remembers which "You're done when" items you ticked | You clear it |
 | `__palette` | Functional | Remembers light or dark mode | You clear it |
 
 Search runs in your browser and keeps no history.

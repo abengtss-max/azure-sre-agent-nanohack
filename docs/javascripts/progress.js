@@ -105,7 +105,12 @@
     document.querySelectorAll(".md-content .aet-progress-reset").forEach(function (btn) {
       if (btn.dataset.bound) return;
       btn.dataset.bound = "1";
-      btn.addEventListener("click", function () { save(new Set()); location.reload(); });
+      btn.addEventListener("click", function () {
+        save(new Set());
+        sessionChecks = {};
+        try { localStorage.removeItem(CHECKS_KEY); } catch (e) { /* nothing stored */ }
+        location.reload();
+      });
     });
   }
 
@@ -131,6 +136,43 @@
     meta.textContent = "";
     chips.forEach(function (c) {
       if (c.childNodes.length) { c.className = "aet-chip"; meta.appendChild(c); }
+    });
+  }
+
+  // Remembers ticked "You're done when" items per page (same consent rule as progress).
+  var CHECKS_KEY = "nanohack:checks:v1";
+  var sessionChecks = {};
+  function loadChecks() {
+    if (!mayPersist()) return sessionChecks;
+    try {
+      var s = JSON.parse(localStorage.getItem(CHECKS_KEY) || "{}");
+      return s && typeof s === "object" && !Array.isArray(s) ? s : {};
+    } catch (e) { return sessionChecks; }
+  }
+  function saveChecks(all) {
+    sessionChecks = all;
+    if (!mayPersist()) return;
+    try { localStorage.setItem(CHECKS_KEY, JSON.stringify(all)); } catch (e) { /* stays session-only */ }
+  }
+  function bindChecks() {
+    var boxes = document.querySelectorAll(".md-content .task-list-control input[type=checkbox]");
+    if (!boxes.length) return;
+    var page = location.pathname;
+    var ticked = (loadChecks()[page] || []);
+    boxes.forEach(function (box, i) {
+      box.disabled = false;
+      box.checked = ticked.indexOf(i) !== -1;
+      if (box.dataset.bound) return;
+      box.dataset.bound = "1";
+      box.addEventListener("change", function () {
+        var all = loadChecks();
+        var now = [];
+        document.querySelectorAll(".md-content .task-list-control input[type=checkbox]").forEach(function (b, j) {
+          if (b.checked) now.push(j);
+        });
+        if (now.length) all[page] = now; else delete all[page];
+        saveChecks(all);
+      });
     });
   }
 
@@ -298,6 +340,7 @@
     }
 
     decorate();
+    bindChecks();
     bindResets();
 
     if (isHome()) {

@@ -190,18 +190,22 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 .md-typeset details:not([open]) > summary { background: var(--pt-surface); }
 
 /* ---- Checklists (prototype .task-list) ------------------------------------ */
+.md-typeset .task-list-control { cursor: pointer; }
+.md-typeset .task-list-control input[type="checkbox"] { cursor: pointer; }
+.md-typeset .task-list-control .task-list-indicator {
+  position: absolute; left: -1.9em; top: .15em; display: block; width: 19px; height: 19px;
+}
 .md-typeset .task-list-control .task-list-indicator::before {
-  -webkit-mask: none; mask: none; width: 19px; height: 19px; top: .15em; left: -1.9em; border-radius: 5px; box-sizing: border-box;
+  -webkit-mask: none; mask: none; position: static; display: block; width: 100%; height: 100%; border-radius: 5px; box-sizing: border-box;
   border: 1.5px solid var(--pt-border-strong); background: var(--md-default-bg-color);
 }
 .md-typeset [type="checkbox"]:checked + .task-list-indicator::before {
   background: var(--pt-green); border-color: var(--pt-green);
 }
 .md-typeset [type="checkbox"]:checked + .task-list-indicator::after {
-  content: ""; position: absolute; left: calc(-1.9em + 4.5px); top: calc(.15em + 4.5px); width: 7px; height: 4px;
+  content: ""; position: absolute; left: 4.5px; top: 4.5px; width: 7px; height: 4px;
   border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg);
 }
-
 /* ---- Code ---------------------------------------------------------------- */
 .md-typeset .highlight, .md-typeset .highlight pre { border-radius: 10px; }
 .md-typeset pre { border: 1px solid var(--pt-border); border-radius: 10px; }
