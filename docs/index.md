@@ -7,7 +7,7 @@ hide:
 <div class="aet-hero" markdown>
 
 <div class="aet-hero-brand" markdown>
-<img src="assets/sre-agent-logo.png" alt="Azure SRE Agent" class="aet-hero-logo" width="88" height="88">
+<img src="assets/sre-agent-logo.svg" alt="Azure SRE Agent" class="aet-hero-logo" width="88" height="88">
 <span class="aet-hero-tagline">Your AI teammate for site reliability</span>
 </div>
 

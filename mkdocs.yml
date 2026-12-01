@@ -38,7 +38,7 @@ theme:
   # System font stack (set in extra CSS) matches the approved prototype and avoids
   # any request to a font provider.
   font: false
-  logo: assets/sre-agent-logo.png
+  logo: assets/sre-agent-logo.svg
   # Favicon uses the fictional Aetherion AirOps scenario mark so the docs tab is
   # distinguishable from the real Azure SRE Agent portal tab (issue #54).
   favicon: assets/aetherion-airops-favicon.svg
