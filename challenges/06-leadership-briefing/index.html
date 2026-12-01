@@ -2122,14 +2122,17 @@
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>rollout on the slides. Put the technical evidence in the speaker notes.
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>2. A complete engineering RCA handover: symptom, root cause, mitigation,
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>permanent fix, every action taken and how it was verified, recovery
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>validation, remaining risks, evidence gaps, what could cause a repeat,
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>corrective actions with owner, due date and status, rollout history with
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>change causes, and API Management Activity Log evidence for the policy
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>change. Explain that in-cluster changes may not appear in the Activity Log.
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Don't use the Challenge 2 and Challenge 5 exercise times unless you say they
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>are one sample from one team, not a benchmark.
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>permanent fix, and the remediation steps. For each fault, give the numbered
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>steps taken to recover, in order, each with the change made, how it was
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>verified and how to roll it back. Then give the numbered steps still needed
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>to remediate it permanently, each with an owner, due date, status and the
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>check that proves it worked. Also cover recovery validation, remaining
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>risks, evidence gaps, what could cause a repeat, rollout history with
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>change causes, and API Management Activity Log evidence for the policy
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>change. Explain that in-cluster changes may not appear in the Activity Log.
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>Don't use the Challenge 2 and Challenge 5 exercise times unless you say they
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>are one sample from one team, not a benchmark.
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
@@ -2137,7 +2140,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the platform is healthy</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the deck is an editable <code>.pptx</code> of six slides, in plain language, with no commands or placeholders, ending in a decision</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> nothing is invented: what wasn't measured is said once, in words, and each action has a proposed owner and date</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> is a separate file with actions, verification, remaining risks and evidence gaps</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> is a separate file with ordered remediation steps, verification, rollback, remaining risks and evidence gaps</li>
 </ul>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">6</span>
 </code></pre></div>
