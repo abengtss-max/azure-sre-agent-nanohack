@@ -59,9 +59,12 @@ No placeholders, commands or technical terms such as p95, replicas or
 rollout on the slides. Put the technical evidence in the speaker notes.
 
 2. A complete engineering RCA handover: symptom, root cause, mitigation,
-permanent fix, every action taken and how it was verified, recovery
-validation, remaining risks, evidence gaps, what could cause a repeat,
-corrective actions with owner, due date and status, rollout history with
+permanent fix, and the remediation steps. For each fault, give the numbered
+steps taken to recover, in order, each with the change made, how it was
+verified and how to roll it back. Then give the numbered steps still needed
+to remediate it permanently, each with an owner, due date, status and the
+check that proves it worked. Also cover recovery validation, remaining
+risks, evidence gaps, what could cause a repeat, rollout history with
 change causes, and API Management Activity Log evidence for the policy
 change. Explain that in-cluster changes may not appear in the Activity Log.
 
@@ -73,7 +76,7 @@ are one sample from one team, not a benchmark.
     - [ ] the platform is healthy
     - [ ] the deck is an editable `.pptx` of six slides, in plain language, with no commands or placeholders, ending in a decision
     - [ ] nothing is invented: what wasn't measured is said once, in words, and each action has a proposed owner and date
-    - [ ] the RCA is a separate file with actions, verification, remaining risks and evidence gaps
+    - [ ] the RCA is a separate file with ordered remediation steps, verification, rollback, remaining risks and evidence gaps
 
     ```powershell
     .\scripts\check-challenge.ps1 6

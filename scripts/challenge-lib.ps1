@@ -922,7 +922,7 @@ $script:Challenges = [ordered]@{
             Add-CheckResult 'Every service is green' $allOk 'Finish Challenge 5 first'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy yet (overall=$($s.overall)) - resolve challenge 5 first" } }
             $deck = Confirm-SelfAttest 'Your .pptx deck has 6 slides, no placeholders and no technical detail on the slides' -Fix 'Help > Check your leadership deck'
-            $rca = Confirm-SelfAttest 'Your separate RCA has actions, verification, remaining risks and evidence gaps' -Fix 'Challenge 6, step 6'
+            $rca = Confirm-SelfAttest 'Your separate RCA has remediation steps, verification, rollback and evidence gaps' -Fix 'Challenge 6, step 6'
             $done = $deck -and $rca
             $pub = Confirm-Verified 'Optional: the RCA is an issue on your app copy' `
             { Test-RcaIssueFiled } $(if ($slug = Get-AppRepoSlug) { "repo: $slug" } else { '' })

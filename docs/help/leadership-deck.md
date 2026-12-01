@@ -16,7 +16,7 @@
 3. Check no slide has a command, a Kubernetes term or a raw log.
 4. Check no slide has a placeholder. Anything not measured is said once, in words.
 5. Check the technical evidence is in the speaker notes.
-6. Open the RCA. Check it holds the actions, verification and evidence the deck leaves out.
+6. Open the RCA. Check it holds the remediation steps, verification, rollback and evidence the deck leaves out.
 
 If you compare Challenge 2 and Challenge 5 times, label them one sample from one team, not a benchmark.
 
