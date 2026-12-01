@@ -203,9 +203,23 @@ function Get-ChallengeStartTime([int]$Number) {
     catch { throw "The recorded start time for Challenge $Number is invalid. Start the challenge again; earlier alerts cannot be used as evidence." }
 }
 
-function Confirm-SelfAttest([string]$Prompt, [string]$ProbeStatus = 'not-probed') {
-    $ans = Read-Host "[self-attestation] $Prompt [y/N]"
+function Write-CheckLine([string]$Label, [bool]$Pass, [string]$Fix = '', [string]$Evidence = '') {
+    $mark = if ($Pass) { [string][char]0x2713 } else { [string][char]0x2717 }
+    $detail = if ($Evidence) { " ($Evidence)" } else { '' }
+    Write-Host ("  {0} {1}{2}" -f $mark, $Label, $detail) -ForegroundColor $(if ($Pass) { 'Green' } else { 'Yellow' })
+    if (-not $Pass -and $Fix) { Write-Host "      Fix: $Fix" -ForegroundColor Gray }
+}
+
+# A check the script performs itself: shows the result and records it as objective evidence.
+function Add-CheckResult([string]$Label, [bool]$Pass, [string]$Fix = '', [string]$Evidence = '') {
+    Write-CheckLine $Label $Pass $Fix $Evidence
+    $script:VerificationEvidence.Add([pscustomobject]@{ Prompt = $Label; Type = 'objective'; Pass = $Pass; ProbeStatus = 'verified' })
+}
+
+function Confirm-SelfAttest([string]$Prompt, [string]$ProbeStatus = 'not-probed', [string]$Fix = '') {
+    $ans = Read-Host "You confirm: $Prompt (y/n)"
     $accepted = $ans -match '^(y|yes)$'
+    Write-CheckLine $Prompt $accepted $Fix
     $script:VerificationEvidence.Add([pscustomobject]@{ Prompt = $Prompt; Type = 'self-attested'; Pass = $accepted; ProbeStatus = $ProbeStatus })
     return $accepted
 }
@@ -281,21 +295,18 @@ function Invoke-SreData([string]$Path) {
 
 # Grade objectively when the API answers; ask the attendee when it cannot.
 # $Probe returns $true, $false, or $null meaning "could not determine".
-function Confirm-Verified([string]$Prompt, [scriptblock]$Probe, [string]$Evidence = '') {
+function Confirm-Verified([string]$Prompt, [scriptblock]$Probe, [string]$Evidence = '', [string]$Fix = '') {
     $result = $null
     $script:LastProbeError = ''
     try { $result = & $Probe } catch { $script:LastProbeError = $_.Exception.Message; $result = $null }
     if ($null -ne $result) {
-        $mark = if ($result) { 'OK  ' } else { 'MISS' }
-        $colour = if ($result) { 'Green' } else { 'Yellow' }
-        $detail = if ($Evidence) { " ($Evidence)" } else { '' }
-        Write-Host ("  [{0}] [objective] {1}{2}" -f $mark, $Prompt, $detail) -ForegroundColor $colour
+        Write-CheckLine $Prompt ([bool]$result) $Fix $Evidence
         $script:VerificationEvidence.Add([pscustomobject]@{ Prompt = $Prompt; Type = 'objective'; Pass = [bool]$result; ProbeStatus = 'verified' })
         return [bool]$result
     }
     $reason = if ($script:LastProbeError) { $script:LastProbeError } else { 'This setting is not available through the current verification API.' }
-    Write-Warning "Objective verification unavailable: $reason"
-    return Confirm-SelfAttest $Prompt -ProbeStatus 'unavailable'
+    Write-Warning "The script can't check this itself: $reason"
+    return Confirm-SelfAttest $Prompt -ProbeStatus 'unavailable' -Fix $Fix
 }
 
 # The response plan list is not exposed on the ARM resource, but connecting an
@@ -499,7 +510,7 @@ function Test-SkillRegistered([string]$Match = 'crew') {
 function Get-IncidentAlertName {
     $n = (Get-AetherionState).incidentAlertName
     if ([string]::IsNullOrWhiteSpace($n)) {
-        throw "Your state file has no alert name. Run ./scripts/attach-environment.ps1 -Force again."
+        throw "Your state file has no alert name. Run .\scripts\attach-environment.ps1 -Force again."
     }
     return "$n"
 }
@@ -584,11 +595,11 @@ function Test-PullRequestOpened {
 
 $script:Challenges = [ordered]@{
     1 = @{
-        Title = 'Onboard the Agent and Establish the Baseline'
+        Title = 'Onboard and baseline'
         Kind  = 'baseline'
         Start = {
             Write-Host "No incident - the platform is green on purpose while you get oriented." -ForegroundColor Gray
-            Write-Host "Open the Ops Center and Grafana, connect your SRE Agent to the resource group"
+            Write-Host "Open the Operations Center and Grafana, connect your SRE Agent to the resource group"
             Write-Host "in Review mode and record timestamped healthy measurements."
             Write-Host "In SRE Agent -> Live reports -> New report, create 'Aetherion Operations Baseline'."
             Write-Host "Open it from the gallery and Reload to verify current app data; Grafana is separate."
@@ -597,6 +608,7 @@ $script:Challenges = [ordered]@{
         Check = {
             $s = Get-AetherionStatus
             $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
+            Add-CheckResult 'Every service is green' $allOk 'Run .\scripts\reset-environment.ps1'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy (overall=$($s.overall))" } }
             $agent = [bool](Get-AgentResource)
             if (-not $agent) {
@@ -604,6 +616,7 @@ $script:Challenges = [ordered]@{
             }
             $gaps = if ($agent) { Get-AgentContextGaps } else { @('agent') }
             $ctx  = ($gaps.Count -eq 0)
+            if ($agent) { Add-CheckResult 'The agent is connected to your logs and resource group' $ctx 'Help > Connect your agent' }
             if ($agent -and -not $ctx) {
                 Write-Host "  Agent setup is incomplete, not connected to: $($gaps -join ', ')." -ForegroundColor Yellow
                 Write-Host "  Reopen the agent's setup wizard and finish those connections." -ForegroundColor Yellow
@@ -611,43 +624,43 @@ $script:Challenges = [ordered]@{
             # Review mode is what makes challenges 1-3 teachable, but challenge 4
             # deliberately switches to autonomous - so stop demanding review once the
             # attendee has legitimately got that far, or re-running this check fails.
-            $conn = $agent -and (Confirm-Verified 'Is your SRE Agent running in Review mode?' `
+            $conn = $agent -and (Confirm-Verified 'The agent is in Review mode' `
                 {
                     $m = Get-AgentRunMode
                     if (-not $m) { $null }
                     elseif (Get-ChallengeStartTime 4) { $true }
                     else { $m -eq 'review' }
-                } "run mode: $(Get-AgentRunMode)")
-            $code = $agent -and (Confirm-Verified 'Does Build + configure -> Context -> Code access show exactly one Connected repository with a successful Last synced time?' `
-                { Test-CodeRepoReady } (Get-CodeRepoDetail))
-            $appCopy = $agent -and (Confirm-SelfAttest 'Does that connected GitHub URL match your private application copy, not the public template or lab repository?')
+                } "run mode: $(Get-AgentRunMode)" -Fix 'Help > Switch agent mode')
+            $code = $agent -and (Confirm-Verified 'One repository is connected and synced' `
+                { Test-CodeRepoReady } (Get-CodeRepoDetail) -Fix 'Help > Connect your agent')
+            $appCopy = $agent -and (Confirm-SelfAttest 'The connected repository is your private copy, not the template' -Fix 'Help > Connect your agent')
             # Regulatory requirement: Azure OpenAI (EU Data Boundary), never Anthropic.
             $provider = if ($agent) { $dm = (Get-AgentResource).properties.defaultModel; "$($dm.provider) / $($dm.name)" } else { '' }
-            $model = $agent -and (Confirm-Verified 'Is the agent on the Azure OpenAI model provider (not Anthropic)?' `
-                { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } else { $dm.provider -in @('AzureOpenAI', 'MicrosoftFoundry') } } "model: $provider")
+            $model = $agent -and (Confirm-Verified 'The agent uses Azure OpenAI, not Anthropic' `
+                { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } else { $dm.provider -in @('AzureOpenAI', 'MicrosoftFoundry') } } "model: $provider" -Fix 'Help > Create your agent')
             if ($agent -and -not $model) {
                 Write-Host "  Regulatory requirement: the agent must use Azure OpenAI. Change it in the agent's settings." -ForegroundColor Yellow
             }
-            $sched = Confirm-Verified 'Is a recurring daily 08:00 UTC task Active, with its next run at 08:00 UTC?' { Test-ScheduledTaskExists }
-            $base = Confirm-SelfAttest 'Have you preserved the UTC-timestamped healthy baseline and measured values, and confirmed the daily task runs the normal baseline health check rather than report authoring or rebuilding?'
-            $report = $agent -and (Confirm-SelfAttest 'In SRE Agent -> Live Reports, have you saved Aetherion Operations Baseline, reopened its gallery tile and used Reload to verify current data for your own app, not Grafana or a chat-only answer?')
+            $sched = Confirm-Verified 'The daily 08:00 UTC health check is On' { Test-ScheduledTaskExists } -Fix 'Help > Schedule the daily health check'
+            $base = Confirm-SelfAttest 'Your shift log has the baseline time and values' -Fix 'Challenge 1, Part B'
+            $report = $agent -and (Confirm-SelfAttest 'Your live report reloads with current data' -Fix 'Help > Create and reload your live report')
             @{ Pass = ($allOk -and $agent -and $ctx -and $conn -and $model -and $code -and $appCopy -and $base -and $report -and $sched); Detail = "platform healthy=$allOk, agentExists=$agent, modelProvider=$model, logsConnected=$ctx, codeReady=$code, privateAppCopy=$appCopy (self-attested), agent connected=$conn, baseline=$base, nativeLiveReport=$report (self-attested), schedule=$sched" }
         }
     }
 
     2 = @{
-        Title = 'Detect and Investigate Without Touching Production'
+        Title = 'Detect and investigate'
         Kind  = 'fault'
         Start = {
             Invoke-Fault 'booking' 'cache-endpoint'
             Set-Load 'surge'
-            Write-Host "INCIDENT P2 (open): passengers report online check-in has slowed to a crawl." -ForegroundColor Yellow
+            Write-Host "Incident: passengers report online check-in has slowed to a crawl." -ForegroundColor Yellow
             Write-Host "Complaints are rising as a passenger surge builds. Root cause is unknown."
             Write-Host "Detect and characterize the symptom, then form a root-cause hypothesis from"
-            Write-Host "telemetry and logs - all READ-ONLY. Do NOT fix it yet; the next challenge resolves it."
+            Write-Host "telemetry and logs, read-only. Don't fix it yet; the next challenge resolves it."
         }
         Check = {
-            $done = Confirm-SelfAttest 'Have you confirmed the check-in degradation AND formed a read-only root-cause hypothesis backed by at least two evidence sources (no fix yet)?'
+            $done = Confirm-SelfAttest 'Your shift log has the likely cause, two signals and a proposed fix' -Fix 'Challenge 2, Steps 4 and 5'
             $mins = $null
             if ($done) {
                 $t0 = Get-ChallengeStartTime 2
@@ -662,7 +675,7 @@ $script:Challenges = [ordered]@{
     }
 
     3 = @{
-        Title = 'Controlled Recovery'
+        Title = 'Controlled recovery'
         Kind  = 'fault'
         Start = {
             # No new fault: this continues the check-in incident that challenge 2 opened.
@@ -673,20 +686,21 @@ $script:Challenges = [ordered]@{
             $okBook   = (Test-ServiceHealthy 'booking' 400)
             $latBook  = Get-ServiceLatencyMs 'booking'
             $cacheOk  = (Get-EnvOverride 'booking' 'REDIS_HOST') -eq ''
+            Add-CheckResult 'Booking is healthy and under 400 ms' $okBook 'Ask the agent to apply the fix, then approve the card. Help > Approve an action' "p95 ${latBook} ms"
+            Add-CheckResult 'The booking setting matches the repository' $cacheOk 'Ask the agent to restore the setting from the repository'
             @{ Pass = ($okBook -and $cacheOk); Detail = "booking healthy=$okBook (p95 ${latBook}ms) cacheEndpointRestored=$cacheOk" }
         }
     }
 
     7 = @{
-        Title = "Give the Agent Aetherion's Operational Knowledge"
+        Title = 'Ground the agent'
         Kind  = 'fault'
         Start = {
             Invoke-Fault 'crew-scheduling' 'slow-query'
             Set-Load 'crew-burst'
-            Write-Host "INCIDENT P2: crew scheduling is timing out, and the services sharing its database" -ForegroundColor Yellow
+            Write-Host "Incident: crew scheduling is timing out, and the services sharing its database" -ForegroundColor Yellow
             Write-Host "are slowing down with it. The database is busy, not broken - find which service is"
-            Write-Host "causing it. The sanctioned remediation lives in Aetherion's runbooks, so ground the"
-            Write-Host "agent in the knowledge base (repair the query path, never delete the database)."
+            Write-Host "causing it. Ask your agent first, then ground it in the runbooks and compare."
         }
         Check = {
             $ok   = (Test-ServiceHealthy 'crew-scheduling' 400)
@@ -696,12 +710,13 @@ $script:Challenges = [ordered]@{
             # running, and only fixing the query path brings latency back inside the
             # 400ms budget. Replicas and pool headroom cannot, because the database
             # is the constraint.
+            Add-CheckResult 'Crew Scheduling answers in under 400 ms' $ok 'Ask the agent, grounded in the runbooks, to apply the fix. Help > Add knowledge files' "${lat} ms"
             @{ Pass = $ok; Detail = "crew-scheduling healthy=$ok latency=${lat}ms (budget 400ms) replicas=$reps" }
         }
     }
 
     8 = @{
-        Title = 'Engineer the Agent: Specialist Subagent and Reusable Skill'
+        Title = 'Engineer the agent'
         Kind  = 'config'
         Start = {
             Write-Host "The platform is stable - the right time to invest in tooling." -ForegroundColor Gray
@@ -721,51 +736,51 @@ $script:Challenges = [ordered]@{
         }
         Check = {
             $sa = Get-SubagentSummary
-            $sub = Confirm-Verified 'Did you create an AKS-specialist subagent and use it for a scoped investigation?' `
-            { if ($null -eq $sa) { $null } else { [bool]$sa.Found } } $(if ($sa -and $sa.Found) { "found '$($sa.Name)'" } else { '' })
+            $sub = Confirm-Verified 'You created and used an AKS specialist subagent' `
+            { if ($null -eq $sa) { $null } else { [bool]$sa.Found } } $(if ($sa -and $sa.Found) { "found '$($sa.Name)'" } else { '' }) -Fix 'Help > Create a subagent'
             # The whole lesson: read tool present, write tool absent. A subagent that
             # merely *says* it is read-only in its instructions has not been scoped.
-            $scoped = Confirm-Verified 'Did you scope its tools (not inherited) and verify RunKubectlReadCommand is present and RunKubectlWriteCommand is absent?' `
+            $scoped = Confirm-Verified 'Its tools are scoped: kubectl read is present, kubectl write is absent' `
             { if ($null -eq $sa -or -not $sa.Found) { $null } else { $sa.HasRead -and -not $sa.HasWrite } } `
-                $(if ($sa -and $sa.Found) { "read=$($sa.HasRead) write=$($sa.HasWrite)" } else { '' })
-            $skill = Confirm-Verified 'Did you author a reusable recovery skill (crew query path, guardrails intact) and confirm it loads?' `
-            { Test-SkillRegistered 'crew' }
-            $owner = Confirm-SelfAttest 'Did you decide which agent owns the crew recovery skill, and can you say why?'
+                $(if ($sa -and $sa.Found) { "read=$($sa.HasRead) write=$($sa.HasWrite)" } else { '' }) -Fix 'Help > Create a subagent, YAML tab'
+            $skill = Confirm-Verified 'Your recovery skill exists and loads' `
+            { Test-SkillRegistered 'crew' } -Fix 'Help > Create a skill'
+            $owner = Confirm-SelfAttest 'You can say which agent owns the skill, and why' -Fix 'Challenge Extra B, step 6'
             @{ Pass = ($sub -and $scoped -and $skill -and $owner); Detail = "AKS specialist created+used=$sub, tools scoped+verified=$scoped, reusable skill authored=$skill, skill ownership decided=$owner" }
         }
     }
 
     4 = @{
-        Title = 'Autonomous Recovery and Sev1 Plan'
+        Title = 'Autonomous recovery and Sev1 plan'
         Kind  = 'fault'
         Start = {
             Invoke-Fault 'baggage' 'canary'
-            Write-Host "INCIDENT P3 (bounded): the baggage service is returning errors to a slice of" -ForegroundColor Yellow
-            Write-Host "traffic. Blast radius is small and the remediation is well understood - the safe"
-            Write-Host "place to let the agent run in AUTONOMOUS mode and fix it end-to-end without waiting"
+            Write-Host "Incident: the baggage service is returning errors to a slice of" -ForegroundColor Yellow
+            Write-Host "traffic. The blast radius is small and the fix is well understood - the safe"
+            Write-Host "place to let the agent run in Autonomous mode and fix it end-to-end without waiting"
             Write-Host "for per-action approval. Watch it detect, decide and act; you supervise the outcome."
             Write-Host ""
             $alert = Get-IncidentAlertName
-            Write-Host "Then productize the autonomy: wire a response plan on the agent filtered to" -ForegroundColor Gray
-            Write-Host "Sev1 AND to YOUR alert, so the next major incident auto-triggers an investigation"
-            Write-Host "instead of waiting for a human."
+            Write-Host "Then set up your Sev1 plan: a response plan filtered to Sev1 and to YOUR alert," -ForegroundColor Gray
+            Write-Host "so the next major incident starts an investigation without waiting for a human."
             Write-Host ""
             Write-Host "  YOUR alert name (Title contains):  $alert" -ForegroundColor Green
-            Write-Host '  Use this exact title and your dedicated subscription; do not monitor unrelated resource groups.' -ForegroundColor Yellow
+            Write-Host '  Use this exact title and your own subscription; do not monitor unrelated resource groups.' -ForegroundColor Yellow
         }
         Check = {
             $ok     = (Test-ServiceHealthy 'baggage' 400)
             $err    = Get-ServiceErrorRate 'baggage'
             $canary = Test-CanaryPresent 'baggage'
+            Add-CheckResult 'Baggage is healthy' ($ok -and $err -eq 0 -and (-not $canary)) 'Let the agent fix it in Autonomous mode. Challenge 4, Part A'
             $apim = Test-AgentApimAccess
             if (-not $apim) {
                 Write-Host "  Challenge 5 requires API Management Service Contributor on this app's APIM only." -ForegroundColor Yellow
-                Write-Host "  Run: ./scripts/grant-agent-apim-access.ps1" -ForegroundColor Yellow
+                Write-Host "  Run: .\scripts\grant-agent-apim-access.ps1" -ForegroundColor Yellow
             }
             $mode = Get-AgentRunMode
-            $auto = Confirm-Verified "Is the agent's saved run mode Autonomous?" `
-            { if (-not $mode) { $null } else { $mode -eq 'autonomous' } } "run mode: $mode"
-            $agentRecovery = Confirm-SelfAttest 'Did the agent remediate baggage within your guardrails, with its actions reviewed (not a manual fix)?'
+            $auto = Confirm-Verified 'The agent is in Autonomous mode' `
+            { if (-not $mode) { $null } else { $mode -eq 'autonomous' } } "run mode: $mode" -Fix 'Help > Switch agent mode'
+            $agentRecovery = Confirm-SelfAttest 'The agent fixed baggage within your limits' -Fix 'Challenge 4, Part A'
 
             $conn = Test-IncidentPlatformConnected
             if (-not $conn) {
@@ -780,24 +795,25 @@ $script:Challenges = [ordered]@{
                 Write-Host "  Checking your Sev1 response plan. Challenge 5 is graded on the alert firing." -ForegroundColor Gray
                 $rp = Get-ResponsePlanSummary
                 $alert = Get-IncidentAlertName
-                $pOn = Confirm-Verified 'Is your plan listed with Status On and Severity Sev1?' `
-                { if ($null -eq $rp) { $null } else { [bool]$rp.Found } } $(if ($rp -and $rp.Found) { "plan '$($rp.Id)'" } else { '' })
-                $pTitle = Confirm-Verified "Is 'Title contains' set to YOUR alert name ($alert) and 'Title does not contain' empty?" `
-                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.TitleIsMine -and $rp.NoExclusions } }
-                $pSub = Confirm-Verified 'Is Response subagent left on the default "Meta Agent" (no custom subagent)?' `
-                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.NoSubagent } }
-                $pAuto = Confirm-Verified 'Is the agent autonomy level on the plan set to Autonomous?' `
-                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.Autonomous } }
-                $pCool = Confirm-Verified 'Is alert reinvestigation cooldown disabled (it defaults to 3 hours and will silently block a re-run)?' `
-                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.CooldownOff } }
-                $pQuick = Confirm-Verified 'Is yours the only response plan (any default quickstart plan deleted)?' `
-                { if ($null -eq $rp) { $null } else { $rp.Count -le 1 } } $(if ($rp) { "$($rp.Count) plan(s) defined" } else { '' })
+                $planFix = 'Help > Set up the Sev1 response plan'
+                $pOn = Confirm-Verified 'Your plan is On with Severity Sev1' `
+                { if ($null -eq $rp) { $null } else { [bool]$rp.Found } } $(if ($rp -and $rp.Found) { "plan '$($rp.Id)'" } else { '' }) -Fix $planFix
+                $pTitle = Confirm-Verified "Title contains is your exact alert name ($alert), and Title does not contain is empty" `
+                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.TitleIsMine -and $rp.NoExclusions } } -Fix $planFix
+                $pSub = Confirm-Verified 'Response subagent is Meta Agent (the default)' `
+                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.NoSubagent } } -Fix $planFix
+                $pAuto = Confirm-Verified 'Agent autonomy level is Autonomous' `
+                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.Autonomous } } -Fix $planFix
+                $pCool = Confirm-Verified 'Alert reinvestigation cooldown is disabled' `
+                { if ($null -eq $rp -or -not $rp.Found) { $null } else { $rp.CooldownOff } } -Fix $planFix
+                $pQuick = Confirm-Verified 'Yours is the only response plan' `
+                { if ($null -eq $rp) { $null } else { $rp.Count -le 1 } } $(if ($rp) { "$($rp.Count) plan(s) defined" } else { '' }) -Fix 'Delete the default quickstart plan'
                 $plan = ($pOn -and $pTitle -and $pSub -and $pAuto -and $pCool -and $pQuick)
                 if (-not $plan) {
                     Write-Host ""
-                    Write-Host "  Fix the plan now. Every 'no' above is a way for your alert to fire and your plan" -ForegroundColor Yellow
-                    Write-Host "  to ignore it (or to react to someone else's alert), which you would not discover" -ForegroundColor Yellow
-                    Write-Host "  until Challenge 5 is open. Your alert name: $alert" -ForegroundColor Yellow
+                    Write-Host "  Fix the plan now. Any item above that failed means your alert could fire and your plan" -ForegroundColor Yellow
+                    Write-Host "  would ignore it, or react to someone else's alert. You would find out only when" -ForegroundColor Yellow
+                    Write-Host "  Challenge 5 is open. Your alert name: $alert" -ForegroundColor Yellow
                 }
             }
             @{ Pass = ($ok -and $err -eq 0 -and (-not $canary) -and $auto -and $agentRecovery -and $plan -and $apim); Detail = "baggage healthy=$ok errorRate=$err% canaryStillServing=$canary autonomous=$auto agentRecovery=$agentRecovery (self-attested) platformConnected=$conn responsePlan=$plan apimAccess=$apim" }
@@ -805,7 +821,7 @@ $script:Challenges = [ordered]@{
     }
 
     5 = @{
-        Title = 'Final Incident: Restore Global Check-In Before Peak Departure'
+        Title = 'Final major incident'
         Kind  = 'fault'
         Start = {
             Wait-OwnIncidentAlertClear
@@ -814,12 +830,12 @@ $script:Challenges = [ordered]@{
             Invoke-Fault 'booking' 'cpu-starve'
             Invoke-Fault 'apim' 'bad-backend'
             Set-Load 'major'
-            Write-Host "MAJOR INCIDENT: multiple services fail at once during a passenger surge, minutes" -ForegroundColor Red
-            Write-Host "before peak departures. The flight board is dark, crew and check-in are degraded,"
+            Write-Host "Major incident: several services fail at once during a passenger surge, minutes" -ForegroundColor Red
+            Write-Host "before peak departures. Flight Ops is dark, crew and check-in are degraded,"
             Write-Host "and the API front door is failing legitimate traffic. Triage by impact and recover."
             Write-Host ""
-            Write-Host "  YOU ARE NOT FIRST ON SCENE. Your Sev1 plan from Challenge 4 is armed at" -ForegroundColor Yellow
-            Write-Host "  AUTONOMOUS, so within a couple of minutes your alert ($(Get-IncidentAlertName)) fires," -ForegroundColor Yellow
+            Write-Host "  You are not first on scene. Your Sev1 plan from Challenge 4 is set to" -ForegroundColor Yellow
+            Write-Host "  Autonomous, so within a couple of minutes your alert ($(Get-IncidentAlertName)) fires," -ForegroundColor Yellow
             Write-Host "  auto-triggers the agent, and it starts changing things without asking you." -ForegroundColor Yellow
             Write-Host "  Find the thread it opened by itself and audit what it did before you touch" -ForegroundColor Yellow
             Write-Host "  anything. It will act on some tiers and deliberately hold on others." -ForegroundColor Yellow
@@ -828,7 +844,7 @@ $script:Challenges = [ordered]@{
             Write-Host "    18:07  A change rolls out to flight-ops"                 -ForegroundColor Gray
             Write-Host "    18:12  Check-in / booking latency begins to climb"       -ForegroundColor Gray
             Write-Host "    18:14  Crew scheduling starts timing out under load"      -ForegroundColor Gray
-            Write-Host "    18:17  The live flight board goes dark for all stations"  -ForegroundColor Gray
+            Write-Host "    18:17  Flight Ops goes dark for all stations"            -ForegroundColor Gray
             Write-Host "    18:21  The API front door starts failing partner traffic" -ForegroundColor Gray
             Write-Host "    18:23  Your Sev1 alert fires and auto-triggers the agent" -ForegroundColor Gray
             Write-Host "    18:25  Major incident declared - you are incident commander" -ForegroundColor Gray
@@ -849,9 +865,15 @@ $script:Challenges = [ordered]@{
             if (-not $fired) {
                 Write-Host "  No Sev1 'major incident' alert fired since this challenge started - the auto-trigger path did not exercise." -ForegroundColor Yellow
                 Write-Host "  Check the Sev1 response plan from challenge 4, then re-run start-challenge 5." -ForegroundColor Yellow
-                Write-Host "  If your alert was already firing when you started, run ./scripts/reset-environment.ps1," -ForegroundColor Yellow
+                Write-Host "  If your alert was already firing when you started, run .\scripts\reset-environment.ps1," -ForegroundColor Yellow
                 Write-Host "  wait about 6 minutes for it to resolve, then run start-challenge 5 again." -ForegroundColor Yellow
             }
+            Add-CheckResult 'Your Sev1 alert fired during this challenge' ([bool]$fired) 'Check your Sev1 plan, then start Challenge 5 again. Challenge 4, Part B'
+            Add-CheckResult 'Every service answers' ([bool]$allOk) 'Check the Operations Center for the tiles that are still red'
+            Add-CheckResult 'Flight Ops runs its normal version' ($imageFlight -eq $expectedImage) 'Approve the image change in the same thread, naming the exact image'
+            Add-CheckResult 'Crew Scheduling answers in under 800 ms' ([bool]$okCrew) 'Ask the agent to fix the crew query path' "${latCrew} ms"
+            Add-CheckResult 'Booking has its normal capacity' ($cpuBook -ge 500 -and $hpaBook -ge 6) 'Ask the agent to restore the booking limits and autoscaler'
+            Add-CheckResult 'The API returns 200 through API Management' ([bool]$apimOk) 'Fix the API front door, then check it from your own machine'
             $pass = ($allOk -and $apimOk -and $imageFlight -eq $expectedImage -and $okCrew -and $cpuBook -ge 500 -and $hpaBook -ge 6 -and $fired)
             if ($pass -and $s.overall -ne 'operational') {
                 # Expected: this challenge runs an 80-VU 'major' surge, and crew is graded
@@ -877,13 +899,13 @@ $script:Challenges = [ordered]@{
     }
 
     6 = @{
-        Title = 'Boarding Resumes: Brief Airline Leadership'
+        Title = 'Leadership briefing'
         Kind  = 'config'
         Start = {
             # Peak departure is over: drop the load generator back to steady state so
             # the board actually reads green while leadership is being briefed.
             # Without this the challenge-5 'major' surge (80 VUs) keeps running and
-            # the Ops Center stays amber, contradicting "boarding has resumed".
+            # the Operations Center stays amber, contradicting "boarding has resumed".
             Set-Load 'normal'
             Write-Host "The platform is stable and boarding has resumed. Close out the major incident." -ForegroundColor Gray
             Write-Host "Nothing is broken in this challenge; there is no fault to find." -ForegroundColor Gray
@@ -899,15 +921,16 @@ $script:Challenges = [ordered]@{
         Check = {
             $s = Get-AetherionStatus
             $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
+            Add-CheckResult 'Every service is green' $allOk 'Finish Challenge 5 first'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy yet (overall=$($s.overall)) - resolve challenge 5 first" } }
-            $done = Confirm-SelfAttest 'Have you produced the leadership briefing AND engineering RCA handover, and opened a readable briefing PDF with an incident-timeline chart?'
-            $pub = Confirm-Verified 'Did the agent publish the RCA as an issue on your copy of aetherion-airops-platform?' `
+            $done = Confirm-SelfAttest 'You have the leadership briefing, the RCA and a readable PDF' -Fix 'Help > Download a file from chat'
+            $pub = Confirm-Verified 'Optional: the RCA is an issue on your app copy' `
             { Test-RcaIssueFiled } $(if ($slug = Get-AppRepoSlug) { "repo: $slug" } else { '' })
-            $mcp = Confirm-Verified 'Did you connect an MCP server and have the agent open a pull request on your private template copy through it?' `
+            $mcp = Confirm-Verified 'Optional: the agent opened a pull request through an MCP server' `
             { Test-PullRequestOpened }
             # The issue and the pull request are the stretch tasks: reported, not required.
             if (-not ($pub -and $mcp)) {
-                Write-Host "  (Stretch tasks 5 and 6 are optional: the RCA issue and the pull request are not required to pass.)" -ForegroundColor Gray
+                Write-Host "  (The two optional items are not required to pass.)" -ForegroundColor Gray
             }
             @{ Pass = ($allOk -and $done); Detail = "platform healthy=$allOk, briefing + handover + readable PDF/timeline self-attested=$done | stretch: RCA issue=$pub, pull request=$mcp" }
         }
@@ -960,7 +983,7 @@ function Start-AetherionChallenge([int]$Number) {
     Connect-AetherionCluster (Get-AetherionState)
 
     Write-Host ""
-    Write-Host "=== $(Get-ChallengeLabel $Number) : $($ch.Title) ===" -ForegroundColor Cyan
+    Write-Host "=== $(Get-ChallengeLabel $Number) · $($ch.Title) ===" -ForegroundColor Cyan
     Write-Host ""
     if ($Number -in 4, 5) {
         & (Join-Path $PSScriptRoot 'grant-agent-apim-access.ps1') -IfPresent
@@ -970,10 +993,10 @@ function Start-AetherionChallenge([int]$Number) {
     & $ch.Start
     Write-Host ""
     if ($ch.Kind -eq 'fault') {
-        Write-Host "Investigate with the Ops Center + your SRE Agent. Do NOT look at the fault scripts." -ForegroundColor Gray
+        Write-Host "Investigate with the Operations Center and your agent. Don't open the fault scripts." -ForegroundColor Gray
     }
     Write-Host "When you believe it is resolved, verify with:" -ForegroundColor Gray
-    Write-Host "  ./scripts/check-challenge.ps1 $(Get-ChallengeArg $Number)" -ForegroundColor Green
+    Write-Host "  .\scripts\check-challenge.ps1 $(Get-ChallengeArg $Number)" -ForegroundColor Green
     Write-Host ""
 }
 
@@ -985,19 +1008,20 @@ function Test-AetherionChallenge([int]$Number) {
     Connect-AetherionCluster (Get-AetherionState)
     $script:VerificationEvidence.Clear()
     Write-Host ""
-    Write-Host "=== Grading $(Get-ChallengeLabel $Number) : $($ch.Title) ===" -ForegroundColor Cyan
+    Write-Host "=== $(Get-ChallengeLabel $Number) · $($ch.Title): check ===" -ForegroundColor Cyan
     $result = & $ch.Check
     if ($script:VerificationEvidence.Count -gt 0) {
         Set-ProgressValue "evidence-$Number" (ConvertTo-Json -InputObject $script:VerificationEvidence.ToArray() -Compress)
-        $attested = @($script:VerificationEvidence | Where-Object { $_.Type -eq 'self-attested' }).Count
-        Write-Host "  Evidence: $($script:VerificationEvidence.Count - $attested) objective check(s), $attested self-attested check(s)." -ForegroundColor Gray
+        $passed = @($script:VerificationEvidence | Where-Object { $_.Pass }).Count
+        Write-Host ""
+        Write-Host "  $passed of $($script:VerificationEvidence.Count) done." -ForegroundColor Gray
     }
 
-    Write-Host ""
-    Write-Host "  $($result.Detail)" -ForegroundColor Gray
+    # The raw key=value detail is for facilitators; set AETHERION_CHECK_DETAIL=1 to print it.
+    if ($env:AETHERION_CHECK_DETAIL) { Write-Host "  $($result.Detail)" -ForegroundColor Gray }
     Write-Host ""
     if ($result.Pass) {
-        Write-Host "  PASS - $(Get-ChallengeLabel $Number) resolved." -ForegroundColor Green
+        Write-Host "  Pass: $(Get-ChallengeLabel $Number) is done." -ForegroundColor Green
         # Nothing advanced this before, so 'unlocked' sat at 1 for the whole hack.
         if ($Number -lt (Get-MaxChallenge) -and (Get-Unlocked) -lt ($Number + 1)) { Set-Unlocked ($Number + 1) }
         if ($Number -eq (Get-MaxChallenge)) {
@@ -1009,8 +1033,8 @@ function Test-AetherionChallenge([int]$Number) {
     else {
         # Not every challenge has an incident - challenge 1 is green on purpose - so
         # point at the line above rather than asserting something is broken.
-        Write-Host "  NOT YET - one or more of the checks above did not pass." -ForegroundColor Yellow
-        Write-Host "  The detail line shows which one. Resolve that, then re-run this check." -ForegroundColor Gray
+        Write-Host "  Not yet: one or more items above did not pass." -ForegroundColor Yellow
+        Write-Host "  Fix the items marked with a cross, then run the check again." -ForegroundColor Gray
         Write-Host ""
         return $false
     }

@@ -608,9 +608,8 @@
 .md-typeset img.story-banner {
   display: block;
   width: 100%;
-  max-width: 360px;
   height: auto;
-  margin: .6rem auto .9rem;
+  margin: 0;
   border: 1px solid var(--aet-border);
   border-radius: 8px;
 }

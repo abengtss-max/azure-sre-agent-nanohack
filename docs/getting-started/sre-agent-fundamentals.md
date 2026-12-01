@@ -37,3 +37,5 @@ Optional extras come last: ground it in your runbooks, then build a subagent and
 ## Learn more
 
 [Overview](https://learn.microsoft.com/en-us/azure/sre-agent/overview) · [Create and set up](https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up) · [Live reports](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports) · [Permissions and agent modes](https://learn.microsoft.com/en-us/azure/sre-agent/permissions) · [Subagents](https://learn.microsoft.com/en-us/azure/sre-agent/sub-agents) · [Pricing and billing](https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing)
+
+[Start Challenge 1](../challenges/01-onboard-and-baseline.md){ .md-button .md-button--primary }

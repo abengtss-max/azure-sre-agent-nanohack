@@ -83,4 +83,4 @@ Finished early? Extra A gives the agent Aetherion’s runbooks. Extra B builds a
 !!! success "Your shift starts now"
     The Operations Center is green, Aria is waiting, and nothing is on fire yet. Find out what healthy looks like before something isn’t.
 
-    [Start Challenge 1](../challenges/01-onboard-and-baseline.md){.md-button.md-button--primary }
+    [Next: Meet the SRE Agent](sre-agent-fundamentals.md){ .md-button .md-button--primary }

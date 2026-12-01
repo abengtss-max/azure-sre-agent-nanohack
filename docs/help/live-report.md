@@ -8,7 +8,7 @@ You create the report in [Challenge 1 · Part B](../challenges/01-onboard-and-ba
 
 1. In your agent, select **Live reports** → **New report**. A report chat opens.
 2. Paste the [report prompt from Challenge 1](../challenges/01-onboard-and-baseline.md#report-prompt) and select **Send**.
-3. The agent lists the tools it wants. Allow only read-only tools for your app.
+3. The agent lists the tools it wants. Allow only tools that read data, such as a log query. Decline any that change or delete.
 4. When it asks to save the report, check the name is **Aetherion Operations Baseline**. Then select **Allow once**.
 5. Wait until the report appears in the **Live reports** gallery.
 
