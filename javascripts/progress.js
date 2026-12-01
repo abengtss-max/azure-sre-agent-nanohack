@@ -174,6 +174,33 @@
     });
   }
 
+  // Builds a prefilled GitHub issue from the Finish page form. Nothing is sent from this site;
+  // the attendee reviews and submits the issue on GitHub.
+  function bindFeedback() {
+    var form = document.querySelector(".md-content form.aet-feedback");
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = function (n) { var el = form.elements[n]; return el && el.value ? el.value.trim() : ""; };
+      var rel = (document.body.innerText.match(/Release\s+([0-9][^\s]+)/) || [])[1] || "unknown";
+      var lines = [
+        "**Overall:** " + (v("rating") || "-"),
+        "**Slowed me down most:** " + (v("slow") || "-"),
+        "**Confusing step or page:** " + (v("confusing") || "-"),
+        "**Total minutes:** " + (v("minutes") || "-"),
+        "**One thing to change:** " + (v("change") || "-"),
+        "",
+        "Release: " + rel
+      ];
+      var rating = v("rating").charAt(0);
+      var title = "Feedback" + (rating ? ": " + rating + "/5" : "");
+      var url = "https://github.com/" + form.dataset.repo + "/issues/new?title=" + encodeURIComponent(title) +
+        "&body=" + encodeURIComponent(lines.join("\n"));
+      window.open(url, "_blank", "noopener");
+    });
+  }
+
   function decorate() {
     document.body.classList.toggle("aet-wide", isHome());
     var cur = currentChallenge();
@@ -384,6 +411,7 @@
 
     decorate();
     bindChecks();
+    bindFeedback();
     bindResets();
 
     if (isHome()) {
