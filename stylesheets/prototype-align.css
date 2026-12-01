@@ -325,3 +325,9 @@ body:has(.aet-consent) .md-content { padding-bottom: 5rem; }
 
 /* How-to screenshots: same frame as the story pictures */
 .md-typeset img[src*="/howto/"] { border: 1px solid var(--pt-border); border-radius: 8px; }
+
+/* Storage bar: show the privacy link as a link */
+.aet-consent-desc a { color: var(--md-typeset-a-color); text-decoration: underline; }
+
+/* Linked screenshots open full size: show that they can be enlarged */
+.md-typeset a > img[src*="/howto/"] { cursor: zoom-in; }

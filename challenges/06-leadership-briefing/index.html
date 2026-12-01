@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Tell leadership what happened, what fixed it and what could still go wrong, and hand over an RCA with a PDF briefing.">
+        <meta name="description" content="Brief non-technical leadership with a short editable PowerPoint deck, and hand over a separate engineering RCA.">
       
       
         <meta name="author" content="Aetherion AirOps Reliability Engineering">
@@ -133,14 +133,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure SRE Agent NanoHack">
   <meta property="og:title" content="6 · Leadership briefing · Azure SRE Agent NanoHack">
-  <meta property="og:description" content="Tell leadership what happened, what fixed it and what could still go wrong, and hand over an RCA with a PDF briefing.">
+  <meta property="og:description" content="Brief non-technical leadership with a short editable PowerPoint deck, and hand over a separate engineering RCA.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/challenges/06-leadership-briefing/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="6 · Leadership briefing · Azure SRE Agent NanoHack">
-  <meta name="twitter:description" content="Tell leadership what happened, what fixed it and what could still go wrong, and hand over an RCA with a PDF briefing.">
+  <meta name="twitter:description" content="Brief non-technical leadership with a short editable PowerPoint deck, and hand over a separate engineering RCA.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/aetherion-airops-favicon-32.png">
@@ -1179,6 +1179,8 @@
       
         
       
+        
+      
     
     
     
@@ -1500,6 +1502,34 @@
     
   
     Download a file from chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/leadership-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check your leadership deck
   
 
     
@@ -2046,8 +2076,8 @@
 <p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
 
 <p><a href="../../assets/storyboard/img-challenge-8.webp"><img alt="Sam and Elena brief airline leadership as boarding resumes" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-8.webp" /></a></p>
-<p>Boarding resumes. A green Operations Center doesn't close the incident: Elena needs to know what happened and what risk remains.</p>
-<p><strong>Your goal:</strong> brief leadership and hand over an <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr>.</p>
+<p>Boarding resumes. A green Operations Center doesn't close the incident. Elena isn't technical, but she needs to know what happened, whether we're stable and what could still go wrong.</p>
+<p><strong>Your goal:</strong> make two files for two audiences: a short leadership deck in PowerPoint, and a separate engineering <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr>.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">6</span>
 </code></pre></div>
@@ -2056,44 +2086,74 @@
 <ol>
 <li>Switch <strong>Agent mode</strong> back to <strong>Review</strong>. <a href="../../help/agent-mode/">How to</a></li>
 <li>Reload your live report. Add the current values to your <a href="../../help/shift-log/">shift log</a>. <a href="../../help/live-report/">How to</a></li>
-<li>Start a new chat and paste your shift log notes.</li>
-<li><a href="#prompt">Paste the prompt</a>.</li>
-<li>Open the PDF and check every page. <a href="../../help/download-file/">How to</a></li>
+<li>
+<p>Open your Challenge 5 thread: <strong>Incidents</strong>, your alert, then <strong>Full page</strong>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Stay in the Sev1 thread</p>
+<p>A new chat doesn't hold the evidence the agent gathered.</p>
+</div>
+</li>
+<li>
+<p>Paste your shift log notes, then <a href="#prompt">paste the prompt</a>.</p>
+</li>
+<li>Download both files and open the deck. Check it against the <a href="../../help/leadership-deck/">leadership deck checklist</a>. <a href="../../help/download-file/">How to</a></li>
+<li>Check the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> holds the technical detail and the deck holds none.</li>
 </ol>
-<p>A good briefing answers five questions: What happened? Who was affected, and for how long? What fixed it? What could still go wrong? What will we change?</p>
+<p>The deck answers six questions: What happened? Are we stable now? Why did it happen? How did we recover? Could it happen again? What happens next?</p>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Use my notes to write (1) a short, impact-first leadership briefing: impact,
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cause, recovery, risk and lessons; and (2) an engineering RCA: actions,
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>verification, remaining risks, rollout history and API Management Activity
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Log evidence. Separate symptom, cause, fix and permanent fix. Render the
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>briefing as a downloadable PDF with an incident timeline chart. Make no
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>resource changes and publish nothing.
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Using only the preserved evidence in this incident thread and my notes,
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>create two separate files. Do not infer missing facts or numbers: mark each
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>one [NEEDS INPUT].
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>A. An editable executive PowerPoint (.pptx), 6 slides at most, for
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>non-technical airline leadership. Cover the summary and current status,
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>passenger impact, a simple timeline of the key business and control
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>points, root cause and recovery in plain
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>language, remaining risk, and corrective actions with owner, date and
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>status. End with the decision needed, or write "For information only".
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Keep symptom, root cause, mitigation and permanent fix separate, and
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>confirmed facts apart from risks and actions. Use
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>outcome-led titles, little text and traffic-light status. Avoid technical
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>terms such as p95, replicas or rollout, or explain them. If you use the
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Challenge 2 and Challenge 5 times, say they are one sample from one team,
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>not a benchmark. Put technical evidence and references in the speaker
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>notes, not on the slides.
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>B. A separate engineering RCA: symptom, root cause, mitigation, permanent
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>fix, each action and how it was verified, recovery validation, remaining
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>risks, evidence gaps, what could cause a repeat, corrective actions with
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>owner, due date and status, rollout history with change causes, and API
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Management Activity Log evidence for the policy change. Explain that
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>in-cluster changes may not appear in the Activity Log.
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Make no resource changes and publish nothing. Save both as downloadable
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>files.
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the platform is healthy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the briefing and the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> answer the five questions</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the PDF opens, reads well and has a timeline</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the deck is an editable <code>.pptx</code> of six slides or fewer, in plain language, with no commands</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> every missing fact says <strong>[NEEDS INPUT]</strong>, not a guess</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> is a separate file with actions, verification, remaining risks and evidence gaps</li>
 </ul>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">6</span>
 </code></pre></div>
 </div>
-<p><strong>Keep for later:</strong> the PDF, the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> and your report link, in your <a href="../../help/shift-log/">shift log</a>.</p>
+<p><strong>Keep for later:</strong> the deck, the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> and your report link, in your <a href="../../help/shift-log/">shift log</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Leadership wants impact. Engineering wants exact actions, sources and remaining risks.</li>
-<li>Kubernetes changes aren't Azure Activity Log events. Look for <strong>Set Product policy configuration</strong> instead, and report a gap if it's missing.</li>
-<li>Say what you know, what you estimate and what's missing.</li>
+<li>Leadership wants outcomes and a decision. Engineering wants exact actions, sources and gaps.</li>
+<li>Kubernetes changes aren't Azure Activity Log events. Look for <strong>Set Product policy configuration</strong>, and report a gap if it's missing.</li>
 </ul>
 </details>
 <details class="question">
 <summary>Something isn't working</summary>
 <ul>
-<li>Agent mode still says Autonomous after you save: wait for it to show Review. <a href="../../help/agent-mode/">How to</a></li>
-<li>The PDF link fails: reopen the same chat and retry once, then ask for a fresh file. <a href="../../help/download-file/">How to</a></li>
-<li>The timeline is clipped or missing UTC labels: ask the agent to fix it, then check again.</li>
+<li>Agent mode still says Autonomous: wait for it to show Review. <a href="../../help/agent-mode/">How to</a></li>
+<li>The agent says it has no evidence: you left your Sev1 thread. Go back to it.</li>
+<li>The download link fails: reopen the chat, retry once, then ask for a fresh file. <a href="../../help/download-file/">How to</a></li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
 </details>
