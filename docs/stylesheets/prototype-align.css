@@ -295,3 +295,30 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 @media (max-width: 600px) {
   .md-typeset p.aet-banner { float: none; width: 100%; max-width: 360px; margin: .6rem auto .9rem; }
 }
+
+/* ---- Finish page feedback form ---- */
+.md-typeset form.aet-feedback { display: grid; gap: .9rem; margin: 1rem 0 1.6rem; padding: 1rem 1.1rem; border: 1px solid var(--pt-border); border-radius: 10px; background: var(--pt-surface); }
+.md-typeset form.aet-feedback label { display: grid; gap: .3rem; font-size: .85em; font-weight: 650; color: var(--pt-text); }
+.md-typeset form.aet-feedback select,
+.md-typeset form.aet-feedback input,
+.md-typeset form.aet-feedback textarea {
+  width: 100%; padding: .5rem .65rem; border: 1px solid var(--pt-border-strong); border-radius: 8px;
+  background: var(--md-default-bg-color); color: var(--pt-text); font: inherit; font-weight: 400;
+}
+.md-typeset form.aet-feedback select:focus-visible,
+.md-typeset form.aet-feedback input:focus-visible,
+.md-typeset form.aet-feedback textarea:focus-visible { outline: 2px solid var(--pt-azure-lt); outline-offset: 1px; }
+.md-typeset form.aet-feedback .md-button { justify-self: start; cursor: pointer; }
+
+/* ---- Storage notice as a compact bottom bar, so it never covers the page content ---- */
+.aet-consent {
+  left: 0; right: 0; bottom: 0; transform: none; width: auto; max-height: 60vh;
+  border-radius: 0; border-width: 1px 0 0; padding: .55rem 1rem; box-shadow: 0 -4px 16px rgba(0, 0, 0, .25);
+}
+.aet-consent:not(:has(.aet-consent-cats:not([hidden]))) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem;
+}
+.aet-consent:not(:has(.aet-consent-cats:not([hidden]))) .aet-consent-title { display: none; }
+.aet-consent:not(:has(.aet-consent-cats:not([hidden]))) .aet-consent-desc { margin: 0; flex: 1 1 22rem; }
+.aet-consent:not(:has(.aet-consent-cats:not([hidden]))) .aet-consent-actions { flex: 0 0 auto; }
+body:has(.aet-consent) .md-content { padding-bottom: 5rem; }

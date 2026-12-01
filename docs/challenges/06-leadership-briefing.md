@@ -59,7 +59,7 @@ resource changes and publish nothing.
 
 ??? question "Something isn't working"
     - Agent mode still says Autonomous after you save: wait for it to show Review. [How to](../help/agent-mode.md)
-    - The PDF button fails: reopen the same chat and retry once, then ask for a fresh file. [How to](../help/download-file.md)
+    - The PDF link fails: reopen the same chat and retry once, then ask for a fresh file. [How to](../help/download-file.md)
     - The timeline is clipped or missing UTC labels: ask the agent to fix it, then check again.
     - More help: [Troubleshooting](../reference/troubleshooting.md)
 

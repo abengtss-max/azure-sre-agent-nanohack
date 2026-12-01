@@ -25,6 +25,10 @@ Choose **Reject non-essential** and the functional entries are removed. Everythi
 
 Clear site data for this site in your browser. Private windows discard it when closed.
 
+## Feedback form
+
+The form on the Finish page stores nothing and sends nothing. It opens a prefilled GitHub issue that you review and submit yourself. Issues in the public repository are visible to everyone.
+
 ## Your Azure environment
 
 Everything you deploy lives in your own Azure subscription, under your organization’s agreements with Microsoft. Your facilitator removes it after the session.

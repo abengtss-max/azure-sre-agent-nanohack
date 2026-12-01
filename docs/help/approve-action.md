@@ -8,8 +8,7 @@
 4. If they match the plan, select **Approve action**. Leave any always-allow option unselected.
 5. Wait for **Completed**, then check the result yourself.
 
-<!-- SCREENSHOT NEEDED: an approval card showing the command, the target and Approve action. Save it as docs/assets/howto/approve-action-approval-card-showing-the.png, then remove the comment markers from the next line. -->
-<!-- ![An approval card showing the command, the target and Approve action](../assets/howto/approve-action-approval-card-showing-the.png){ loading=lazy } -->
+![An approval card showing the command, the target and Approve action](../assets/howto/approve-action-approval-card-showing-the.png){ loading=lazy }
 
 **It worked if** the card shows **Completed** and the change matches the plan.
 

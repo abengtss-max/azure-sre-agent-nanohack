@@ -92,9 +92,8 @@
     box.querySelector(".aet-consent-title").id = "aet-consent-title";
 
     box.appendChild(el("p", "aet-consent-desc",
-      "This site stores your challenge progress in your own browser. There is no account, " +
-      "no server-side profile and no advertising or third-party analytics. " +
-      "You can change your choice at any time on the " +
+      "This site keeps your progress in your own browser: no account, no tracking. " +
+      "Change your choice any time on the " +
       '<a href="' + rootRelative("reference/privacy/") + '">privacy and storage</a> page.'));
     box.querySelector(".aet-consent-desc").id = "aet-consent-desc";
 
