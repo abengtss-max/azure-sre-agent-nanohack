@@ -116,7 +116,7 @@ Write-Host "Starting k6 load generator on ACI (outside the monitored resource gr
 Assert-AetherionCommand $LASTEXITCODE 'Starting the required baseline load generator'
 
 Write-Host "Application deployed and load started." -ForegroundColor Green
-Write-Host "  Ops Center (direct): http://$gwIp/" -ForegroundColor Gray
+Write-Host "  Operations Center (direct): http://$gwIp/" -ForegroundColor Gray
 Write-Host "  API via APIM:        $($state.apimGatewayUrl)/aetherion/api/status" -ForegroundColor Gray
 Write-Host "  Grafana:             $($state.grafanaEndpoint)" -ForegroundColor Gray
 exit 0

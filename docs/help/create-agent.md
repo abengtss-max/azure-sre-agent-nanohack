@@ -12,7 +12,7 @@
 6. Select **Next**, check the summary, then select **Create**.
 7. Wait for **Deployment succeeded**, usually 2–5 minutes, then select **Set up your agent**.
 
-![The Basics tab with OpenAI (1x) Preferred selected, the default](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy }
+[![The Basics tab with OpenAI (1x) Preferred selected, the default](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy }](../assets/howto/create-agent-basics-tab-with-subscription.png)
 
 **It worked if** the deployment succeeded and the setup page opens. Next: [Connect your agent](connect-agent.md).
 

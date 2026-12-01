@@ -9,7 +9,7 @@ You need these in [Set up](../getting-started/environment.md) and [Challenge 1](
 3. Open Grafana and sign in with your Azure account. Open the **Aetherion** dashboard and check data is flowing.
 4. In the [Azure portal](https://portal.azure.com), search for `rg-aetherion` and pin it with the star.
 
-![The Operations Center with every service tile green](../assets/howto/find-your-links-operations-center-with-every.png){ loading=lazy }
+[![The Operations Center with every service tile green](../assets/howto/find-your-links-operations-center-with-every.png){ loading=lazy }](../assets/howto/find-your-links-operations-center-with-every.png)
 
 **It worked if** every tile is green and Grafana shows recent data.
 

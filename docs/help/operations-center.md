@@ -12,7 +12,7 @@
 
 The five tiles are Flight Ops, Crew Scheduling, Booking & Check-in, Baggage and Telemetry Ingest.
 
-![The Operations Center when every service is healthy; a failing service turns amber or red](../assets/howto/operations-center-healthy.png){ loading=lazy }
+[![The Operations Center when every service is healthy; a failing service turns amber or red](../assets/howto/operations-center-healthy.png){ loading=lazy }](../assets/howto/operations-center-healthy.png)
 
 **It worked if** you can name the unhealthy service and its state.
 

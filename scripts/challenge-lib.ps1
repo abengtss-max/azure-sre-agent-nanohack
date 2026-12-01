@@ -151,12 +151,16 @@ function Test-ApimHealthy {
 }
 
 function Invoke-Fault([string]$Service, [string]$Fault) {
-    & $script:InjectPs -Service $Service -Fault $Fault | Out-Null
+    if (-not $script:IncidentNoticeShown) {
+        Write-Host 'Setting up the incident. This takes a few minutes.' -ForegroundColor Gray
+        $script:IncidentNoticeShown = $true
+    }
+    & $script:InjectPs -Service $Service -Fault $Fault 6>$null | Out-Null
     Assert-AetherionCommand $LASTEXITCODE 'Applying the challenge incident'
 }
 
 function Set-Load([string]$Mode) {
-    & (Join-Path $PSScriptRoot "deploy-loadgen.ps1") -Mode $Mode | Out-Null
+    & (Join-Path $PSScriptRoot "deploy-loadgen.ps1") -Mode $Mode 6>$null | Out-Null
     Assert-AetherionCommand $LASTEXITCODE 'Applying the challenge load profile'
 }
 
@@ -872,9 +876,8 @@ $script:Challenges = [ordered]@{
                 # Expected: this challenge runs an 80-VU 'major' surge, and crew is graded
                 # against an 800 ms incident ceiling while the board uses a 400 ms
                 # steady-state budget. Say so, or 'PASS ... overall=degraded' reads as a bug.
-                Write-Host "  Board still reads '$($s.overall)': every service is serving, but the peak-departure" -ForegroundColor Gray
-                Write-Host "  surge is still running and crew is above the 400ms steady-state budget (graded here" -ForegroundColor Gray
-                Write-Host "  against the 800ms incident ceiling). Challenge 6 drops the load back to normal." -ForegroundColor Gray
+                Write-Host "  The Operations Center can still show '$($s.overall)'. Every service answers, but the" -ForegroundColor Gray
+                Write-Host "  passenger surge is still running. Challenge 6 brings the load back to normal." -ForegroundColor Gray
             }
             if ($pass) {
                 $investigation = Get-ProgressValue 'checkin-investigation-minutes'

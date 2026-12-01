@@ -7,7 +7,7 @@
 3. Open the PDF and check every page, including the timeline.
 4. Download the engineering RCA the same way.
 
-![A chat reply with the link to the PDF](../assets/howto/download-file-chat-reply-with-a.png){ loading=lazy }
+[![A chat reply with the link to the PDF](../assets/howto/download-file-chat-reply-with-a.png){ loading=lazy }](../assets/howto/download-file-chat-reply-with-a.png)
 
 **It worked if** the PDF opens and every page is readable.
 

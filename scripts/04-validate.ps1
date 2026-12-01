@@ -84,7 +84,7 @@ Check 'Redis and k6 use the saved supporting images' {
         $load.containers[0].image -eq (Get-AetherionSupportingImage $state 'loadGeneratorImage')
 }
 
-Check 'Ops Center HTTPS has a trusted certificate and returns status' {
+Check 'The Operations Center answers over HTTPS with a trusted certificate' {
     if (-not $state.httpsUrl) { return $false }
     $response = Invoke-WebRequest -Uri "$($state.httpsUrl.TrimEnd('/'))/api/status" -TimeoutSec 30
     return $response.StatusCode -eq 200
@@ -105,7 +105,7 @@ Check 'Required Container Insights and managed Prometheus are enabled' {
     return $cluster.addonProfiles.omsagent.enabled -and $cluster.azureMonitorProfile.metrics.enabled
 }
 
-Check 'Grafana dashboard import is recorded (not an SRE Agent Live Report)' { return $state.liveReportReady -and -not [string]::IsNullOrWhiteSpace($state.liveReportUrl) }
+Check 'The Grafana dashboard is set up' { return $state.liveReportReady -and -not [string]::IsNullOrWhiteSpace($state.liveReportUrl) }
 
 Check "Gateway reachable directly (HTTP 200 on /api/status)" {
     $r = Invoke-WebRequest -Uri "http://$($state.gatewayIp)/api/status" -UseBasicParsing -TimeoutSec 15

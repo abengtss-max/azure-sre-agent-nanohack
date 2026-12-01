@@ -249,6 +249,6 @@ Save-AetherionState $state
 
 if ($Staging) { Write-Warning 'HTTPS uses an untrusted staging certificate. This is a test endpoint, not attendee-ready.' }
 else { Write-Host 'HTTPS is live with a trusted certificate.' -ForegroundColor Green }
-Write-Host "  Ops Center (HTTPS): $httpsUrl" -ForegroundColor Gray
+Write-Host "  Operations Center (HTTPS): $httpsUrl" -ForegroundColor Gray
 Write-Host "  Public IP:          $gwIp" -ForegroundColor Gray
 exit 0

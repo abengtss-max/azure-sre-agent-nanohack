@@ -7,7 +7,7 @@
 3. Choose **Review** or **Autonomous**, then select **Save**.
 4. Wait until **General** shows the new mode. Saving can take a moment.
 
-![Settings, General, with the Agent mode row](../assets/howto/agent-mode-settings-general-with-the.png){ loading=lazy }
+[![Settings, General, with the Agent mode row](../assets/howto/agent-mode-settings-general-with-the.png){ loading=lazy }](../assets/howto/agent-mode-settings-general-with-the.png)
 
 **It worked if** the General page shows the mode you chose.
 

@@ -36,7 +36,6 @@ No fault is injected, so the Operations Center stays green while you build.
 ## Prompt
 
 ```text
-Delegate this to your aks-triage subagent rather than handling it yourself.
 Triage pod status, events, rollout history and dependency health for the
 aetherion namespace, and return a scoped health assessment with likely
 causes and evidence. Tell me which agent produced the answer.
