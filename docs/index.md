@@ -16,65 +16,45 @@ hide:
 
 # Keep Aetherion AirOps flying
 
-You are the new reliability team for a global airline platform. In one focused
-session you will pair with the **Azure SRE Agent**: first guiding it hands-on, then
-trusting it to recover a live microservices estate on its own within guardrails,
-moving from human-approved fixes to bounded autonomy before peak departure.
+You're the new reliability team at Aetherion AirOps, a fictional airline. Over six
+challenges you work with Azure SRE Agent. First you guide it. Then you let it fix
+things on its own, within limits you set.
 
-<p class="aet-meta">Self-paced · 4 acts · 6 challenges · core target 3–4 hours, plus setup</p>
+<p class="aet-meta">6 challenges · about 3–4 hours, plus setup · your own Azure subscription</p>
 
-[Start here](getting-started/environment.md){ .md-button .md-button--primary }
+[Start with setup](getting-started/environment.md){ .md-button .md-button--primary }
 </div>
 
 </div>
 
-<div class="aet-flow" markdown>
-<span>Observe</span> <em>→</em> <span>Detect</span> <em>→</em> <span>Investigate</span> <em>→</em> <span>Decide</span> <em>→</em> <span>Remediate</span> <em>→</em> <span>Verify</span> <em>→</em> <span>Learn</span>
-</div>
-
-
-New to the agent? Skim the optional primer **[Meet the SRE Agent](getting-started/sre-agent-fundamentals.md)** first and learn about permissions, run modes, skills and subagents in a couple of minutes.
-
-!!! info "Public review release"
-    The published kit includes **1.0.0-rc.20261130.1** and its immutable image-release file.
-    Automated functional testing has passed; final human acceptance and event certification remain pending.
-
-!!! info "What you need before you start"
-    Your facilitator assigns **one dedicated subscription per attendee**. You provision
-    with one script using the approved image release. Bring **PowerShell 7**, **Azure CLI**,
-    **kubectl**, **Helm**, **Git** and a GitHub account. GitHub CLI and write-back tokens are
-    optional for C6; Docker is not required for the prebuilt-image path.
-    [Set up your environment](getting-started/environment.md) walks through all of it.
-
-## The journey
+## Your shift
 
 <div class="grid cards" markdown>
 
--   __Act I · Foundation__ <span class="aet-badge phase">Orient</span>
+-   [__1 · Onboard and baseline__](challenges/01-onboard-and-baseline.md)
 
-    ---
+    Set up the agent and record what healthy looks like.
 
-    Onboard the SRE Agent, capture a healthy baseline and create your own native Live Report to reuse during incidents.
+-   [__2 · Detect and investigate__](challenges/02-detect-and-investigate.md)
 
--   __Act II · Human-Guided Operations__ <span class="aet-badge phase">Respond</span>
+    Find why check-in is slow, changing nothing.
 
-    ---
+-   [__3 · Controlled recovery__](challenges/03-controlled-recovery.md)
 
-    Detect and investigate an incident read-only, then recover under human approval.
+    Fix it, approving each change yourself.
 
--   __Act III · Autonomous__ <span class="aet-badge phase">Automate</span>
+-   [__4 · Autonomous recovery and Sev1 plan__](challenges/04-autonomous-recovery.md)
 
-    ---
+    Let the agent fix a fault alone, then prepare for the big one.
 
-    Let the agent remediate autonomously within bounds and arm a Sev1 response plan.
+-   [__5 · Final major incident__](challenges/05-major-incident.md)
 
--   __Act IV · Major Incident__ <span class="aet-badge phase">Command</span>
+    Check what the agent did, then lead the recovery.
 
-    ---
+-   [__6 · Leadership briefing__](challenges/06-leadership-briefing.md)
 
-    Restore global check-in during a multi-service incident, then brief airline leadership.
+    Brief the airline's leaders on what happened.
 
 </div>
 
-Finished early? Two **optional extras** are in the Optional extras tab: ground the agent in
-Aetherion's runbooks, and build a specialist subagent and skill.
+Finished early? Try the [optional extras](challenges/extra-a-ground-the-agent.md).

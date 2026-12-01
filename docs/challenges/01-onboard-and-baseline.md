@@ -1,11 +1,12 @@
-# Challenge 1 · Onboard the Agent and Establish the Baseline
+# Challenge 1 · Onboard and baseline
 
-!!! abstract "Challenge 01 of 06 · Act I: Foundation"
-    **Run mode:** Review · **Agent resource access:** Reader on your app resource group
+<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
 
-## Goal
+[![Sam and Aria at the start of a quiet shift in the Global Operations Center](../assets/storyboard/img-challenge-1.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-1.webp)
 
-You are **Sam Rivera**, starting your first Aetherion shift. Onboard **Aria**, capture healthy measurements and **create your own Azure SRE Agent Live Report** before incidents begin.
+Your first shift starts quiet. Use it to learn what healthy looks like.
+
+**Your goal:** set up the agent, record a healthy baseline and save a live report for later incidents.
 
 ## Start
 
@@ -13,143 +14,76 @@ You are **Sam Rivera**, starting your first Aetherion shift. Onboard **Aria**, c
 .\scripts\start-challenge.ps1 1
 ```
 
-No fault is injected. If the board is unhealthy, reset and wait for a verified baseline:
-`.\scripts\reset-environment.ps1`.
+No fault is injected. If a service isn’t green, run `.\scripts\reset-environment.ps1` first.
 
-## Steps {#tasks}
+## Part A · Create and connect your agent
 
-1. Open the **Operations Center** and **Grafana dashboard** from provisioning and confirm healthy services. Grafana is independent telemetry, **not** your Live Report.
-2. Open **[Azure SRE Agent](https://sre.azure.com/) → Create agent** in your dedicated subscription and existing app group (default `rg-aetherion`). Use a short name like `sre-alex-7c2f`: its **first 15 characters must be unique and differ from the group's**. Create separate agent Application Insights. [Exact steps](../getting-started/portal-walkthrough.md#d-create-agent).
-3. Select **Azure OpenAI** (not Anthropic or OpenAI · Preferred) and confirm its **EU Data Boundary** label. Keep **Review** mode.
-4. After deployment, select **Set up your agent → Full setup** (not Quickstart) and connect:
-    - **Code → Connect repositories → GitHub → Repository URL:** your **private copy of `aetherion-airops-platform`**, never the lab repository. Use repository-scoped authentication; no write-back PAT.
-    - **Logs → Connect logs:** the app's **`aetherion-law`**, not the agent's workspace.
-    - **Azure resources → Add resources:** **Reader on your app resource group only**, never Subscription or `MC_…` groups.
-5. In a normal chat, capture the baseline below. Record its **UTC timestamp and values**; spot-check them against the board and Grafana.
-6. Select **Live reports → New report** and use the second prompt. Allow only expected **read-only** tools. When **Aetherion Operations Baseline** saves, open it from the gallery, select **Reload** and verify its filters, window and two measurements against independent telemetry. Missing data is a blocker, not “healthy.” [Help](../getting-started/portal-walkthrough.md#d3-live-report).
-7. In the **baseline chat**, not report authoring, ask: “Schedule this health check daily at **08:00 UTC** and report drift.” [Verify the task](../getting-started/portal-walkthrough.md#d4-schedule).
+!!! warning "Keep the agent's access narrow"
+    Connect only your private app repository copy and `rg-aetherion`, never the lab repository or subscription.
 
-![Challenge 1 storyboard: Sam and Aria onboard the SRE Agent and read the baseline](../assets/storyboard/img-challenge-1.webp){ .story-panel loading=lazy }
+1. Open [sre.azure.com](https://sre.azure.com/), select **Create agent** and pick your subscription, `rg-aetherion` and region. [How to](../help/create-agent.md)
+2. Choose **Azure OpenAI (1x)**, not **OpenAI (1x) · Preferred**, and keep **Review** mode.
+3. After deployment, select **Set up your agent**, then **Full setup**.
+4. Connect your app repository copy, the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [How to](../help/connect-agent.md)
 
-## Prompt {#suggested-prompt}
+Checkpoint: **Settings** → **General** shows Review and Azure OpenAI.
 
-!!! quote "First: capture the healthy baseline in a normal agent chat"
-    ```text
-    Generate a healthy baseline for the aetherion namespace: services, ready
-    replicas, PostgreSQL/Redis/API dependencies, booking and flight-board latency,
-    and signals to watch. Cite telemetry, the time window and UTC timestamp.
-    Make no Azure resource changes.
-    ```
+## Part B · Baseline and live report
 
-!!! quote "Then: Live reports → New report"
-    ```text
-    Create and save a native Live Report named "Aetherion Operations Baseline".
-    Use only already-connected read-only tools for my app resource group and
-    application telemetry, not the agent's own workspace. State the actual
-    subscription/resource filters and sources; never broaden access.
-    Show request volume, failure rate and p95 request duration by service over
-    the last 30 minutes, with a time-range selector, trend charts, a service
-    table and retrieval times. Include ready/desired replicas for namespace
-    aetherion only if an available read-only tool supports them.
-    Label missing or stale data explicitly, never as healthy. Reload should
-    retrieve data without model analysis or write actions. Save it in Live
-    Reports, not as a chat-only answer, PDF or Grafana dashboard.
-    Keep exact failure counts; display positive rates below 0.001% as <0.001%,
-    not zero. Preserve genuine zero values.
-    ```
+1. Start a new chat and paste the baseline prompt. Copy the time and values into your [shift log](../help/shift-log.md).
+2. Select **Live reports** → **New report** and paste the report prompt. Allow only read-only tools. [How to](../help/live-report.md)
+3. Open the saved report and select **Reload**. Check two values against Application Insights.
 
-## Done {#success-criteria}
+Checkpoint: the report shows current data.
 
-Healthy platform, correct connections, a timestamped baseline, **your native report saved and reloaded with meaningful data**, and an enabled daily **08:00 UTC** task.
+## Part C · Daily health check
 
-## Check
+1. In your baseline chat, ask: “Schedule this health check daily at 08:00 UTC and report drift.”
+2. Check the task is **On** under **Automation** → **Scheduled tasks**. [How to](../help/schedule-health-check.md)
 
-!!! success "Verify your work"
+## Prompts
+
+Baseline prompt:
+
+```text
+Generate a healthy baseline for the aetherion namespace: services, ready
+replicas, PostgreSQL, Redis and API dependencies, booking and flight-board
+latency, and signals to watch. Cite the data, time window and UTC timestamp.
+Make no Azure resource changes.
+```
+
+Report prompt:
+
+```text
+Create a live report named "Aetherion Operations Baseline". Use only my
+connected read-only sources for rg-aetherion and aetherion-law. For each
+service, show request count, failure rate and p95 duration for the last
+30 minutes, with trend charts, a service table and a time-range selector.
+Show when the data was retrieved. Reload should only fetch data, with no
+AI analysis. Mark missing data as missing, never as healthy.
+```
+
+!!! success "You're done when"
+    - [ ] the agent has Azure OpenAI, Review mode and three connections
+    - [ ] your shift log has the baseline time and values
+    - [ ] your live report reloads with current data
+    - [ ] the 08:00 UTC health check is On
+
     ```powershell
     .\scripts\check-challenge.ps1 1
     ```
-    The report, private-copy URL and baseline chat are **self-attested**; clone readiness and the Active **08:00 UTC** schedule are probed. A Grafana link or chat answer does not satisfy the report check.
 
-## Keep for later
-
-Save the baseline chat, UTC measurements and report link for C2-C6. **Report versions preserve layout, not historical data.**
+**Keep for later:** baseline chat, values and report link ([shift log](../help/shift-log.md)).
 
 ??? tip "Hints"
-    - Editing a report uses AAUs; connector-only Reload does not, but model analysis and data queries can still cost. [Live Reports and costs](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports). [Review-mode scope](../getting-started/sre-agent-fundamentals.md#how-you-control-it-two-independent-dials).
-    - Ask which repositories and log sources are connected; expect your app copy and `aetherion-law`.
-    - Check **Build + configure → Context → Code access** shows only your app
-      copy, **Connected** and a successful **Last synced** time. The verifier
-      also checks the underlying clone's **Ready** state; it does not require
-      your copy to keep the template's name. You attest the URL is your private
-      app copy, separately from clone readiness.
-    - Query `kubectl get deploy -n aetherion` to audit replica claims.
+    - Ask the agent which repositories and logs it can see. Expect your app copy and `aetherion-law`.
+    - Check replica counts yourself with `kubectl get deploy -n aetherion`.
+    - Creating or editing a report uses agent units (AAUs). A data-only reload doesn’t.
+    - Learn more: [Create and set up](https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up) · [Live reports](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports) · [Scheduled tasks](https://learn.microsoft.com/en-us/azure/sre-agent/create-scheduled-task)
 
-??? question "Stuck? Step by step"
-    1. Open **[sre.azure.com](https://sre.azure.com/) → Create agent**.
-       This is the dedicated agent portal, not an Azure portal resource-creation
-       blade. [Follow the full creation guide](../getting-started/portal-walkthrough.md#d-create-agent).
-    2. Explicitly select your allocated **Subscription**, wait for the group list,
-       then select the existing app group. Do not accept another default
-       subscription, create a replacement group or choose a node/managed group.
-    3. Enter a short unique **Agent name**, choose the approved **Region**, then
-       explicitly select **Azure OpenAI (1x)**. **OpenAI (1x) · Preferred** is
-       not the same choice.
-    4. Keep **Create new** for the user-assigned identity and agent Application
-       Insights; check the Insights region. Select **Next**, check
-       **Review + create**, then **Create**.
-    5. Wait for **Deployment succeeded** and the agent-site warm-up. Select
-       **Set up your agent → Full setup**; do not leave **Quickstart** selected.
-       If **Failed to load agent site** appears, use **Back to home** and reopen
-       the same agent once. Persistent failure needs facilitator/network help
-       with the displayed Resource ID and Session ID, not another agent or
-       broader permissions.
-       If the console loads but buttons stop responding, the tab is probably in
-       the background: browsers pause hidden tabs, so clicks wait forever. This
-       is the browser, not your agent. Foreground the tab and reload once. If
-       that still fails, open the same agent-console URL in a new visible tab,
-       wait for loading to finish and inspect the saved state before repeating
-       an action. Do not create another agent.
-    6. Use **Code → Connect repositories**, paste your private app-copy URL, and
-       review the credential scope after it finishes loading. If OAuth offers
-       **All repositories**, stop and follow the
-       [selected-repository read-only token steps](../getting-started/portal-walkthrough.md#d-setup).
-       Do not use the portal's broad **Generate one** token shortcut.
-       With **Personal access token (PAT)**, enter the token directly into
-       **Provide PAT → Connect**; never share it in chat. Then select **Next**,
-       keep only your app-copy URL, and **Save**. Wait for indexing.
-       Use **Logs → Connect logs → Log Analytics Workspace → Next**.
-       Name it `aetherion-app-logs` (no spaces), select the allocated subscription,
-       app group and `aetherion-law`, and keep the agent's managed identity.
-       Select **Next → Add connector** after checking the review.
-       Then **Azure resources → Add resources → Resource group → Next**:
-       check only the app group in the correct subscription, **Next**, keep the
-       **Reader** preset, review its bundled roles, and **Add resource group**.
-       Do not select **Privileged** or **Select all**.
-       [Connection and permission details](../getting-started/portal-walkthrough.md#d-setup).
-    7. After the three app sources are connected, select **Done and go to agent**
-       and **Skip** the optional first-use tour. In **Settings → General**,
-       verify **Agent mode: Review** and **Model provider: Azure OpenAI**.
-       Then start **New chat** and run the baseline prompt.
-       Missing source access is a blocker, not
-       permission to use a subscription-wide role or substitute the lab repo.
-    8. Follow the [native report guide](../getting-started/portal-walkthrough.md#d3-live-report)
-       to create, reopen and **Reload** the report. Empty/stale panels are not
-       healthy. Match UTC windows and precision; newly ingested samples can
-       change recent counts. Keep exact failure counts visible. If a positive
-       rate rounds to **0.000%**, use **Edit in chat** to request **<0.001%**
-       below that threshold, save the new version and reload the same report.
-    9. Return to the normal baseline chat to schedule **08:00 UTC**; do not
-       schedule the report-authoring conversation. In **Automation → Scheduled
-       tasks**, confirm your task is **On**. Open it and **Edit task** to inspect
-       its read-only prompt, daily frequency, same-chat grouping and **Review**.
-       **Time of day (GMT+1): 09:00** means **08:00 UTC**; the display uses local
-       time. **Cancel** after inspection. [Full schedule checks](../getting-started/portal-walkthrough.md#d4-schedule).
-
-??? info "Reference"
-    ### Reference
-    - [Create and set up](https://learn.microsoft.com/en-us/azure/sre-agent/create-and-set-up)
-    - [Scheduled tasks](https://learn.microsoft.com/en-us/azure/sre-agent/create-scheduled-task)
-    - [Create and reload Live Reports (preview)](https://learn.microsoft.com/en-us/azure/sre-agent/live-reports)
-
-!!! success "Up next: the first symptom"
-    [Challenge 2 · Detect and Investigate →](02-detect-and-investigate.md){ .md-button .md-button--primary }
+??? question "Something isn't working"
+    - Agent name rejected: its first 15 characters must be unique and differ from the resource group name.
+    - GitHub asks for all repositories: stop, and use a token for your one repository. [How to](../help/connect-agent.md#use-a-token)
+    - Log connector name rejected: remove the spaces, for example `aetherion-app-logs`.
+    - The schedule shows 09:00: the portal uses local time, so 08:00 UTC appears as 09:00 at GMT+1.
+    - More help: [Troubleshooting](../reference/troubleshooting.md)

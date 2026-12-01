@@ -1,11 +1,16 @@
-# Challenge 2 · Detect and Investigate Without Touching Production
+---
+description: Find the likely cause of the slow check-in from two signals, without changing anything in Azure.
+---
 
-!!! abstract "Challenge 02 of 06 · Act II: Human-Guided Operations"
-    **Run mode:** Review · **Task:** read-only investigation
+# Challenge 2 · Detect and investigate
 
-## Goal
+<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
 
-Check-in has slowed during a departure surge. Establish the likely cause from **two independent signals**, without changing production. Challenge 3 recovers this same incident.
+[![Sam and Aria investigate the slow check-in read-only](../assets/storyboard/img-challenge-2.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-2.webp)
+
+Check-in has slowed during a departure surge. Challenge 3 fixes this same incident.
+
+**Your goal:** find the likely cause from two signals, without changing production.
 
 ## Start
 
@@ -13,53 +18,42 @@ Check-in has slowed during a departure surge. Establish the likely cause from **
 .\scripts\start-challenge.ps1 2
 ```
 
-Allow the board and telemetry to show the sustained slowdown; successful requests can still be slow.
+Wait a few minutes until the board shows the slowdown. Requests can succeed and still be slow.
 
-## Steps {#tasks}
+## Steps
 
-1. Open **Live Reports → Aetherion Operations Baseline** in your SRE Agent and select **Reload**. Compare `booking` latency with your **saved C1 healthy measurements**, using equivalent time windows. Cross-check the change in the Operations Center and Grafana/App Insights.
-2. Ask Aria to correlate duration, CPU, replicas, dependencies, load and recent changes.
-3. Record a likely cause, two supporting signals and a proposed recovery. **Do not apply it.**
+1. Reload your live report and compare booking latency with the baseline in your [shift log](../help/shift-log.md). [How to](../help/live-report.md)
+2. Start a new chat and paste the prompt.
+3. Ask the agent which two signals best support its answer.
+4. Write the likely cause, the two signals and a proposed fix in your shift log. Don't apply the fix.
 
-![Challenge 2 storyboard: Sam and Aria detect and investigate the incident read-only](../assets/storyboard/img-challenge-2.webp){ .story-panel loading=lazy }
+## Prompt
 
-## Prompt {#suggested-prompt}
+```text
+Check-in has slowed to a crawl. Investigate read-only. Correlate duration,
+CPU, replicas, dependencies, load and recent changes, then give the most
+likely cause with supporting evidence. Change nothing.
+```
 
-!!! quote "Paste into the agent chat"
-    ```text
-    Check-in has slowed to a crawl. Investigate read-only and give the most likely
-    cause with supporting evidence. Change nothing.
-    ```
+!!! success "You're done when"
+    - [ ] your shift log has the likely cause, two signals and a proposed fix
+    - [ ] nothing in Azure has changed
 
-## Done {#success-criteria}
-
-You can distinguish the passenger surge from the causal change and defend your hypothesis with two signals.
-
-## Check
-
-!!! success "Verify your work"
     ```powershell
     .\scripts\check-challenge.ps1 2
     ```
-    Investigation quality and no-change behavior are self-attested.
 
-## Keep for later
-
-**Keep this investigation chat open for C3.** Save the hypothesis, report window/UTC measurements, evidence and elapsed investigation time; it is not a memory-performance benchmark.
+**Keep for later:** the likely cause and your two signals, in your [shift log](../help/shift-log.md). Keep this chat open: Challenge 3 continues in it.
 
 ??? tip "Hints"
-    - Compare the baseline delta, not unrelated time windows.
-    - High latency with low CPU suggests waiting, not saturation.
-    - Compare live configuration with the connected repository manifest.
+    - Compare the change from your baseline, not unrelated time windows.
+    - High latency with low CPU points to waiting, not saturation.
+    - Compare the live configuration with the manifest in your connected repository.
+    - Cross-check the change in the Operations Center and Application Insights. [How to](../help/find-your-links.md)
+    - Learn more: [Deep investigation](https://learn.microsoft.com/azure/sre-agent/deep-investigation) · [Root cause analysis](https://learn.microsoft.com/azure/sre-agent/root-cause-analysis)
 
-??? question "Stuck? Step by step"
-    Ask for `booking` duration, dependency durations, CPU, replicas and rollout history over the last 30 minutes.
-    Then ask: “Summarize the likely cause, two independent signals and the least-disruptive proposed recovery in under 200 words. Do not remediate.”
-
-??? info "Reference"
-    ### Reference
-    - [Deep investigation](https://learn.microsoft.com/en-us/azure/sre-agent/deep-investigation)
-    - [Root cause analysis](https://learn.microsoft.com/en-us/azure/sre-agent/root-cause-analysis)
-
-!!! success "Up next: controlled recovery"
-    [Challenge 3 · Controlled Recovery →](03-controlled-recovery.md){ .md-button .md-button--primary }
+??? question "Something isn't working"
+    - The agent gives vague answers: ask for booking duration, dependency durations, CPU, replicas and rollout history over the last 30 minutes.
+    - The report still looks healthy: new data can take a few minutes to appear. Reload again.
+    - The agent offers to change something: say "Change nothing" and ask for a proposal only.
+    - More help: [Troubleshooting](../reference/troubleshooting.md)

@@ -1,32 +1,32 @@
 # Glossary
 
-Terms below also appear as **hover tooltips** throughout the challenges. Point at
-any underlined acronym to see its meaning in place.
+The one place every term is defined. Hover over an acronym anywhere on the site to see the same definition.
 
 | Term | Meaning |
-|------|---------|
-| **Azure SRE Agent** | Azure's AI-powered reliability agent. Investigates, plans and remediates across the whole Azure estate (not just AKS), with approval, or, once trusted, autonomously within guardrails. |
-| **AKS** | Azure Kubernetes Service, the managed Kubernetes cluster that runs Aetherion's microservices. |
-| **APIM / front door** | Azure API Management authenticates/routes partner and mobile API traffic. The HTTPS Ops Center has a separate front door and bypasses APIM. |
-| **HPA / autoscaler** | Horizontal Pod Autoscaler, the Kubernetes control loop that adds or removes pods (replicas) as load changes. |
-| **Replica** | One running copy (pod) of a service. More replicas share the load; the HPA adjusts the count. |
-| **Blast radius** | How much of the system an incident, or a fix, can affect. Good remediation keeps it as small as possible. |
-| **RBAC** | Role-Based Access Control, Azure's permission model. Roles (e.g. Reader) decide what an identity is allowed to do. |
-| **Managed identity** | An Azure identity for a workload (here, the agent) so it can authenticate to Azure without stored secrets. |
-| **AAU** | Azure Agent Unit, the consumption unit for SRE Agent usage. Managing AAUs keeps the agent cost-effective (Challenge 4). |
-| **OBO** | On-behalf-of: an action running under your credentials rather than the agent's. **Not available in this environment** — every action here runs as the agent's own managed identity, which is why scoping that identity matters. |
-| **Review mode** | Gates supported Azure mitigation actions on approval when a write is attempted, not merely proposed. External GitHub/MCP/sandbox writes require separate tool permissions/policies. |
-| **Autonomous mode** | Run mode where the agent executes approved classes of action without pausing. Used only for well-understood, validated faults. |
-| **Skill** | A packaged, reusable runbook (a `SKILL.md`) the agent can draw on when a situation matches the skill's description. Name it explicitly if you want it used. |
-| **Subagent** | A specialist custom agent created on the **Agent Canvas**, with its own instructions and tools. You use it by asking the main agent to delegate to it by name. |
-| **Knowledge base** | The `.md` / `.txt` files (in `knowledge/`) that ground the agent in Aetherion's architecture and runbooks. |
-| **SRE Agent Administrator** | The human role that approves changes to what the agent *is*: new skills, run-mode changes, permission grants. |
-| **Operations Center** | The live GUI showing service health, operational-risk gauge, flight map, incidents and business impact. |
-| **Live Report** | Native Azure SRE Agent view created by an attendee in C1, saved in **Live Reports** and refreshed with **Reload** through connected tools. Separate from Grafana and a PDF; report versions preserve layout, not historical data. |
-| **Operational-risk gauge** | The risk indicator on the Operations Center, driven by real service health, never fabricated telemetry. |
-| **Grafana / App Insights / Log Analytics** | The observability stack: Grafana dashboards visualise metrics; Application Insights holds request/dependency/latency telemetry; Log Analytics stores container and platform logs. |
-| **Activity Log** | Azure's record of control-plane changes, who changed what and when, used to correlate incidents with deployments. |
-| **Tier 0 / P1 / P2** | Business criticality and incident priority. Tier 0 services (flight operations, crew scheduling) have immediate business impact; P1 is a critical outage, P2 a major degradation. |
-| **SEV / severity** | Incident severity. <span class="aet-sev sev1">SEV1</span> critical, <span class="aet-sev sev2">SEV2</span> major, <span class="aet-sev sev3">SEV3</span> minor. |
-| **Fault mode** | The kind of change behind an incident: a bad release, a resource limit cut too far, a canary revision serving the wrong role, a missing database index, or an API Management policy override. |
-| **Reactive → Assisted → Autonomous** | The operational maturity arc the hack walks through, from human-driven response to trusted autonomy. |
+|---|---|
+| AAU | Azure Agent Unit: how Azure SRE Agent usage is measured and billed. |
+| Agent mode | Review waits for your approval before Azure changes. Autonomous acts within the agent’s permissions. |
+| AKS | Azure Kubernetes Service, the cluster that runs Aetherion’s services. |
+| API Management (APIM) | The front door for partner and mobile API traffic. |
+| Activity log | Azure’s record of who changed which resource, and when. |
+| Application Insights | Requests, dependencies, errors and response times for the app. |
+| Approval card | The card the agent shows before a change in Review mode. You approve or reject it there. |
+| HPA | Horizontal Pod Autoscaler: adds or removes copies of a service as load changes. |
+| KQL | Kusto Query Language, used to search Log Analytics. |
+| Live report | A view you describe in chat; the agent saves it and reloads it with current data. |
+| Log Analytics | Stores and searches container and platform logs. |
+| Managed identity | An Azure identity for the agent, so it needs no stored secrets. |
+| MCP | Model Context Protocol: a standard way to connect extra tools to the agent. |
+| OBO | On-behalf-of: an action that runs with your own credentials. Not used here: every action runs as the agent. |
+| Operations Center | Aetherion’s live board: service health, risk and business impact. |
+| PAT | Personal access token, a GitHub credential. Keep it out of chat. |
+| RBAC | Role-based access control: Azure roles decide what an identity may do. |
+| RCA | Root cause analysis: what happened, why, and what will change. |
+| Reader | The Azure role that can see everything and change nothing. |
+| Replica | One running copy of a service. |
+| Response plan | Tells the agent which alerts to pick up and how much it may do. |
+| Sev1 | Severity 1: a critical incident. |
+| Shift log | Your notes file for things later challenges need. |
+| Skill | A reusable procedure the agent follows when you name it. |
+| Subagent | A specialist agent with its own instructions and tools. |
+| Tier 0 | The most business-critical services: when they fail, the airline stops. |

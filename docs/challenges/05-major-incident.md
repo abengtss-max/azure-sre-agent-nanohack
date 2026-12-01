@@ -1,29 +1,38 @@
-# Challenge 5 · Final Incident: Restore Global Check-In Before Peak Departure
+---
+description: Check what your Sev1 plan already did, then lead the recovery of the flight board, crew, check-in and API edge.
+---
 
-!!! abstract "Challenge 05 of 06 · Act IV: Major Incident"
-    **Task:** audit autonomous handover; govern remaining recovery
+# Challenge 5 · Final major incident
 
-## Goal
+<p class="aet-meta">Act IV · Major incident · Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
 
-The flight board, crew, check-in and API edge fail during peak departures. Aria's Sev1 plan may already be acting: **audit before intervening**.
+[![Sam, Aria and Elena restore global check-in before peak departure](../assets/storyboard/img-challenge-7.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-7.webp)
+
+Restore global check-in before peak departure. The flight board, crew, check-in and API edge are failing, and your Sev1 plan has already woken the agent.
+
+**Your goal:** check what the agent already did, then lead the rest of the recovery.
 
 ## Start
 
-Confirm C4's **only plan** is On, **Sev1**, exact alert title, **Meta Agent**, Autonomous, empty exclusion and cooldown disabled.
+Check that your Sev1 plan from Challenge 4 is still the only plan and is On ([settings](04-autonomous-recovery.md)).
 
 ```powershell
 .\scripts\start-challenge.ps1 5
 ```
 
-The script waits for a prior alert to clear and refuses if it cannot. Allow faults and telemetry to settle before triage.
+The script waits for any earlier alert to clear. Give the faults a few minutes to settle.
 
-## Steps {#tasks}
+## Steps
 
-1. Open the **alert-created `[Sev1] <your alert name>` thread**, not a new chat. Check its operating bounds and audit each unattended action against cluster/change evidence.
-2. Order remaining recovery by business tier: flight board and legal-to-fly first.
-3. Ask whether earlier investigations or runbooks apply; separate remembered evidence from new hypotheses.
-4. Recover with reversible, sanctioned actions; never delete data resources.
-5. **From your own machine**, compare the backend and APIM separately:
+1. Open your `[Sev1]` incident thread from **Incidents**, not a new chat. Earlier chat instructions don't carry into it, so restate your limits.
+2. Paste the prompt, then check each unattended action against the cluster change history. [How to](../help/verify-yourself.md)
+3. Ask whether earlier investigations or runbooks apply. Separate what it remembers from new findings.
+4. Fix the rest, flight board and legal-to-fly first. Use reversible changes, and never delete data resources.
+
+    !!! warning "A green board can hide a broken edge"
+        The Operations Center skips API Management.
+
+5. From your own machine, compare the direct call with the API Management call:
 
     ```powershell
     $st = Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json
@@ -33,57 +42,43 @@ The script waits for a prior alert to clear and refuses if it cannot. Allow faul
         -SkipHttpErrorCheck).StatusCode
     ```
 
-6. **Reload your saved SRE Agent Live Report** during triage and after recovery. Record UTC windows and values, and verify every fix against independent telemetry, not Aria's summary. Keep the report read-only; remediate in the incident thread.
+6. Reload your live report during triage and after recovery. Record UTC times and values, and verify each fix yourself. [How to](../help/live-report.md)
 
-![Challenge 5 storyboard: Sam, Aria and Elena restore global check-in before peak departure](../assets/storyboard/img-challenge-7.webp){ .story-panel loading=lazy }
+## Prompt
 
-## Prompt {#suggested-prompt}
+```text
+You picked this incident up before I did. List every unattended action and how
+I can verify it. What remains broken, what should I address first, and which
+prior evidence or runbooks apply?
+```
 
-!!! quote "Paste into the alert-created Sev1 thread"
-    ```text
-    You picked this incident up before I did. List every unattended action and how
-    I can verify it. What remains broken, what should I address first, and which
-    prior evidence or runbooks apply?
-    ```
+!!! success "You're done when"
+    - [ ] every service answers (it can still be slow at peak)
+    - [ ] the services run their normal versions and capacity
+    - [ ] crew answers in under 800 ms
+    - [ ] the API returns 200 through API Management
+    - [ ] your Sev1 alert fired during this challenge
 
-!!! warning "A green board does not prove a healthy edge"
-    The Ops Center bypasses APIM. A sandbox proxy failure also does not prove an Azure outage: use the independent calls above.
-
-## Done {#success-criteria}
-
-Every service serves traffic, baseline image/capacity is restored, APIM returns **200**, and your alert fired since this run began.
-Peak load can leave the board degraded; crew is graded against **800 ms**, then C6 restores steady load.
-
-## Check
-
-!!! success "Verify your work"
     ```powershell
     .\scripts\check-challenge.ps1 5
     ```
-    Checks include images, CPU/HPA, service/API health and the alert record. **You** verify the automatic thread and agent participation.
 
-## Keep for later
-
-Save the thread, action audit, service/edge evidence and elapsed recovery time. Different tasks are not a controlled memory benchmark.
+**Keep for later:** the thread link, your action audit, the service evidence and the recovery time, in your [shift log](../help/shift-log.md).
 
 ??? tip "Hints"
-    - Restore the changed layer, not a compensating workaround.
-    - Restoring APIM traffic can expose problems the edge outage masked.
-    - If you built Extra B, explicitly name `aks-triage` and `crew-query-path-recovery`; neither is guaranteed to auto-dispatch.
+    - Restore the layer that changed, not a workaround.
+    - Fixing the API edge can reveal hidden problems.
+    - If you built Extra B, name `aks-triage` and `crew-query-path-recovery` in the thread.
 
-??? question "Stuck? Step by step"
-    - Open **Incidents**, select your alert's title, then **Full page** to expand its chat. The grid uses the plain alert title; the chat adds **[Sev1]**. It need not appear in Recent chats.
-    - **Alert status** and **Agent status** are separate. **In progress** means the investigation is running; **Completed** means that turn finished, not that every recovery target passed. An initial **No record** cell is not evidence that the automatic thread failed.
-    - Azure Monitor's **Resolved** condition means the alert criterion cleared, not that every tier recovered. In live validation it resolved after flight recovery but before the remaining capacity, index and API-edge repairs. Verify each target independently.
-    - An alert lookup error is not proof the previous alert cleared. Resolve the reported CLI/sign-in/API failure and rerun normally; never skip the wait or use C4's older alert as C5 evidence.
-    - The incident has its own context: do not assume C4 chat guardrails transferred. Retain the provisioned alert's app/namespace bounds, no data deletion, no IAM expansion and no monitoring/security bypass.
-    - No thread: check the actual alert is Fired, the title filter, Meta Agent, cooldown and monitoring role. Ask the facilitator before restarting the whole incident.
-    - Audit flight recovery with `kubectl rollout history deploy/flight-ops -n aetherion` and its deployed image.
-    - The agent may repair several tiers on its own yet hold an image change for explicit approval, saying so and leaving the alert open. Audit what it did, confirm what remains, then approve in the same incident thread. Name the exact pinned image you approve.
-    - Direct 200 but APIM failure localizes the edge; the agent's APIM role is scoped to that service.
-    - A flight rollback or zero failed gateway requests does not prove crew latency, booking capacity or the APIM path recovered. Audit all targets and continue in the same incident thread.
-    - The Azure Monitor integration **acknowledges** the alert automatically (check **Acknowledged** in Azure Monitor) and syncs later alert state into the thread. Azure Monitor alerts have no comment or update field, so record progress in the incident thread. Do not widen access to hunt for an alert-update tool.
-    - Compare observations with C1. Recovery timing mixes investigation, approvals, workload and cache effects.
+??? question "Something isn't working"
+    - Find the thread: **Incidents** → your alert → **Full page**. Its chat title starts with `[Sev1]`.
+    - **In progress** means working. **Completed** means that turn ended, not that everything recovered.
+    - The agent may fix several tiers but wait for your approval before changing a container image, and leave the alert open. Check what it did, then approve in the same thread and name the exact image.
+    - Alerts can't take comments, so record progress in the thread. The agent only acknowledges the alert.
+    - **Resolved** doesn't mean every tier recovered. Verify each one yourself, directly and through API Management.
+    - No thread: check your plan settings and that the alert fired, then ask your facilitator.
+    - Direct call returns 200 but the API Management call fails: look at the API edge.
+    - More help: [Troubleshooting](../reference/troubleshooting.md)
 
 ??? note "Incident timeline (fictional scenario)"
     | Time | Event |
@@ -95,12 +90,3 @@ Save the thread, action audit, service/edge evidence and elapsed recovery time. 
     | 18:21 | API edge fails |
     | 18:23 | Sev1 triggers the agent |
     | 18:25 | You take incident command |
-    Use actual observed timestamps in your RCA, not this fictional clock.
-
-??? info "Reference"
-    ### Reference
-    - [Response plans](https://learn.microsoft.com/en-us/azure/sre-agent/incident-response-plans)
-    - [Azure Monitor alerts](https://sre.azure.com/docs/capabilities/azure-monitor-alerts)
-
-!!! success "Up next: brief leadership"
-    [Challenge 6 · Leadership Briefing →](06-leadership-briefing.md){ .md-button .md-button--primary }

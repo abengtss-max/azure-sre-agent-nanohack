@@ -1,53 +1,55 @@
-# :material-flag-checkered: Finish: you kept Aetherion flying
+# Finish
 
 !!! success "NanoHack complete"
-    You onboarded a read-only agent, investigated and recovered a live incident under
-    approval, let the agent recover autonomously within guardrails, commanded a Tier-0
-    major incident that the agent had already started working, and briefed leadership.
-    That's the **Reactive → Assisted → Autonomous** journey with the Azure SRE Agent.
+    You onboarded a read-only agent, fixed an incident with approval, let the agent recover on its own, led a major incident it had already started on, and briefed leadership.
 
-### What you can now do
+## What you can now do
 
-<div class="grid cards why-cards" markdown>
+<div class="grid cards" markdown>
 
-- :material-radar: **Detect & investigate** incidents read-only, with evidence-backed root cause
-- :material-chart-line: **Create & reuse a native Live Report** in Azure SRE Agent, checking refreshed data against saved baseline measurements
-- :material-account-check-outline: **Recover safely** under approval or bounded autonomy
-- :material-book-open-variant: **Ground & extend** the agent with runbooks, subagents and skills (the optional extras)
-- :material-file-chart-outline: **Close the loop**: RCA handover and a leadership briefing
+-   __Investigate read-only__
+
+    Find the cause, with evidence, before touching production.
+
+-   __Use a live report__
+
+    Create it once and reload it in every incident.
+
+-   __Recover safely__
+
+    With your approval, or within limits you set.
+
+-   __Ground and extend__
+
+    Runbooks, subagents and skills, in the extras.
+
+-   __Close the loop__
+
+    An RCA handover and a leadership briefing.
 
 </div>
 
-### What changed in your estate
+## What changed in your platform
 
-Every incident today was an ordinary change made badly. In a real environment,
-these are the six you'd have to undo, and the list is the change-management
-lesson in miniature:
+Every incident today was an ordinary change made badly.
 
 | Incident | What changed | How it was undone |
 |---|---|---|
-| Check-in slowdown | A "cache migration" repointed `booking` at a cache endpoint that answers nothing, so every read waited out its timeout before falling back to the database | Remove the override so it resolves the real cache again |
+| Check-in slowdown | A “cache migration” pointed `booking` at a cache that never answers, so every read waited for a timeout | Remove the override |
 | Flight board dark | A release pinned `flight-ops` to an image tag that was never published | `kubectl rollout undo` |
-| Crew scheduling | The index behind the crew duty lookup went missing, so every request scanned the whole roster table | Rebuild the index under approval |
-| Baggage errors | A canary revision served the wrong API surface behind the same Service | Remove the bad revision |
-| Check-in, under peak load | A cost optimisation cut `booking`'s CPU limit and pinned its replica count, so the autoscaler couldn't absorb the surge | Restore the limit and the autoscaling ceiling |
-| API front door | A backend override was published to the APIM product policy | Restore the default policy |
+| Crew scheduling | The index behind the crew duty lookup went missing, so every request scanned the whole roster | Rebuild the index, with approval |
+| Baggage errors | A canary revision served the wrong API behind the same Service | Remove the bad revision |
+| Check-in at peak | A cost cut lowered the CPU limit for `booking` and pinned its replica count | Restore the limit and autoscaling |
+| API front door | A backend override was published to the API Management product policy | Restore the default policy |
 
-### Your environment
+## Your environment
 
-!!! info "Your facilitator removes it"
-    Your environment is in your **dedicated subscription**. The facilitator owns
-    verified resource/access cleanup after the session; **do not run teardown**.
-    Retain your briefing/evidence and revoke any optional GitHub token you created.
-    The environment's platform/agent costs continue until cleanup is verified.
-    Ask your facilitator before another run.
+Your facilitator removes your environment after the session. Don’t run teardown yourself, and revoke any GitHub token you created.
 
-### Where to go next
+<button class="aet-progress-reset" type="button">Reset progress</button>
 
-- **Use it for real:** [Azure SRE Agent overview](https://learn.microsoft.com/en-us/azure/sre-agent/overview) · [Permissions & run modes](https://learn.microsoft.com/en-us/azure/sre-agent/permissions) · [Skills](https://learn.microsoft.com/en-us/azure/sre-agent/skills)
-- **Go deeper on this build:** [Architecture](../reference/architecture.md) · [Service catalog](../reference/service-catalog.md) · [Commands](../reference/commands.md)
-- **Found it useful?** Share feedback on [GitHub](https://github.com/abengtss-max/azure-sre-agent-nanohack).
+## Where to go next
 
----
-
-*Want to go further? Try the optional extras: [Extra A](extra-a-ground-the-agent.md) and [Extra B](extra-b-engineer-the-agent.md).*
+- [Azure SRE Agent documentation](https://learn.microsoft.com/en-us/azure/sre-agent/overview)
+- [Permissions and agent modes](https://learn.microsoft.com/en-us/azure/sre-agent/permissions)
+- [Share feedback on GitHub](https://github.com/abengtss-max/azure-sre-agent-nanohack)

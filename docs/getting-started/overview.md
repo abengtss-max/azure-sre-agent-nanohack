@@ -1,167 +1,86 @@
-# You are the new reliability team for a global airline platform
+# Meet Aetherion
 
-![Aetherion AirOps Global Operations Center: Sam and the Aria SRE agent at the start of a shift, every service healthy](../assets/storyboard/img-intro-0.webp){ .story-panel loading=lazy }
+![Sam and Aria at the start of a shift in the Aetherion Global Operations Center, with every service healthy](../assets/storyboard/img-intro-0.webp){ .story-panel loading=lazy }
 
-Aetherion AirOps is a fictional, Tier 0 airline operations platform running on
-Microsoft Azure. It is the digital backbone of a global carrier's day-to-day
-flying: it runs flight operations and dispatch, crew scheduling, passenger
-booking and check-in, baggage tracking, aircraft telemetry ingestion, and the
-airport and operational dashboards that controllers watch during every shift.
+Aetherion AirOps is a fictional airline operations platform on Microsoft Azure. It runs flight operations, crew scheduling, check-in, baggage tracking and the dashboards controllers watch every shift.
 
-The platform is **Tier 0** because when it degrades, aircraft do not move on
-time. A slow check-in service strands passengers at the gate. A crew-scheduling
-outage stops duty managers from confirming who is legal to fly. A dark flight
-board removes the operational picture an entire operations center depends on.
-The impact is measured in delayed departures, missed connections, stranded
-baggage, service-level breaches, and reputational damage.
+It’s Tier 0: when it slows down, aircraft don’t leave on time. Slow check-in strands passengers at the gate. A crew-scheduling outage means nobody can confirm who’s legal to fly.
 
-Today you join Aetherion AirOps as its new Site Reliability Engineering team. You
-will run a shift inside the Global Operations Center, take a series of real
-incidents as they unfold, and use **Azure SRE Agent** to investigate, recommend and
-recover — with you deciding what it is allowed to do, and when. The guardrails are
-the same ones a real airline would insist on.
+Today you join as the new reliability team. You run a shift in the Global Operations Center and use Azure SRE Agent to investigate and fix incidents. You decide what it may do, and when.
 
-> This is an operational and business platform built for learning. It is **not**
-> safety-of-flight avionics and it does not control real aircraft. Every fault in
-> this NanoHack is deliberately injected and fictional.
+!!! note "A safe place to practice"
+    This is a learning platform. It doesn’t control real aircraft, and every fault is injected on purpose.
 
----
+## Who you’ll work with
 
-
-## Who you'll be working with
-
-You share the Operations Center with four others. You meet them as the day
-brings them in — you don't need to remember them now.
+You meet them as the day goes on. You don’t need to remember them now.
 
 <div class="grid cards cast-cards" markdown>
 
--   ![Sam Rivera](../assets/cast/sam.webp){ .cast-portrait loading=lazy }
+-   ![Portrait of Sam Rivera](../assets/cast/sam.webp){ .cast-portrait loading=lazy }
 
     __Sam Rivera__ · Reliability engineer
 
     ---
 
-    **This is you.** Your first week in Aetherion's Global Operations Center,
-    walking into a shift that will not stay quiet. Every operational decision
-    today is yours to make.
+    This is you: your first week in the Global Operations Center.
 
--   ![Aria](../assets/cast/aria.webp){ .cast-portrait loading=lazy }
+-   ![Portrait of Aria, the Azure SRE Agent](../assets/cast/aria.webp){ .cast-portrait loading=lazy }
 
     __Aria__ · Azure SRE Agent
 
     ---
 
-    **Your AI teammate for the shift.** The hologram beside you in every scene
-    *is* the Azure SRE Agent. Treat it like a new SRE joining the team: in
-    Challenge 1 you onboard it, scope what it can see, and decide what it is
-    allowed to do.
+    Your AI teammate. You onboard it in Challenge 1 and decide what it may do.
 
--   ![Elena Vasquez](../assets/cast/elena.webp){ .cast-portrait loading=lazy }
+-   ![Portrait of Elena Vasquez](../assets/cast/elena.webp){ .cast-portrait loading=lazy }
 
     __Elena Vasquez__ · Operations director
 
     ---
 
-    Answers for the airline. Wants incidents resolved *safely*, with a human in
-    the loop, and expects them explained in business terms afterwards.
+    Wants incidents fixed safely, with a human in the loop, and explained in business terms.
 
--   ![Marco Bianchi](../assets/cast/marco.webp){ .cast-portrait loading=lazy }
+-   ![Portrait of Marco Bianchi](../assets/cast/marco.webp){ .cast-portrait loading=lazy }
 
     __Marco Bianchi__ · Crew duty manager
 
     ---
 
-    Runs the crew desk. When crew scheduling degrades, Marco cannot verify which
-    crew are rested, qualified and legal to fly — and aircraft do not depart
-    without that answer.
+    Can’t release a flight until he knows which crew are rested and legal to fly.
 
--   ![Priya Nair](../assets/cast/priya.webp){ .cast-portrait loading=lazy }
+-   ![Portrait of Priya Nair](../assets/cast/priya.webp){ .cast-portrait loading=lazy }
 
     __Priya Nair__ · FinOps analyst
 
     ---
 
-    Watches what the platform *and* the agent cost. Autonomy only counts as a win
-    if it improves outcomes without turning into runaway spend.
+    Watches what the platform and the agent cost.
 
 </div>
 
-That spread is deliberate. Whether an agent earns a place in production is never
-just an operator's call — it is decided by **execution**, **governance**,
-**business continuity** and **cost** together. You will hear from all four today.
-
----
-
-
-## The shift ahead: challenge map
-
-Read down the list and you are also reading the agent's arc: it starts read-only
-and supervised, then recovers under your approval, and only then is trusted to
-act on its own — still inside limits you set.
+## The shift ahead
 
 | # | Challenge | What you practice |
-|---|-----------|-------------------|
-| 1 | Onboard the Agent and Establish the Baseline | Connect the agent, record a healthy baseline, create your native Live Report and schedule a daily health check |
-| 2 | Detect and Investigate Without Touching Production | Detect a symptom, then read-only telemetry/log correlation and a defensible hypothesis |
-| 3 | Controlled Recovery | Human-approved remediation of the check-in incident |
-| 4 | Autonomous Recovery and Sev1 Plan | Let the agent fix a bounded incident on its own, then arm the Sev1 response plan |
-| 5 | Final Incident: Restore Global Check-In Before Peak Departure | End-to-end multi-fault response as incident commander |
-| 6 | Boarding Resumes: Brief Airline Leadership | Incident summary and leadership handover |
+|---|---|---|
+| 1 | Onboard and baseline | Connect the agent, record a healthy baseline, save a live report and schedule a daily check |
+| 2 | Detect and investigate | Find the likely cause of a slowdown without changing anything |
+| 3 | Controlled recovery | Fix the same incident, approving the change |
+| 4 | Autonomous recovery and Sev1 plan | Let the agent fix a fault alone, then set up the Sev1 plan |
+| 5 | Final major incident | Check what the agent did, then lead the recovery |
+| 6 | Leadership briefing | Explain what happened and hand over an RCA |
 
-Optional extras if you finish early: **Extra A** (give the agent Aetherion's operational
-knowledge) and **Extra B** (a specialist subagent and a reusable skill).
+Finished early? Extra A gives the agent Aetherion’s runbooks. Extra B builds a specialist subagent and a skill.
 
----
+## Five rules for the day
 
-
-## How the day works
-
-The challenges form **one continuous storyline**, not a set of unrelated
-tutorials. Each challenge begins where the last one ended: the baseline you
-capture early is the evidence you compare against later; your saved SRE Agent
-Live Report is reloaded for current measurements, not mistaken for that historical
-baseline; the permissions you
-reason about become the approvals you rely on; the autonomy you earn and the Sev1
-plan you arm are what meet you in the final incident.
-
-Follow the narrative order: C3 continues C2, and C5 needs C4's response plan.
-The scripts do **not** enforce a linear lock. Browser progress is a separate,
-manual checklist, not proof that live validation passed. Drive each challenge with:
-
-```powershell
-.\scripts\start-challenge.ps1 <N>
-.\scripts\check-challenge.ps1 <N>
-```
-
-- `start-challenge.ps1` injects the incident (or sets up a configuration
-  exercise) **without telling you the root cause**. That is your job to find.
-- `check-challenge.ps1` verifies the real end state against the live cluster and
-  API Management, with labelled self-attestations where needed. A symptom-only or "wait it
-  out" fix will not pass. The underlying fault must genuinely be cleared.
-
-**Work from evidence.** Each challenge gives you the scenario, the business
-stakes, the signals you can inspect, the guardrails, and progressive hints,
-which is enough to investigate and solve it yourself. Start read-only and use the least
-privilege that gets the job done. Review gates supported Azure mitigations, not
-every external GitHub/MCP/sandbox write; restrict those tools separately.
-Verify recovery with
-telemetry after every change, and preserve the evidence you will need for the
-incident summary at the end of the shift.
-
-**Use the agent to do the work; use `kubectl` to check the agent.** You have a
-terminal, and some of these incidents would be faster to fix by hand. Resist it.
-The point of the day is to find out where an agent earns its place and where it
-doesn't, and you learn nothing about that by racing it. Where a challenge does ask
-you to run something directly, it is to verify a claim the agent made — auditing an
-agent through the agent tells you nothing.
-
-Challenges 2 and 3 are **one ongoing incident**: detection and read-only
-investigation, then controlled recovery.
-
----
+- Do the challenges in order. Challenge 3 continues Challenge 2, and Challenge 5 needs the plan from Challenge 4.
+- Start each challenge with `start-challenge.ps1` and finish with `check-challenge.ps1`. Some checks ask you to confirm things yourself; answer honestly.
+- The start script breaks something but doesn’t say what. Finding it is your job.
+- Let the agent do the work. Use `kubectl` only to check what it tells you.
+- Keep your [shift log](../help/shift-log.md) up to date. Later challenges need it.
 
 !!! success "Your shift starts now"
-    The board is green, Aria is waiting, and nothing is on fire yet. Go and find
-    out what *healthy* looks like before something isn't.
+    The board is green, Aria is waiting, and nothing is on fire yet. Find out what healthy looks like before something isn’t.
 
-    [Start Challenge 1 →](../challenges/01-onboard-and-baseline.md){ .md-button .md-button--primary }
+    [Start Challenge 1](../challenges/01-onboard-and-baseline.md){.md-button.md-button--primary }

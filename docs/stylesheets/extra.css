@@ -250,38 +250,6 @@
   .aet-hero .aet-hero-logo { width: 56px; height: 56px; }
 }
 
-/* ---- Progression strip --------------------------------------------------- */
-.aet-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .35rem .5rem;
-  align-items: center;
-  font-weight: 600;
-  margin: 1.1rem 0 1.8rem;
-}
-.aet-flow span {
-  padding: .34rem .8rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(0, 120, 212, 0.16), rgba(0, 120, 212, 0.08));
-  border: 1px solid rgba(0, 120, 212, 0.28);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  font-size: .74rem;
-  letter-spacing: .4px;
-  text-transform: uppercase;
-  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-}
-.aet-flow span:hover {
-  transform: translateY(-1px);
-  border-color: var(--aet-azure);
-  box-shadow: 0 3px 8px rgba(0, 120, 212, 0.22);
-}
-.aet-flow em {
-  color: var(--aet-azure);
-  opacity: .55;
-  font-style: normal;
-  font-weight: 700;
-}
-
 /* ---- Status badges (soft progression) ----------------------------------- */
 .aet-badge {
   display: inline-block;
@@ -641,9 +609,50 @@
   margin: 0.5rem 0 0.6rem;
 }
 
-/* Reference is support material, not part of the walkthrough: keep the header to
-   the four steps of the journey. The pages stay in the sidebar and in-page links,
-   and consent.js still reaches reference/privacy/. */
-.md-tabs__item:has(> .md-tabs__link[href*="reference/"]) {
-  display: none;
+/* ---- Challenge story banner (UX brief 7.2) ------------------------------ */
+.md-typeset img.story-banner {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  margin: .8rem 0 1.1rem;
+  border: 1px solid var(--aet-border);
+  border-radius: 8px;
 }
+@media (max-width: 600px) {
+  .md-typeset img.story-banner { max-height: 110px; }
+}
+
+/* ---- Challenge meta line with progress dots ------------------------------ */
+.md-typeset > .aet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .8rem;
+  margin: .1rem 0 .7rem;
+  font-size: .78rem;
+  color: var(--md-default-fg-color--light);
+}
+.aet-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.aet-dots-label { margin-right: .25rem; font-weight: 600; }
+.aet-dot {
+  display: inline-block;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--aet-muted);
+}
+.aet-dot.is-done { background: var(--aet-healthy); border-color: var(--aet-healthy); }
+.aet-dot.is-current { border-color: var(--aet-azure); box-shadow: 0 0 0 2px rgba(0, 120, 212, .3); }
+
+/* ---- Done box: checklist, check command and the mark-complete button ----- */
+.md-typeset .admonition.success .aet-complete { margin: .8rem 0 .2rem; }
+
+/* ---- Finish and Privacy reset control ------------------------------------ */
+.md-typeset button.aet-progress-reset { margin: .4rem 0 1rem; }

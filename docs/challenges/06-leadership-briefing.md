@@ -1,11 +1,16 @@
-# Challenge 6 · Boarding Resumes: Brief Airline Leadership
+---
+description: Tell leadership what happened, what fixed it and what could still go wrong, and hand over an RCA with a PDF briefing.
+---
 
-!!! abstract "Challenge 06 of 06 · Act IV: Major Incident"
-    **Run mode:** Review · **Core:** evidence and reporting
+# Challenge 6 · Leadership briefing
 
-## Goal
+<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
 
-Tell **Elena** what happened, what recovery achieved and what risk remains. A green board alone does not close the incident.
+[![Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-8.webp)
+
+Boarding resumes. A green board doesn't close the incident: Elena needs to know what happened and what risk remains.
+
+**Your goal:** brief leadership and hand over an RCA.
 
 ## Start
 
@@ -13,92 +18,56 @@ Tell **Elena** what happened, what recovery achieved and what risk remains. A gr
 .\scripts\start-challenge.ps1 6
 ```
 
-No fault is added; load returns to steady state. Wait for a healthy board.
+No fault is added and load returns to steady state. Wait for a healthy board.
 
-## Steps {#tasks}
+## Steps
 
-1. Select **Settings → General → Agent mode → Edit → Review → Save**. Wait until General shows **Review**; the incident response plan has its own mode.
-2. **Reload your saved SRE Agent Live Report** to confirm steady-state recovery. Preserve its UTC readings with your C1 measurements, hypothesis, actions and service/edge evidence; report versions are not historical snapshots.
-3. In a **new normal chat**, supply that evidence. Produce a concise **leadership briefing** and a separate **engineering RCA handover**.
-4. Include rollout history, change causes and the APIM policy's **Azure Activity Log** evidence; distinguish missing evidence from “no change.”
-5. Render a **downloadable PDF with an incident-timeline chart** in the agent's Python sandbox; open it and check it.
+1. Switch **Agent mode** back to **Review**. [How to](../help/agent-mode.md)
+2. Reload your live report. Add the current values to your [shift log](../help/shift-log.md). [How to](../help/live-report.md)
+3. Start a new chat and paste your shift log notes.
+4. Paste the prompt.
+5. Open the PDF and check every page. [How to](../help/download-file.md)
 
-![Challenge 6 storyboard: Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-panel loading=lazy }
+A good briefing answers five questions: What happened? Who was affected, and for how long? What fixed it? What could still go wrong? What will we change?
 
-## Prompt {#suggested-prompt}
+## Prompt
 
-!!! quote "Paste into the agent chat"
-    ```text
-    Use today's preserved evidence to create (1) a short, impact-first leadership
-    briefing: impact, root cause, recovery, risk and lessons; and (2) an engineering
-    RCA: actions, verification, remaining risks, rollout history and APIM Activity
-    Log evidence. Separate symptom, cause, mitigation and permanent fix. Render
-    the briefing as a downloadable PDF with an incident-timeline chart.
-    Make no resource changes or external publications.
-    ```
+```text
+Use my notes to write (1) a short, impact-first leadership briefing: impact,
+cause, recovery, risk and lessons; and (2) an engineering RCA: actions,
+verification, remaining risks, rollout history and API Management Activity
+Log evidence. Separate symptom, cause, fix and permanent fix. Render the
+briefing as a downloadable PDF with an incident timeline chart. Make no
+resource changes and publish nothing.
+```
 
-## Done {#success-criteria}
+!!! success "You're done when"
+    - [ ] the platform is healthy
+    - [ ] the briefing and the RCA answer the five questions
+    - [ ] the PDF opens, reads well and has a timeline
 
-Healthy platform; defensible briefing and RCA; **opened, readable PDF with a timeline**. State timing/cost uncertainties, not invented benefits.
-
-## Check
-
-!!! success "Verify your work"
     ```powershell
     .\scripts\check-challenge.ps1 6
     ```
-    Platform checks are objective; reporting/PDF quality is self-attested. GitHub work is **optional**.
 
-## Keep for later
-
-Retain the PDF, RCA, report link and timestamped evidence for the next on-call. A report link does not grant access or freeze its data. C2 and C5 times are different tasks, not proof of memory savings.
+**Keep for later:** the PDF, the RCA and your report link, in your [shift log](../help/shift-log.md).
 
 ??? tip "Hints"
-    - Leadership wants impact; engineering needs exact actions, sources and residual risks.
-    - Kubernetes workload changes are not Azure Activity Log events. Query the APIM event within your subscription and app scope.
-    - Open the named PDF file button in the original reporting chat. If it fails, request a fresh file and verify it again.
+    - Leadership wants impact. Engineering wants exact actions, sources and remaining risks.
+    - Kubernetes changes aren't Azure Activity Log events. Look for **Set Product policy configuration** instead, and report a gap if it's missing.
+    - Say what you know, what you estimate and what's missing.
 
-??? question "Stuck? Step by step"
-    1. Open **Settings → General**. Beside **Agent mode**, select **Edit**,
-       choose **Review**, then **Save**. Saving is asynchronous: the editor can
-       close while General still says **Autonomous**, with editing disabled
-       and a change notification in progress. Wait for **Review**; do not
-       repeatedly save, change permissions/model or assume the change failed.
-    2. Select **New chat** after the saved mode is visible. The C5 incident
-       conversation belongs to a separately configured response plan; changing
-       the parent mode does not establish that incident conversation's mode.
-       Supply the C5 incident summary, UTC readings, exact actions, approvals,
-       residual failures and known evidence gaps. Label copied observations
-       separately from newly queried data.
-    3. Ask for an under-one-page briefing without Kubernetes jargon, then a
-       technical handover with exact sources. For the APIM policy, look for
-       **Set Product policy configuration**; report an evidence gap if it
-       cannot be retrieved. An Activity Log entry alone does not provide the
-       policy's XML diff.
-    4. Request Python-sandbox PDF rendering with a timeline. Wait for the
-       completed reply, then select its **named PDF file button**. The portal
-       supplies the conversation context needed for the download; a copied
-       relative `/api/files/...` link is not a standalone URL.
-    5. Open the downloaded PDF. Check every page for readable text, an
-       unclipped timeline, UTC labels and honest exact/approximate times.
-       Preserve the separate engineering handover too. If the file button
-       fails, reopen this same reporting chat and retry it once, then ask for
-       a fresh file. Do not treat a file-route error as permission to broaden
-       access or paste an authentication token.
+??? question "Something isn't working"
+    - Agent mode still says Autonomous after you save: wait for it to show Review. [How to](../help/agent-mode.md)
+    - The PDF button fails: reopen the same chat and retry once, then ask for a fresh file. [How to](../help/download-file.md)
+    - The timeline is clipped or missing UTC labels: ask the agent to fix it, then check again.
+    - More help: [Troubleshooting](../reference/troubleshooting.md)
 
 ??? note "Optional · GitHub issue and pull request"
-    Core completion needs **no write-back token**.
-    1. Use **your private template app copy**, not a fork or the lab repo.
-    2. Add the **GitHub Connector** for an RCA issue: OAuth or a short-lived, selected-repository fine-grained PAT with Issues/Pull requests write access.
-    3. For branch/file changes, add **GitHub (MCP)** with Streamable-HTTP and its prefilled URL. This path requires a PAT; grant **Contents, Issues and Pull requests: Read and write** only on your copy. An organization may require approval.
-    4. Select only necessary tools, within the agent's shared tool limit. Ask for an RCA issue and a PR improving the runbook, then verify them in GitHub.
+    You need no write-back token for the core challenge.
 
-    **Review mode is not a universal GitHub/MCP/sandbox approval barrier.** Restrict token and tool permissions/policies, explicitly approve the intended publication workflow, inspect the destination/content, and revoke the temporary token afterward. Never paste credentials into prompts or commit them.
+    1. Use your private app copy, not a fork or the lab repository.
+    2. Add the GitHub connector with OAuth or a short-lived token for your one repository. For branch changes, add GitHub (MCP) with a token that has write access to that copy.
+    3. Select only the tools you need. Ask for an RCA issue and a runbook pull request, then check them in GitHub.
 
-??? info "Reference"
-    ### Reference
-    - [Connect source code](https://learn.microsoft.com/en-us/azure/sre-agent/connect-source-code)
-    - [MCP connectors](https://learn.microsoft.com/en-us/azure/sre-agent/mcp-connectors)
-
-!!! success "NanoHack complete"
-    [Finish: you kept Aetherion flying →](finish.md){ .md-button .md-button--primary }
+    Review mode doesn't cover GitHub or MCP writes: see [Meet the SRE Agent](../getting-started/sre-agent-fundamentals.md). Revoke your token afterward.
