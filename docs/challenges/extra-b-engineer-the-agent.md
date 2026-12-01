@@ -22,7 +22,7 @@ No fault is injected, so the Operations Center stays green while you build.
 
 ## Steps
 
-1. In your lab clone, read `agents/aks-triage.agent.yaml` and `skills/crew-query-path-recovery/SKILL.md`. Ask the agent why these eight tools, and not the other 46.
+1. In your lab clone, read `agents/aks-triage.agent.yaml` and `skills/crew-query-path-recovery/SKILL.md`. Ask the agent why these eight tools, and not the rest.
 2. Create the `aks-triage` subagent from the **YAML** tab, not the Form. [How to](../help/subagent.md)
 3. Check it has the kubectl read tool, not the write tool.
 
@@ -60,7 +60,7 @@ causes and evidence. Tell me which agent produced the answer.
     - A skill belongs to the agent with both the remit and the tools to run it. Name the skill when you want it used.
 
 ??? question "Something isn't working"
-    - The canvas shows `Inherits 46 tools`: selecting tools replaces the inherited set, so list all eight.
+    - The form says the agent inherits all global tools: selecting tools replaces the inherited set, so list all eight.
     - Some tools are missing from the Form: four come from the built-in MCP server. Use the **YAML** tab.
     - The agent adopts a persona instead of delegating: call the subagent with `/agent`.
     - The skill isn't used: name it in your request.

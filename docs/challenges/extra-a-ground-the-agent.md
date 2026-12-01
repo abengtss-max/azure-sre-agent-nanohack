@@ -67,6 +67,7 @@ what you would do about it.
 ??? question "Something isn't working"
     - Both answers are identical: the runbooks aren't reaching the agent. Delete `runbook-database.md` and add it again, alone.
     - Two approval cards appear: expected. Approve the Job, then the `postgres:16-alpine` image it pulls.
+    - A card hides the command: ask the agent to name the exact command and image in chat first.
     - The agent can't apply the fix: it uses the repository from Challenge 1 over HTTPS, so keep that connection.
     - The agent offers to update the runbook: select **Skip** to keep the lab stable.
     - `/api/crew` answers but slowly: the fix must beat 400 ms, so a tile that only answers again isn't a pass.

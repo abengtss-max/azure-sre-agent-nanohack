@@ -381,8 +381,12 @@ function Wait-OwnIncidentAlertClear([int]$TimeoutMinutes = 12) {
     Write-Host "Your Sev1 alert is still firing from the previous incident. A new alert (and a new agent thread)" -ForegroundColor Yellow
     Write-Host "only appears after it resolves, so waiting for it to clear (up to $TimeoutMinutes min)..." -ForegroundColor Yellow
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
-    while ((Get-Date) -lt $deadline -and (Test-OwnIncidentAlertActive)) { Start-Sleep -Seconds 30; Write-Host "  still firing..." -ForegroundColor Gray }
-    if (Test-OwnIncidentAlertActive) { throw 'The previous alert has not cleared. Reset, wait for resolution, and start Challenge 5 again; a new auto-trigger cannot be verified yet.' }
+    $clear = 0
+    while ((Get-Date) -lt $deadline -and $clear -lt 2) {
+        if (Test-OwnIncidentAlertActive) { $clear = 0; Start-Sleep -Seconds 30; Write-Host "  still firing..." -ForegroundColor Gray }
+        else { $clear++; if ($clear -lt 2) { Start-Sleep -Seconds 20 } }
+    }
+    if ($clear -lt 2) { throw 'The previous alert has not cleared. Reset, wait for resolution, and start Challenge 5 again; a new auto-trigger cannot be verified yet.' }
     else { Write-Host "  Cleared." -ForegroundColor Green }
 }
 
@@ -728,7 +732,7 @@ $script:Challenges = [ordered]@{
             Write-Host "Create a custom subagent specialized in AKS triage for the aetherion namespace,"
             Write-Host "then encode the crew query-path recovery as a reusable skill (with guardrails)."
             Write-Host ""
-            Write-Host "  Choose the subagent's tools; don't let it inherit all 46. Leaving out" -ForegroundColor Gray
+            Write-Host "  Choose the subagent's tools; don't let it inherit every tool. Leaving out" -ForegroundColor Gray
             Write-Host "  RunKubectlWriteCommand is what makes it read-only." -ForegroundColor Gray
         }
         Check = {
