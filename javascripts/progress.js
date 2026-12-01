@@ -187,6 +187,11 @@
       var s = p.firstElementChild;
       if (s && s.tagName === "STRONG" && /^Your goal:/.test(s.textContent) && p.firstChild === s) p.classList.add("aet-goal");
     });
+    document.querySelectorAll(".md-content img.story-banner").forEach(function (img) {
+      var p = img.closest("p");
+      if (p) p.classList.add("aet-banner");
+    });
+    document.querySelectorAll(".md-content .aet-meta").forEach(chipMeta);
     labelCodeBlocks();
     numberHomeCards();
   }
@@ -383,7 +388,7 @@
 
     if (isHome()) {
       var acts = document.querySelector(".md-content .grid.cards");
-      if (acts && !document.querySelector(".aet-steps-wrap")) {
+      if (acts && doneCount(set) > 0 && !document.querySelector(".aet-steps-wrap")) {
         // The big progress box sits between the "Your shift" heading and the six cards.
         acts.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), acts);
       }

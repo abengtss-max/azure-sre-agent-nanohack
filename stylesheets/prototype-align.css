@@ -286,3 +286,12 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 .md-footer__button.md-icon svg { color: var(--pt-azure-text); }
 .md-copyright { color: var(--pt-soft); font-size: .64rem; }
 .md-copyright__highlight { color: var(--pt-soft); }
+
+/* ---- Story picture beside the intro and goal, so the goal and Start stay on the first screen ---- */
+.md-typeset p.aet-banner { float: right; width: 260px; margin: .2rem 0 .8rem 1.2rem; }
+.md-typeset p.aet-banner a { display: block; }
+.md-typeset p.aet-goal { overflow: hidden; }
+.md-typeset > h2 { clear: both; }
+@media (max-width: 600px) {
+  .md-typeset p.aet-banner { float: none; width: 100%; max-width: 360px; margin: .6rem auto .9rem; }
+}
