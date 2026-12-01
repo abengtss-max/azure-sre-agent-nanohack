@@ -12,8 +12,7 @@
 6. Under **Alert reinvestigation cooldown**, untick **Enable**.
 7. Select **Next**, then **Create**. Check the plan shows **On**.
 
-<!-- SCREENSHOT NEEDED: the response plan form with Sev1, your alert name and Meta Agent. Save it as docs/assets/howto/sev1-plan-response-plan-form-with.png, then remove the comment markers from the next line. -->
-<!-- ![The response plan form with Sev1, your alert name and Meta Agent](../assets/howto/sev1-plan-response-plan-form-with.png){ loading=lazy } -->
+![The response plan form with Sev1, your alert name and Meta Agent](../assets/howto/sev1-plan-response-plan-form-with.png){ loading=lazy }
 
 **It worked if** exactly one plan exists, it’s On and every setting matches the table.
 

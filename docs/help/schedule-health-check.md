@@ -10,8 +10,7 @@
 4. Check the task details name your app and forbid changes.
 5. Select **Cancel** to close without changing anything.
 
-<!-- SCREENSHOT NEEDED: the Scheduled tasks list with your task On. Save it as docs/assets/howto/schedule-health-check-scheduled-tasks-list-with.png, then remove the comment markers from the next line. -->
-<!-- ![The Scheduled tasks list with your task On](../assets/howto/schedule-health-check-scheduled-tasks-list-with.png){ loading=lazy } -->
+![The Scheduled tasks list with your task On](../assets/howto/schedule-health-check-scheduled-tasks-list-with.png){ loading=lazy }
 
 **It worked if** your task is On and runs daily at 08:00 UTC.
 

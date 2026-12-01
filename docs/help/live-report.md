@@ -12,8 +12,7 @@ You create the report in [Challenge 1 · Part B](../challenges/01-onboard-and-ba
 4. When it asks to save the report, check the name is **Aetherion Operations Baseline**. Then select **Allow once**.
 5. Wait until the report appears in the **Live reports** gallery.
 
-<!-- SCREENSHOT NEEDED: the Live reports gallery with the New report button. Save it as docs/assets/howto/live-report-live-reports-gallery-with.png, then remove the comment markers from the next line. -->
-<!-- ![The Live reports gallery with the New report button](../assets/howto/live-report-live-reports-gallery-with.png){ loading=lazy } -->
+![The Live reports gallery with the New report button](../assets/howto/live-report-live-reports-gallery-with.png){ loading=lazy }
 
 ## Reload it
 
