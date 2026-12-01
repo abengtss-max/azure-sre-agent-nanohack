@@ -45,7 +45,7 @@ Challenge 5 · Final major incident
   Time everything was healthy again (UTC):
 
 Challenge 6 · Leadership briefing
-  PDF file name:
+  Leadership deck file name (.pptx):
   RCA file name:
   Open risks:
 

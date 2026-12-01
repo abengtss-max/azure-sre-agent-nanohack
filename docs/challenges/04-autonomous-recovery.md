@@ -37,7 +37,7 @@ Checkpoint: after a reload, baggage is healthy and the reply lists only allowed 
     !!! warning "Set Title contains to your exact alert name"
         Severity alone also matches other Sev1 alerts in your subscription.
 
-3. Select **Add a response plan** and enter these settings. Then select **Next** → **Create**.
+3. Select **Create a response plan** and enter these settings. Then select **Next** → **Create**.
 
 | Field | Required value |
 |---|---|

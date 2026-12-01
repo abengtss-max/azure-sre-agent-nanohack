@@ -907,9 +907,9 @@ $script:Challenges = [ordered]@{
             Set-Load 'normal'
             Write-Host "The platform is stable and boarding has resumed. Close out the major incident." -ForegroundColor Gray
             Write-Host "Nothing is broken in this challenge; there is no fault to find." -ForegroundColor Gray
-            Write-Host "Produce an engineering RCA handover (with change evidence) and a leadership briefing"
-            Write-Host "(impact, root cause, recovery, risk, lessons), then have the agent render the briefing as a PDF with a"
-            Write-Host "timeline chart. Distinguish symptom, root cause, mitigation and corrective action."
+            Write-Host "Make two files from the evidence in your Challenge 5 thread: an editable leadership deck"
+            Write-Host "(.pptx, 6 slides or fewer, plain language, no commands) and a separate engineering RCA."
+            Write-Host "Mark anything missing [NEEDS INPUT]. Keep symptom, root cause, mitigation and permanent fix apart."
             Write-Host ""
             Write-Host "  Optional: close the loop through GitHub. Add the Connector and file the RCA as an" -ForegroundColor Gray
             Write-Host "  issue, then connect the GitHub MCP server and have the agent branch, commit and" -ForegroundColor Gray
@@ -921,7 +921,9 @@ $script:Challenges = [ordered]@{
             $allOk = (Test-AllAetherionServicesServing $s) -and $s.overall -eq 'operational'
             Add-CheckResult 'Every service is green' $allOk 'Finish Challenge 5 first'
             if (-not $allOk) { return @{ Pass = $false; Detail = "platform not fully healthy yet (overall=$($s.overall)) - resolve challenge 5 first" } }
-            $done = Confirm-SelfAttest 'You have the leadership briefing, the RCA and a readable PDF' -Fix 'Help > Download a file from chat'
+            $deck = Confirm-SelfAttest 'Your editable .pptx deck has 6 slides or fewer and no technical detail on the slides' -Fix 'Help > Check your leadership deck'
+            $rca = Confirm-SelfAttest 'Your separate RCA has actions, verification, remaining risks and evidence gaps' -Fix 'Challenge 6, step 6'
+            $done = $deck -and $rca
             $pub = Confirm-Verified 'Optional: the RCA is an issue on your app copy' `
             { Test-RcaIssueFiled } $(if ($slug = Get-AppRepoSlug) { "repo: $slug" } else { '' })
             $mcp = Confirm-Verified 'Optional: the agent opened a pull request through an MCP server' `
@@ -930,7 +932,7 @@ $script:Challenges = [ordered]@{
             if (-not ($pub -and $mcp)) {
                 Write-Host "  (The two optional items are not required to pass.)" -ForegroundColor Gray
             }
-            @{ Pass = ($allOk -and $done); Detail = "platform healthy=$allOk, briefing + handover + readable PDF/timeline self-attested=$done | stretch: RCA issue=$pub, pull request=$mcp" }
+            @{ Pass = ($allOk -and $done); Detail = "platform healthy=$allOk, leadership deck (.pptx) and separate RCA self-attested=$done | stretch: RCA issue=$pub, pull request=$mcp" }
         }
     }
 }

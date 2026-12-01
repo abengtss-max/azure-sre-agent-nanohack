@@ -27,7 +27,7 @@ Clear site data for this site in your browser. Private windows discard it when c
 
 ## Feedback form
 
-The form on the Finish page stores nothing and sends nothing. It opens a prefilled GitHub issue that you review and submit yourself. Issues in the public repository are visible to everyone.
+The form on the Finish page stores and sends nothing itself. It opens GitHub with your answers filled in, and nothing is posted until you submit the issue. Issues in the public repository are visible to everyone.
 
 ## Your Azure environment
 

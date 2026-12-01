@@ -100,7 +100,7 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** run the [front door check](../help/verify-yourself.md) from your own machine.
 
-??? question "The PDF button doesn't work"
+??? question "A download link doesn't work"
     **Fix:** reopen the same chat and try once more. Then ask the agent for a fresh file.
 
 ??? question "A check isn't passing yet"

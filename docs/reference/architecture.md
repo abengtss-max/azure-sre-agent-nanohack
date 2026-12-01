@@ -10,9 +10,9 @@ Blue: requests and data. Purple: telemetry to the agent. Red: the Sev1 alert. Se
 
 ## Executive view
 
-[![Executive view: users reach API Management, the application and its data, while Azure SRE Agent watches and recovers every tier](../assets/architecture/aetherion-executive.png){ loading=lazy }](../assets/architecture/aetherion-executive.png)
+[![Executive view: users reach API Management, the application and its data, while Azure SRE Agent watches and recovers every part](../assets/architecture/aetherion-executive.png){ loading=lazy }](../assets/architecture/aetherion-executive.png)
 
-Traffic enters through the API front door and reaches the services and their data. The agent watches and recovers every tier, grounded in monitoring, source code and runbooks.
+Traffic enters through the API front door and reaches the services and their data. The agent watches and recovers every part, using monitoring, source code and runbooks.
 
 ## What you watch
 

@@ -56,7 +56,11 @@ Short, click-by-click guides. Each challenge links to the ones it needs.
 
 -   [__Download a file from chat__](download-file.md)
 
-    Get the PDF briefing out of the agent.
+    Get the leadership deck and the RCA out of the agent.
+
+-   [__Check your leadership deck__](leadership-deck.md)
+
+    Six slides, plain language, no commands.
 
 -   [__Check the agent’s work yourself__](verify-yourself.md)
 
