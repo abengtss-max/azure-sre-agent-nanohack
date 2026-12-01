@@ -2470,8 +2470,11 @@ In the read-only investigation, explicitly require <strong>no changes</strong>.<
    progress. Do not repeat <strong>Save</strong> while it is pending. Do not change
    <strong>Agent permissions level</strong> or <strong>Model provider</strong> to switch modes.
    In VS Code, keep the integrated-browser tab visible while using these
-   controls. A hidden tab can make otherwise valid controls unavailable;
-   foreground the existing tab rather than forcing hidden elements.
+   controls. A background tab reports itself hidden and the browser pauses its
+   rendering, so valid controls appear to hang (verified: a hidden tab never
+   receives animation frames, while a foreground tab does). This is the browser,
+   not your agent; ordinary foreground browsers are unaffected. Foreground the
+   existing tab rather than forcing hidden elements.
    If normal controls remain unavailable after a dialog closes, reload that
    same visible agent page once. Reload discards unsaved form entries. If that
    does not restore the controls, open the same agent-console URL in a new
@@ -2545,6 +2548,14 @@ where available, for Kubernetes data-plane changes. A configured managed
 identity, kubeconfig user label or tool executor ID alone does not establish
 the Kubernetes principal. Record it as <strong>unverified</strong> if audit evidence is
 unavailable; do not silently change <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> authentication to obtain a name.</p>
+<p><strong>Verified in this lab (30 November 2026):</strong> with <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> <code>kube-audit</code> logging
+enabled, the agent's <code>RunKubectlReadCommand</code> reached the API server as user
+<strong><code>masterclient</code></strong> in group <strong><code>system:masters</code></strong>, the cluster's local
+administrator, regardless of the agent's <abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr>/Low Azure access setting.
+So Kubernetes <abbr title="Role-Based Access Control — Azure's permission model; roles decide what an identity may do.">RBAC</abbr> is not the guardrail here. Review-mode approval and the
+tool's allow-list are: the read tool accepts only <code>get</code>, <code>describe</code>, <code>logs</code>,
+<code>top</code>, <code>api-resources</code>, <code>api-versions</code>, <code>explain</code>, <code>version</code>, <code>cluster-info</code>,
+<code>config</code> and <code>rollout</code>, and requires <code>-o</code>; <code>kubectl auth</code> is rejected.</p>
 <p>Best when you want a human decision on each change.</p>
 </div>
 <div class="tabbed-block">
@@ -2636,10 +2647,11 @@ assume an older pilot's authentication behavior applies to your environment.</p>
 <li>Keep the <strong>always-on flow</strong> separate from the displayed <strong>active flow</strong>
    consumption and allocation. Whole-<abbr title="Azure Agent Unit — the consumption/billing unit for Azure SRE Agent usage.">AAU</abbr> figures do not establish the exact
    cost of one report creation or Reload, nor prove zero refresh cost.</li>
-<li><strong>Download</strong> requests a usage export. If the integrated browser does not
-   produce a file, keep the visible values and timestamp, record the export as
-   unverified and ask the facilitator for a supported download path. Do not
-   disable browser protections or claim a download succeeded.</li>
+<li><strong>Download</strong> exports the thread table as a real CSV
+   (<code>aau-consumption-&lt;year&gt;-&lt;month&gt;.csv</code>) with the thread title and type, AAUs,
+   status, last-active date and thread ID. It reports AAUs per thread, not US
+   dollars. Embedded or automated browsers may create the file without showing a
+   download; use your normal desktop browser. Do not disable browser protections.</li>
 <li>Use only real figures from your environment or the official
    <a href="https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing">pricing &amp; billing doc</a>.
    Never invent rates or savings.</li>

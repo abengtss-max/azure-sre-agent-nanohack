@@ -1871,18 +1871,18 @@
 <code>.\scripts\reset-environment.ps1</code>.</p>
 <h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open the <strong>Operations Center</strong> and <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard</strong> printed by provisioning. Confirm healthy services and live <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr>/<abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr> signals. <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> is independent telemetry, <strong>not</strong> your <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr>.</li>
-<li>Open <strong><a href="https://sre.azure.com/">Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</a> → Create agent</strong>. Use your dedicated subscription, existing app group (default <code>rg-aetherion</code>), and approved region. Use a short name such as <code>sre-alex-7c2f</code>: its <strong>first 15 characters must be unique and different from the resource group's</strong>. Create separate agent <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>. <a href="../../getting-started/portal-walkthrough/#d-create-agent">Exact wizard steps</a>.</li>
-<li>Select <strong>Azure OpenAI</strong>, not Anthropic; confirm the wizard's <strong>Covered by EU Data Boundary commitments</strong> label. Keep <strong>Review</strong> mode.</li>
-<li>After deployment, select <strong>Set up your agent</strong> and change <strong>Quickstart</strong> to <strong>Full setup</strong>. Connect:<ul>
-<li><strong>Code → Connect repositories → GitHub → Repository URL:</strong> your <strong>private template copy of <code>aetherion-airops-platform</code></strong>, never the lab repository. Complete repository-scoped authentication; no extra write-back PAT is needed here.</li>
-<li><strong>Logs → Connect logs:</strong> the application's <strong><code>aetherion-law</code></strong>, not the agent's workspace.</li>
-<li><strong>Azure resources → Add resources:</strong> <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> on your app resource group only</strong>. Do not select Subscription or <code>MC_…</code> node groups.</li>
+<li>Open the <strong>Operations Center</strong> and <strong><abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> dashboard</strong> from provisioning and confirm healthy services. <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> is independent telemetry, <strong>not</strong> your <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr>.</li>
+<li>Open <strong><a href="https://sre.azure.com/">Azure <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent</a> → Create agent</strong> in your dedicated subscription and existing app group (default <code>rg-aetherion</code>). Use a short name like <code>sre-alex-7c2f</code>: its <strong>first 15 characters must be unique and differ from the group's</strong>. Create separate agent <abbr title="Azure application-performance monitoring — requests, dependencies, exceptions, latency.">Application Insights</abbr>. <a href="../../getting-started/portal-walkthrough/#d-create-agent">Exact steps</a>.</li>
+<li>Select <strong>Azure OpenAI</strong> (not Anthropic or OpenAI · Preferred) and confirm its <strong>EU Data Boundary</strong> label. Keep <strong>Review</strong> mode.</li>
+<li>After deployment, select <strong>Set up your agent → Full setup</strong> (not Quickstart) and connect:<ul>
+<li><strong>Code → Connect repositories → GitHub → Repository URL:</strong> your <strong>private copy of <code>aetherion-airops-platform</code></strong>, never the lab repository. Use repository-scoped authentication; no write-back PAT.</li>
+<li><strong>Logs → Connect logs:</strong> the app's <strong><code>aetherion-law</code></strong>, not the agent's workspace.</li>
+<li><strong>Azure resources → Add resources:</strong> <strong><abbr title="The built-in Azure role that grants read-only access — see everything, change nothing.">Reader</abbr> on your app resource group only</strong>, never Subscription or <code>MC_…</code> groups.</li>
 </ul>
 </li>
-<li>In a normal agent chat, capture the baseline below. Record its <strong>UTC timestamp and measured values</strong>; spot-check <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>/latency against the board and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>.</li>
-<li>In the agent, select <strong>Live reports → New report</strong> and use the second prompt below. Review the proposed tools: allow only expected <strong>read-only</strong> access to your app. Wait for <strong>Aetherion Operations Baseline</strong> to save; open its tile from the gallery and select <strong>Reload</strong>. Verify your resource filters, time window, current data and at least two measurements against independent telemetry. Missing tools/data are a blocker to resolve, not “healthy.” <a href="../../getting-started/portal-walkthrough/#d3-live-report">Click-by-click help</a>.</li>
-<li>Return to the <strong>normal baseline chat</strong>, not report authoring. Ask: “Schedule this health check daily at <strong>08:00 UTC</strong> and report drift.” Do not schedule report authoring or rebuilding. <a href="../../getting-started/portal-walkthrough/#d4-schedule">Verify the task</a>.</li>
+<li>In a normal chat, capture the baseline below. Record its <strong>UTC timestamp and values</strong>; spot-check them against the board and <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr>.</li>
+<li>Select <strong>Live reports → New report</strong> and use the second prompt. Allow only expected <strong>read-only</strong> tools. When <strong>Aetherion Operations Baseline</strong> saves, open it from the gallery, select <strong>Reload</strong> and verify its filters, window and two measurements against independent telemetry. Missing data is a blocker, not “healthy.” <a href="../../getting-started/portal-walkthrough/#d3-live-report">Help</a>.</li>
+<li>In the <strong>baseline chat</strong>, not report authoring, ask: “Schedule this health check daily at <strong>08:00 UTC</strong> and report drift.” <a href="../../getting-started/portal-walkthrough/#d4-schedule">Verify the task</a>.</li>
 </ol>
 <p><img alt="Challenge 1 storyboard: Sam and Aria onboard the SRE Agent and read the baseline" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-1.webp" /></p>
 <h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
@@ -1912,20 +1912,20 @@
 </code></pre></div>
 </div>
 <h2 id="success-criteria">Done<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
-<p>Healthy platform, correct model/connections, a timestamped baseline, <strong>your native report saved in Live Reports and successfully reloaded with meaningful app data</strong>, and an enabled daily <strong>08:00 UTC</strong> health-check task.</p>
+<p>Healthy platform, correct connections, a timestamped baseline, <strong>your native report saved and reloaded with meaningful data</strong>, and an enabled daily <strong>08:00 UTC</strong> task.</p>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="admonition success">
 <p class="admonition-title">Verify your work</p>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
 </code></pre></div>
-Native report/data quality, the private-copy URL identity and baseline/chat context are <strong>self-attested</strong>. Clone readiness and the Active daily <strong>08:00 UTC</strong> schedule are separately probed. A <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> link or chat answer does not satisfy the report check.</p>
+The report, private-copy URL and baseline chat are <strong>self-attested</strong>; clone readiness and the Active <strong>08:00 UTC</strong> schedule are probed. A <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> link or chat answer does not satisfy the report check.</p>
 </div>
 <h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
-<p>Save the baseline chat, UTC measurements and native report link for C2-C6. <strong>Report versions preserve layout, not historical data</strong>; later Reloads are not your original baseline.</p>
-<p>Creating/editing a report uses active-flow AAUs. Connector-only refresh does not; model analysis on refresh does, and underlying data-query charges can still apply. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Live Reports and costs</a>. <a href="../../getting-started/sre-agent-fundamentals/#how-you-control-it-two-independent-dials">Review-mode scope</a>.</p>
+<p>Save the baseline chat, UTC measurements and report link for C2-C6. <strong>Report versions preserve layout, not historical data.</strong></p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
+<li>Editing a report uses AAUs; connector-only Reload does not, but model analysis and data queries can still cost. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/live-reports">Live Reports and costs</a>. <a href="../../getting-started/sre-agent-fundamentals/#how-you-control-it-two-independent-dials">Review-mode scope</a>.</li>
 <li>Ask which repositories and log sources are connected; expect your app copy and <code>aetherion-law</code>.</li>
 <li>Check <strong>Build + configure → Context → Code access</strong> shows only your app
   copy, <strong>Connected</strong> and a successful <strong>Last synced</strong> time. The verifier
@@ -1956,10 +1956,12 @@ Native report/data quality, the private-copy URL identity and baseline/chat cont
    the same agent once. Persistent failure needs facilitator/network help
    with the displayed Resource ID and Session ID, not another agent or
    broader permissions.
-   If the console loads but buttons stop responding, foreground its tab
-   and reload once. If that still fails, open the same agent-console URL
-   in a new visible tab, wait for loading to finish and inspect the saved
-   state before repeating an action. Do not create another agent.</li>
+   If the console loads but buttons stop responding, the tab is probably in
+   the background: browsers pause hidden tabs, so clicks wait forever. This
+   is the browser, not your agent. Foreground the tab and reload once. If
+   that still fails, open the same agent-console URL in a new visible tab,
+   wait for loading to finish and inspect the saved state before repeating
+   an action. Do not create another agent.</li>
 <li>Use <strong>Code → Connect repositories</strong>, paste your private app-copy URL, and
    review the credential scope after it finishes loading. If OAuth offers
    <strong>All repositories</strong>, stop and follow the

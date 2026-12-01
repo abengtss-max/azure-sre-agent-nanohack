@@ -1871,10 +1871,10 @@
 <h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Select <strong>Settings → General → Agent mode → Edit → Review → Save</strong>. Wait until General shows <strong>Review</strong>; the incident response plan has its own mode.</li>
-<li><strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> to confirm steady-state recovery against independent telemetry. Preserve its current UTC readings alongside the original C1 measurements, hypothesis, actions and service/edge evidence; saved report versions are not historical snapshots.</li>
-<li>In a <strong>new normal chat</strong>, supply your preserved incident evidence. Produce a concise <strong>leadership briefing</strong> and a separate <strong>engineering RCA handover</strong>.</li>
-<li>Include rollout history/change causes and the <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> policy's <strong>Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr></strong> evidence; distinguish missing evidence from “no change.”</li>
-<li>Render a <strong>downloadable PDF with an incident-timeline chart</strong> in the agent's Python sandbox; open it and check its contents.</li>
+<li><strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> to confirm steady-state recovery. Preserve its UTC readings with your C1 measurements, hypothesis, actions and service/edge evidence; report versions are not historical snapshots.</li>
+<li>In a <strong>new normal chat</strong>, supply that evidence. Produce a concise <strong>leadership briefing</strong> and a separate <strong>engineering RCA handover</strong>.</li>
+<li>Include rollout history, change causes and the <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> policy's <strong>Azure <abbr title="Azure's record of control-plane changes (who changed what, and when).">Activity Log</abbr></strong> evidence; distinguish missing evidence from “no change.”</li>
+<li>Render a <strong>downloadable PDF with an incident-timeline chart</strong> in the agent's Python sandbox; open it and check it.</li>
 </ol>
 <p><img alt="Challenge 6 storyboard: Sam and Elena brief airline leadership as boarding resumes" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-8.webp" /></p>
 <h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
@@ -1898,7 +1898,7 @@
 Platform checks are objective; reporting/PDF quality is self-attested. GitHub work is <strong>optional</strong>.</p>
 </div>
 <h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
-<p>Retain the PDF, RCA, native report link and timestamped evidence for the next on-call. A report link does not grant access or freeze its data. C2 investigation and C5 recovery times are different tasks, not causal proof of memory savings.</p>
+<p>Retain the PDF, RCA, report link and timestamped evidence for the next on-call. A report link does not grant access or freeze its data. C2 and C5 times are different tasks, not proof of memory savings.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>

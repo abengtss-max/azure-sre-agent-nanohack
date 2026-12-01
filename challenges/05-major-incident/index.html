@@ -1871,9 +1871,9 @@
 <p>The script waits for a prior alert to clear and refuses if it cannot. Allow faults and telemetry to settle before triage.</p>
 <h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open the <strong>alert-created <code>[Sev1] &lt;your alert name&gt;</code> thread</strong>, not a new chat. Check its alert-description operating bounds and audit each unattended action against cluster/change evidence.</li>
+<li>Open the <strong>alert-created <code>[Sev1] &lt;your alert name&gt;</code> thread</strong>, not a new chat. Check its operating bounds and audit each unattended action against cluster/change evidence.</li>
 <li>Order remaining recovery by business tier: flight board and legal-to-fly first.</li>
-<li>Ask whether earlier investigations/runbooks apply; distinguish remembered evidence from a new hypothesis.</li>
+<li>Ask whether earlier investigations or runbooks apply; separate remembered evidence from new hypotheses.</li>
 <li>Recover with reversible, sanctioned actions; never delete data resources.</li>
 <li>
 <p><strong>From your own machine</strong>, compare the backend and <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> separately:</p>
@@ -1885,7 +1885,7 @@
 </code></pre></div>
 </li>
 <li>
-<p><strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> during triage and after recovery. Record UTC windows/values and verify every fix against independent telemetry, not Aria's summary. Keep the report read-only; use the incident thread for remediation.</p>
+<p><strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong> during triage and after recovery. Record UTC windows and values, and verify every fix against independent telemetry, not Aria's summary. Keep the report read-only; remediate in the incident thread.</p>
 </li>
 </ol>
 <p><img alt="Challenge 5 storyboard: Sam, Aria and Elena restore global check-in before peak departure" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-7.webp" /></p>
@@ -1931,9 +1931,10 @@ Checks include images, CPU/<abbr title="Horizontal Pod Autoscaler — Kubernetes
 <li>The incident has its own context: do not assume C4 chat guardrails transferred. Retain the provisioned alert's app/namespace bounds, no data deletion, no IAM expansion and no monitoring/security bypass.</li>
 <li>No thread: check the actual alert is Fired, the title filter, Meta Agent, cooldown and monitoring role. Ask the facilitator before restarting the whole incident.</li>
 <li>Audit flight recovery with <code>kubectl rollout history deploy/flight-ops -n aetherion</code> and its deployed image.</li>
+<li>The agent may repair several tiers on its own yet hold an image change for explicit approval, saying so and leaving the alert open. Audit what it did, confirm what remains, then approve in the same incident thread. Name the exact pinned image you approve.</li>
 <li>Direct 200 but <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> failure localizes the edge; the agent's <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> role is scoped to that service.</li>
 <li>A flight rollback or zero failed gateway requests does not prove crew latency, booking capacity or the <abbr title="Azure API Management — the API &quot;front door&quot; that authenticates and rate-limits traffic to the services.">APIM</abbr> path recovered. Audit all targets and continue in the same incident thread.</li>
-<li>If the agent reports no Azure Monitor incident-update channel, retain its evidence and explicitly record the update as undelivered. An investigation-record update is not proof that the Azure Monitor alert received the same update; do not widen access just to hide that limitation.</li>
+<li>The Azure Monitor integration <strong>acknowledges</strong> the alert automatically (check <strong>Acknowledged</strong> in Azure Monitor) and syncs later alert state into the thread. Azure Monitor alerts have no comment or update field, so record progress in the incident thread. Do not widen access to hunt for an alert-update tool.</li>
 <li>Compare observations with C1. Recovery timing mixes investigation, approvals, workload and cache effects.</li>
 </ul>
 </details>

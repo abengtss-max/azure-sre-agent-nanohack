@@ -1755,6 +1755,20 @@ Managed <abbr title="Dashboarding tool used here to visualise AKS and Applicatio
 </details>
 <h2 id="during-the-hack">During the hack<a class="headerlink" href="#during-the-hack" title="Permanent link">&para;</a></h2>
 <details class="question">
+<summary>Everything stopped responding at once (HTTPS resets, <code>no such host</code> from kubectl)</summary>
+<p>The environment's compute may have been <strong>stopped</strong>, for example by tenant cost-control automation overnight.
+Resources and data remain, but the cluster and database are not running. Check, then start them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">az</span> <span class="n">aks</span> <span class="n">show</span> <span class="n">-g</span> <span class="n">rg-aetherion</span> <span class="n">-n</span> <span class="n">aetherion-aks</span> <span class="p">-</span><span class="n">-query</span> <span class="n">powerState</span><span class="p">.</span><span class="n">code</span> <span class="n">-o</span> <span class="n">tsv</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">az</span> <span class="n">postgres</span> <span class="n">flexible-server</span> <span class="n">list</span> <span class="n">-g</span> <span class="n">rg-aetherion</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"[].{name:name,state:state}"</span> <span class="n">-o</span> <span class="n">table</span>
+</code></pre></div>
+<p>If either shows <strong>Stopped</strong>, start the database first, then the cluster, and wait several minutes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">az</span> <span class="n">postgres</span> <span class="n">flexible-server</span> <span class="nb">start </span><span class="n">-g</span> <span class="n">rg-aetherion</span> <span class="n">-n</span> <span class="s2">"&lt;server-name-from-the-list&gt;"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">az</span> <span class="n">aks</span> <span class="nb">start </span><span class="n">-g</span> <span class="n">rg-aetherion</span> <span class="n">-n</span> <span class="n">aetherion-aks</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p>Tell your facilitator: the same automation can stop it again. Do not recreate the environment or the agent.</p>
+</details>
+<details class="question">
 <summary>My native <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr> is missing, empty or stale</summary>
 <p>Create it <strong>inside your agent → Live Reports → + New report</strong>, after setup.
 Check read/write access on the agent and healthy supported data connectors.
