@@ -12,7 +12,7 @@
   // reader uses the light/dark toggle. The theme prefixes its key with the site
   // base path (e.g. "/azure-sre-agent-microhack/.__palette"), so it is matched
   // by suffix rather than by exact name.
-  var FUNCTIONAL_KEYS = ["nanohack:progress:v1", "nanohack:seen-intro"];
+  var FUNCTIONAL_KEYS = ["nanohack:progress:v1", "nanohack:checks:v1", "nanohack:seen-intro"];
   var FUNCTIONAL_SUFFIXES = ["__palette"];
 
   var state = null;      // null = no decision recorded yet
@@ -113,7 +113,7 @@
       "<p>Remembers which challenges you have marked complete, whether you have seen the " +
       "introductory hint, and your light/dark preference. Turn this off and the site still " +
       "works: progress is kept for the current tab only and is lost when you close it.</p>" +
-      '<p class="aet-consent-keys"><code>nanohack:progress:v1</code>, <code>nanohack:seen-intro</code>, <code>__palette</code></p>' +
+      '<p class="aet-consent-keys"><code>nanohack:progress:v1</code>, <code>nanohack:checks:v1</code>, <code>nanohack:seen-intro</code>, <code>__palette</code></p>' +
       "</div>";
     box.appendChild(details);
 
