@@ -634,12 +634,12 @@ $script:Challenges = [ordered]@{
             $code = $agent -and (Confirm-Verified 'One repository is connected and synced' `
                 { Test-CodeRepoReady } (Get-CodeRepoDetail) -Fix 'Help > Connect your agent')
             $appCopy = $agent -and (Confirm-SelfAttest 'The connected repository is your private copy, not the template' -Fix 'Help > Connect your agent')
-            # Regulatory requirement: Azure OpenAI (EU Data Boundary), never Anthropic.
+            # Regulatory requirement: a provider covered by the EU Data Boundary (OpenAI, the default, or Azure OpenAI), never Anthropic.
             $provider = if ($agent) { $dm = (Get-AgentResource).properties.defaultModel; "$($dm.provider) / $($dm.name)" } else { '' }
-            $model = $agent -and (Confirm-Verified 'The agent uses Azure OpenAI' `
-                { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } else { $dm.provider -in @('AzureOpenAI', 'MicrosoftFoundry') } } "model: $provider" -Fix 'Help > Create your agent')
+            $model = $agent -and (Confirm-Verified 'The agent uses OpenAI, not Anthropic' `
+                { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } elseif ($dm.provider -match 'anthropic') { $false } elseif ($dm.provider -in @('OpenAI', 'AzureOpenAI', 'MicrosoftFoundry')) { $true } else { $null } } "model: $provider" -Fix 'Help > Create your agent')
             if ($agent -and -not $model) {
-                Write-Host "  Regulatory requirement: the agent must use Azure OpenAI. Change it in the agent's settings." -ForegroundColor Yellow
+                Write-Host "  Regulatory requirement: the agent must not use Anthropic. Change it in the agent's settings." -ForegroundColor Yellow
             }
             $sched = Confirm-Verified 'The daily 08:00 UTC health check is On' { Test-ScheduledTaskExists } -Fix 'Help > Schedule the daily health check'
             $base = Confirm-SelfAttest 'Your shift log has the baseline time and values' -Fix 'Challenge 1, Part B'

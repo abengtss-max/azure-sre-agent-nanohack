@@ -13,7 +13,7 @@
 4. On the Azure resources card, select **Add resources** → **Resource group** and tick only `rg-aetherion`.
 5. Keep the Reader permission level, then select **Add resource group**.
 6. Select **Done and go to agent**, and skip the tour.
-7. In **Settings** → **General**, check the agent shows Review and Azure OpenAI.
+7. In **Settings** → **General**, check the agent shows Review and OpenAI.
 
 ![Code, Logs and Azure resources, all connected](../assets/howto/connect-agent-code-logs-and-azure.png){ loading=lazy }
 

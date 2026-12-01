@@ -22,11 +22,11 @@ No fault is injected. If a service isn’t green, run `.\scripts\reset-environme
     Connect only your private app repository copy and `rg-aetherion`, never the lab repository or subscription.
 
 1. Open [sre.azure.com](https://sre.azure.com/), select **Create agent** and pick your subscription, `rg-aetherion` and region. [How to](../help/create-agent.md)
-2. Choose **Azure OpenAI (1x)**, not **OpenAI (1x) · Preferred**, and keep **Review** mode.
+2. Keep **OpenAI (1x) · Preferred**, never Anthropic, and keep **Review** mode.
 3. After deployment, select **Set up your agent**, then **Full setup**.
 4. Connect your app repository copy, the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [How to](../help/connect-agent.md)
 
-Checkpoint: **Settings** → **General** shows Review and Azure OpenAI.
+Checkpoint: **Settings** → **General** shows Review and OpenAI.
 
 ## Part B · Baseline and live report
 
@@ -66,7 +66,7 @@ AI analysis. Mark missing data as missing, never as healthy.
 ```
 
 !!! success "You're done when"
-    - [ ] the agent has Azure OpenAI, Review mode and three connections
+    - [ ] the agent has OpenAI, Review mode and three connections
     - [ ] your shift log has the baseline time and values
     - [ ] your live report reloads with current data
     - [ ] the 08:00 UTC health check is On

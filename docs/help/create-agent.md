@@ -7,12 +7,12 @@
 1. Open [sre.azure.com](https://sre.azure.com/), sign in and select **Create agent**.
 2. Select your **Subscription**, wait for the list to reload, then select the existing resource group `rg-aetherion`.
 3. Enter an **Agent name**, for example `sre-alex-7c2f`. Choose your facilitator’s **Region**, normally Sweden Central.
-4. Under **Model provider**, select **Azure OpenAI (1x)**, not **OpenAI (1x) · Preferred**. Check it says **Covered by EU Data Boundary commitments**.
+4. Under **Model provider**, keep **OpenAI (1x)**, the one marked **Preferred**. Check it says **Covered by EU Data Boundary commitments**. Never pick Anthropic.
 5. Keep **Create new** for the managed identity and Application Insights. They belong to the agent, not the app.
 6. Select **Next**, check the summary, then select **Create**.
 7. Wait for **Deployment succeeded**, usually 2–5 minutes, then select **Set up your agent**.
 
-![The Basics tab. The default is OpenAI (1x) Preferred; select Azure OpenAI (1x) instead](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy }
+![The Basics tab with OpenAI (1x) Preferred selected, the default](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy }
 
 **It worked if** the deployment succeeded and the setup page opens. Next: [Connect your agent](connect-agent.md).
 
