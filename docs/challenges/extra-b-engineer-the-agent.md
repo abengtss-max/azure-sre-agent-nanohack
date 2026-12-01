@@ -29,7 +29,7 @@ No fault is injected, so the board stays green while you build.
     !!! warning "Ask for the subagent by name"
         "Act as my AKS specialist" only plays a persona. Ask for `aks-triage` by name.
 
-4. Paste the prompt and check the thread shows **Parallel subagent execution**.
+4. [Paste the prompt](#prompt) and check the thread shows **Parallel subagent execution**.
 5. Create the skill `crew-query-path-recovery` from the whole `SKILL.md` file. [How to](../help/skill.md)
 6. Decide which agent should own the skill, and write why in your shift log.
 

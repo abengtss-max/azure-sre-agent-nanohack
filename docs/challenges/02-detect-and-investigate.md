@@ -24,7 +24,7 @@ Wait a few minutes until the board shows the slowdown. Requests can succeed and 
 
 1. Open your Operations Center and note which service tile isn't green. [How to](../help/operations-center.md)
 2. Reload your live report and compare booking latency with the baseline in your [shift log](../help/shift-log.md). [How to](../help/live-report.md)
-3. Start a new chat and paste the prompt.
+3. Start a new chat and [paste the prompt](#prompt).
 4. Ask the agent which two signals best support its answer.
 5. Write the likely cause, the two signals and a proposed fix in your shift log. Don't apply the fix.
 

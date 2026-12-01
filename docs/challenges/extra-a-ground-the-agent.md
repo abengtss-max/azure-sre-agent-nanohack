@@ -22,7 +22,7 @@ Crew scheduling degrades in two or three minutes and its neighbors follow. Read 
 
 ## Steps
 
-1. Paste the prompt before you load anything. Keep the answer as your control.
+1. [Paste the prompt](#prompt) before you load anything. Keep the answer as your control.
 2. Compare pod CPU with PostgreSQL CPU to find the origin service.
 
     !!! warning "Add `runbook-database.md` last, on its own"

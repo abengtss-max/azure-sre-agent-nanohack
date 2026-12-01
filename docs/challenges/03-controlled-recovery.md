@@ -22,7 +22,7 @@ No new fault is injected. Continue in your Challenge 2 chat.
 
 ## Steps
 
-1. In your Challenge 2 chat, paste the prompt.
+1. In your Challenge 2 chat, [paste the prompt](#prompt).
 
     !!! warning "The approval card appears only when the agent tries to make the change"
         It doesn't appear when the agent proposes a plan.

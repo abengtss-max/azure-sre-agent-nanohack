@@ -25,7 +25,7 @@ The script waits for any earlier alert to clear. Give the faults a few minutes t
 ## Steps
 
 1. Open your `[Sev1]` incident thread from **Incidents**, not a new chat. Earlier chat instructions don't carry into it, so restate your limits.
-2. Paste the prompt, then check each unattended action against the cluster change history. [How to](../help/verify-yourself.md)
+2. [Paste the prompt](#prompt), then check each unattended action against the cluster change history. [How to](../help/verify-yourself.md)
 3. Ask whether earlier investigations or runbooks apply. Separate what it remembers from new findings.
 4. Fix the rest, flight board and legal-to-fly first. Use reversible changes, and never delete data resources.
 

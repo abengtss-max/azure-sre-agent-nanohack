@@ -7,7 +7,7 @@ You create the report in Challenge 1 and reload it in every challenge after that
 ## Create it
 
 1. In your agent, select **Live reports** → **New report**. A report chat opens.
-2. Paste the report prompt from Challenge 1 and select **Send**.
+2. Paste the [report prompt from Challenge 1](../challenges/01-onboard-and-baseline.md#report-prompt) and select **Send**.
 3. The agent lists the tools it wants. Allow only read-only tools for your app.
 4. When it asks to save the report, check the name is **Aetherion Operations Baseline**. Then select **Allow once**.
 5. Wait until the report appears in the **Live reports** gallery.

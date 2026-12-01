@@ -30,8 +30,8 @@ Checkpoint: **Settings** → **General** shows Review and Azure OpenAI.
 
 ## Part B · Baseline and live report
 
-1. Start a new chat and paste the baseline prompt. Copy the time and values into your [shift log](../help/shift-log.md).
-2. Select **Live reports** → **New report** and paste the report prompt. Allow only read-only tools. [How to](../help/live-report.md)
+1. Start a new chat and [paste the baseline prompt](#baseline-prompt). Copy the time and values into your [shift log](../help/shift-log.md).
+2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only read-only tools. [How to](../help/live-report.md)
 3. Open the saved report and select **Reload**. Check two values against Application Insights.
 
 Checkpoint: the report shows current data.
@@ -43,7 +43,7 @@ Checkpoint: the report shows current data.
 
 ## Prompts
 
-Baseline prompt:
+Baseline prompt: { #baseline-prompt }
 
 ```text
 Generate a healthy baseline for the aetherion namespace: services, ready
@@ -52,7 +52,7 @@ latency, and signals to watch. Cite the data, time window and UTC timestamp.
 Make no Azure resource changes.
 ```
 
-Report prompt:
+Report prompt: { #report-prompt }
 
 ```text
 Create a live report named "Aetherion Operations Baseline". Use only my

@@ -25,7 +25,7 @@ No fault is added and load returns to steady state. Wait for a healthy board.
 1. Switch **Agent mode** back to **Review**. [How to](../help/agent-mode.md)
 2. Reload your live report. Add the current values to your [shift log](../help/shift-log.md). [How to](../help/live-report.md)
 3. Start a new chat and paste your shift log notes.
-4. Paste the prompt.
+4. [Paste the prompt](#prompt).
 5. Open the PDF and check every page. [How to](../help/download-file.md)
 
 A good briefing answers five questions: What happened? Who was affected, and for how long? What fixed it? What could still go wrong? What will we change?

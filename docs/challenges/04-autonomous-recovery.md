@@ -25,7 +25,7 @@ Let errors appear. Note the alert name the script prints; new environments use `
 1. Reload your live report and see which baggage requests fail. [How to](../help/live-report.md)
 2. Start a new chat. State your limits: allowed changes, no deleting data resources, and how to roll back.
 3. Switch **Agent mode** to **Autonomous**. [How to](../help/agent-mode.md)
-4. Paste the prompt, then check the action log.
+4. [Paste the prompt](#prompt), then check the action log.
 
 Checkpoint: after a reload, baggage is healthy and the log shows only allowed changes.
 
