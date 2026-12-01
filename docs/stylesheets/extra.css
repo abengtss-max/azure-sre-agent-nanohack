@@ -613,14 +613,10 @@
 .md-typeset img.story-banner {
   display: block;
   width: 100%;
-  max-height: 150px;
-  object-fit: cover;
+  height: auto;
   margin: .8rem 0 1.1rem;
   border: 1px solid var(--aet-border);
   border-radius: 8px;
-}
-@media (max-width: 600px) {
-  .md-typeset img.story-banner { max-height: 110px; }
 }
 
 /* ---- Challenge meta line with progress dots ------------------------------ */
