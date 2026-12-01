@@ -12,8 +12,7 @@
 6. Select **Next**, check the summary, then select **Create**.
 7. Wait for **Deployment succeeded**, usually 2–5 minutes, then select **Set up your agent**.
 
-<!-- SCREENSHOT NEEDED: the Basics tab with subscription, resource group, agent name, region and model provider filled in. Save it as docs/assets/howto/create-agent-basics-tab-with-subscription.png, then remove the comment markers from the next line. -->
-<!-- ![The Basics tab with subscription, resource group, agent name, region and model provider filled in](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy } -->
+![The Basics tab. The default is OpenAI (1x) Preferred; select Azure OpenAI (1x) instead](../assets/howto/create-agent-basics-tab-with-subscription.png){ loading=lazy }
 
 **It worked if** the deployment succeeded and the setup page opens. Next: [Connect your agent](connect-agent.md).
 

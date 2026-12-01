@@ -12,8 +12,7 @@
 
 The five tiles are Flight Ops, Crew Scheduling, Booking & Check-in, Baggage and Telemetry Ingest.
 
-<!-- SCREENSHOT NEEDED: the Operations Center with one tile red and the risk gauge raised. Save it as docs/assets/howto/operations-center-with-one-tile-red.png, then remove the comment markers from the next line. -->
-<!-- ![The Operations Center with one tile red](../assets/howto/operations-center-with-one-tile-red.png){ loading=lazy } -->
+![The Operations Center when every service is healthy; a failing service turns amber or red](../assets/howto/operations-center-healthy.png){ loading=lazy }
 
 **It worked if** you can name the unhealthy service and its state.
 

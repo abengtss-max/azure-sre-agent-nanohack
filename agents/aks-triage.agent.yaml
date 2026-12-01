@@ -1,6 +1,6 @@
 # Extra B · the AKS triage specialist.
 #
-# Paste into the YAML tab of Builder -> Agent Canvas -> Create a custom agent.
+# Paste into the YAML tab of Build + configure -> Agent Canvas -> Create a custom agent.
 # Use the YAML tab rather than the Form: the four system-mcp-monitor_* tools come
 # from the built-in MCP server and are not offered in the Form tool picker, so a
 # Form-only attempt produces a half-scoped specialist.

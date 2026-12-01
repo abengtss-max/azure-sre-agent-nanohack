@@ -9,8 +9,7 @@
 5. Select **Create**.
 6. In chat, type `/agent`, select `aks-triage` and ask your question. Or ask: 
 
-<!-- SCREENSHOT NEEDED: the Create subagent dialog on the YAML tab. Save it as docs/assets/howto/subagent-create-subagent-dialog-on.png, then remove the comment markers from the next line. -->
-<!-- ![The Create subagent dialog on the YAML tab](../assets/howto/subagent-create-subagent-dialog-on.png){ loading=lazy } -->
+![The Create a custom agent dialog on the YAML tab](../assets/howto/subagent-create-subagent-dialog-on.png){ loading=lazy }
 
 **It worked if** the thread shows **Parallel subagent execution** and the answer names `aks-triage`.
 

@@ -8,8 +8,7 @@
 4. Check the **Description** says when to use the skill. The agent matches on it.
 5. Select **Create**.
 
-<!-- SCREENSHOT NEEDED: the skill editor with the SKILL.md content and description. Save it as docs/assets/howto/skill-skill-editor-with-the.png, then remove the comment markers from the next line. -->
-<!-- ![The skill editor with the SKILL.md content and description](../assets/howto/skill-skill-editor-with-the.png){ loading=lazy } -->
+![The Create skill editor with the name, description and SKILL.md](../assets/howto/skill-skill-editor-with-the.png){ loading=lazy }
 
 **It worked if** the skill is listed and the agent uses it when you name it.
 

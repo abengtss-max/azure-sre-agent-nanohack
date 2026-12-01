@@ -20,6 +20,8 @@ Azure SRE Agent is an AI teammate for running production on Azure. It investigat
 
 You start read-only and earn autonomy.
 
+![The agent portal: the left menu used in every challenge, from Operations hub to Settings](../assets/howto/agent-portal-overview.png){ loading=lazy }
+
 !!! info "Review mode covers Azure changes"
     In Review mode, the agent asks before supported Azure changes. It doesn’t ask before every GitHub, MCP or sandbox action, so limit those tools separately.
 

@@ -15,8 +15,7 @@
 6. Select **Done and go to agent**, and skip the tour.
 7. In **Settings** → **General**, check the agent shows Review and Azure OpenAI.
 
-<!-- SCREENSHOT NEEDED: the Code, Logs and Azure resources cards, all connected. Save it as docs/assets/howto/connect-agent-code-logs-and-azure.png, then remove the comment markers from the next line. -->
-<!-- ![The Code, Logs and Azure resources cards, all connected](../assets/howto/connect-agent-code-logs-and-azure.png){ loading=lazy } -->
+![Code, Logs and Azure resources, all connected](../assets/howto/connect-agent-code-logs-and-azure.png){ loading=lazy }
 
 **It worked if** all three cards show as connected and the agent can list what’s in `rg-aetherion`.
 
