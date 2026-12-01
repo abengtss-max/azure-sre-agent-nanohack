@@ -145,6 +145,7 @@ nav:
           - Create your agent: help/create-agent.md
           - Connect your agent: help/connect-agent.md
           - Create and reload your live report: help/live-report.md
+          - Read the Operations Center: help/operations-center.md
           - Schedule the daily health check: help/schedule-health-check.md
           - Switch agent mode: help/agent-mode.md
           - Approve an action: help/approve-action.md

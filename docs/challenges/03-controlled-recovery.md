@@ -29,7 +29,7 @@ No new fault is injected. Continue in your Challenge 2 chat.
 
 2. When the plan looks good, say "Apply the booking fix now."
 3. When the approval card appears, check the command and the target. Then select **Approve action**. [How to](../help/approve-action.md)
-4. Reload your live report and compare booking latency with your baseline. [How to](../help/live-report.md)
+4. Check Booking & Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. [How to](../help/live-report.md)
 
 ## Prompt
 

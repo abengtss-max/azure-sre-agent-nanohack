@@ -22,7 +22,7 @@ Short, click-by-click guides. Each challenge links to the ones it needs.
 
 -   [__Connect your agent__](connect-agent.md)
 
-    Code, logs and Reader access torg-aetherion.
+    Code, logs and Reader access to `rg-aetherion`.
 
 -   [__Create and reload your live report__](live-report.md)
 
@@ -37,6 +37,10 @@ Short, click-by-click guides. Each challenge links to the ones it needs.
 ## During the challenges
 
 <div class="grid cards" markdown>
+
+-   [__Read the Operations Center__](operations-center.md)
+
+    See which service is unhealthy, then dig in with your live report.
 
 -   [__Switch agent mode__](agent-mode.md)
 

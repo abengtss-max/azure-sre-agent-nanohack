@@ -5,7 +5,7 @@ You need these in Set up and Challenge 1.
 **Before you start:** the setup script has finished.
 
 1. Copy the Operations Center and Grafana links from the setup output into your [shift log](shift-log.md).
-2. Open the Operations Center. Every service tile should be green and the risk gauge low.
+2. Open the Operations Center. Every service tile should be green and the risk gauge low. [How to read it](operations-center.md)
 3. Open Grafana and sign in with your Azure account. Open the **Aetherion** dashboard and check data is flowing.
 4. In the [Azure portal](https://portal.azure.com), search for `rg-aetherion` and pin it with the star.
 

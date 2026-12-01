@@ -42,7 +42,8 @@ The script waits for any earlier alert to clear. Give the faults a few minutes t
         -SkipHttpErrorCheck).StatusCode
     ```
 
-6. Reload your live report during triage and after recovery. Record UTC times and values, and verify each fix yourself. [How to](../help/live-report.md)
+6. Check which tiles are still red in the Operations Center. [How to](../help/operations-center.md)
+7. Reload your live report during triage and after recovery. Record UTC times and values, and verify each fix yourself. [How to](../help/live-report.md)
 
 ## Prompt
 
