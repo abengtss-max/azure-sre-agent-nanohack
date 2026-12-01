@@ -2067,7 +2067,7 @@
 <p>Baggage is failing for some passengers. This time the agent fixes it without you.</p>
 <p><strong>Your goal:</strong> let the agent fix baggage alone, then set up the Sev1 plan that Challenge 5 needs.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
 </code></pre></div>
 <p>Let errors appear. Note the alert name the script prints; new environments use <code>aetherion-major-incident</code>.</p>
 <h2 id="part-a-let-the-agent-fix-it">Part A · Let the agent fix it<a class="headerlink" href="#part-a-let-the-agent-fix-it" title="Permanent link">&para;</a></h2>
@@ -2136,7 +2136,7 @@
 </table>
 <p>Checkpoint: your plan is the only plan, and it's On.</p>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Baggage returns intermittent errors to a slice of traffic. Within the limits
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Baggage returns intermittent errors to a slice of traffic. Within the limits
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>I set, find the fault, apply the safe, reversible fix on your own, and
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>report each action and why automating it was safe.
 </code></pre></div>
@@ -2147,7 +2147,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the agent's actions stayed within your limits</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> one plan exists, it's On and it has every setting in the table</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
 </code></pre></div>
 </div>
 <p><strong>Keep for later:</strong> the action log, your alert name and the plan settings, in your <a href="../../help/shift-log/">shift log</a>.</p>

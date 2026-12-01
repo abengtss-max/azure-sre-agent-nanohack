@@ -189,6 +189,43 @@
       var s = p.firstElementChild;
       if (s && s.tagName === "STRONG" && /^Your goal:/.test(s.textContent) && p.firstChild === s) p.classList.add("aet-goal");
     });
+    labelCodeBlocks();
+    numberHomeCards();
+  }
+
+  // Prompts and commands get a labelled header so each kind is recognised at a glance.
+  var LANG_LABELS = { text: "Prompt", powershell: "PowerShell", bash: "Bash", yaml: "YAML", json: "JSON", kusto: "KQL", kql: "KQL" };
+  function labelCodeBlocks() {
+    document.querySelectorAll(".md-content .highlight").forEach(function (block) {
+      if (block.dataset.labelled) return;
+      var m = (block.className.match(/language-([a-z0-9]+)/) || [])[1];
+      if (!m) return;
+      block.dataset.labelled = "1";
+      var head = document.createElement("div");
+      head.className = "aet-code-h" + (m === "text" ? " is-prompt" : "");
+      var label = document.createElement("span");
+      label.textContent = LANG_LABELS[m] || m.toUpperCase();
+      head.appendChild(label);
+      block.insertBefore(head, block.firstChild);
+      block.classList.add("aet-has-head");
+    });
+  }
+
+  // Turns "1 · Title" card links on Home into the prototype's numbered-circle cards.
+  function numberHomeCards() {
+    if (!isHome()) return;
+    document.querySelectorAll(".md-content .grid.cards > ul > li").forEach(function (li) {
+      if (li.querySelector(".aet-card-num")) return;
+      var strong = li.querySelector("p:first-child a strong");
+      var m = strong && strong.textContent.match(/^(\d+)\s\u00b7\s(.+)$/);
+      if (!m) return;
+      strong.textContent = m[2];
+      var num = document.createElement("span");
+      num.className = "aet-card-num";
+      num.textContent = m[1];
+      li.insertBefore(num, li.firstChild);
+      li.classList.add("aet-ch-card");
+    });
   }
 
   function renderMeta(challenge, set) {
@@ -351,12 +388,8 @@
       }
       document.querySelectorAll('.md-content .grid.cards a[href*="challenges/"]').forEach(function (a) {
         var m = a.getAttribute("href").match(/(\d{2})-/);
-        if (m && set.has(parseInt(m[1], 10)) && !a.querySelector(".aet-check-inline")) {
-          var c = document.createElement("span");
-          c.className = "aet-check-inline";
-          c.textContent = "\u2713";
-          a.appendChild(c);
-        }
+        var li = a.closest("li");
+        if (m && li) li.classList.toggle("is-done", set.has(parseInt(m[1], 10)));
       });
     }
 
