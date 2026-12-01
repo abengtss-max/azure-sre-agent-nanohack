@@ -1008,7 +1008,9 @@
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1017,7 +1019,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -1972,7 +1974,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1981,7 +1985,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -2045,12 +2049,12 @@
 <p>The platform is stable, so it's a good time to invest in tooling. You've repeated the same Kubernetes triage and the same crew recovery. Make both reusable.</p>
 <p><strong>Your goal:</strong> build an <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist subagent with only the tools it needs, then encode the crew recovery as a skill.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
 </code></pre></div>
-<p>No fault is injected, so the board stays green while you build.</p>
+<p>No fault is injected, so the Operations Center stays green while you build.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask why these eight tools, and not the other 46.</li>
+<li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask the agent why these eight tools, and not the other 46.</li>
 <li>Create the <code>aks-triage</code> subagent from the <strong>YAML</strong> tab, not the Form. <a href="../../help/subagent/">How to</a></li>
 <li>
 <p>Check it has the kubectl read tool, not the write tool.</p>
@@ -2077,9 +2081,9 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>aks-triage</code> has a deliberate tool set, with the kubectl read tool present and the write tool absent</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you invoked it by name and its triage is useful</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the skill captures the recovery with its limits and loads</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you can say why the main agent owns the skill</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you can say which agent owns the skill, and why</li>
 </ul>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
 </code></pre></div>
 </div>
 <p><strong>Keep for later:</strong> your tool list and who owns the skill, in your <a href="../../help/shift-log/">shift log</a>.</p>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Check what your Sev1 plan already did, then lead the recovery of the flight board, crew, check-in and API edge.">
+        <meta name="description" content="Check what your Sev1 plan already did, then lead the recovery of Flight Ops, Crew Scheduling, Booking & Check-in and the API front door.">
       
       
         <meta name="author" content="Aetherion AirOps Reliability Engineering">
@@ -133,14 +133,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure SRE Agent NanoHack">
   <meta property="og:title" content="5 · Final major incident · Azure SRE Agent NanoHack">
-  <meta property="og:description" content="Check what your Sev1 plan already did, then lead the recovery of the flight board, crew, check-in and API edge.">
+  <meta property="og:description" content="Check what your Sev1 plan already did, then lead the recovery of Flight Ops, Crew Scheduling, Booking & Check-in and the API front door.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/challenges/05-major-incident/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="5 · Final major incident · Azure SRE Agent NanoHack">
-  <meta name="twitter:description" content="Check what your Sev1 plan already did, then lead the recovery of the flight board, crew, check-in and API edge.">
+  <meta name="twitter:description" content="Check what your Sev1 plan already did, then lead the recovery of Flight Ops, Crew Scheduling, Booking & Check-in and the API front door.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/aetherion-airops-favicon-32.png">
@@ -896,7 +896,9 @@
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -905,7 +907,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -1972,7 +1974,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1981,7 +1985,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -2042,7 +2046,7 @@
 <p class="aet-meta">Act IV · Major incident · Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
 
 <p><a href="../../assets/storyboard/img-challenge-7.webp"><img alt="Sam, Aria and Elena restore global check-in before peak departure" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-7.webp" /></a></p>
-<p>Restore global check-in before peak departure. The flight board, crew, check-in and API edge are failing, and your Sev1 plan has already woken the agent.</p>
+<p>Restore global check-in before peak departure. Flight Ops, Crew Scheduling, Booking &amp; Check-in and the API front door are failing, and your Sev1 plan has already woken the agent.</p>
 <p><strong>Your goal:</strong> check what the agent already did, then lead the rest of the recovery.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <p>Check that your Sev1 plan from Challenge 4 is still the only plan and is On (<a href="../04-autonomous-recovery/">settings</a>).</p>
@@ -2051,16 +2055,10 @@
 <p>The script waits for any earlier alert to clear. Give the faults a few minutes to settle.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open your <code>[Sev1]</code> incident thread from <strong>Incidents</strong>, not a new chat. Earlier chat instructions don't carry into it, so restate your limits.</li>
-<li><a href="#prompt">Paste the prompt</a>, then check each unattended action against the cluster change history. <a href="../../help/verify-yourself/">How to</a></li>
-<li>Ask whether earlier investigations or runbooks apply. Separate what it remembers from new findings.</li>
-<li>
-<p>Fix the rest, flight board and legal-to-fly first. Use reversible changes, and never delete data resources.</p>
-<div class="admonition warning">
-<p class="admonition-title">A green board can hide a broken edge</p>
-<p>The Operations Center skips API Management.</p>
-</div>
-</li>
+<li>Open <strong>Incidents</strong>, select your alert, then <strong>Full page</strong>. Its chat title starts with <code>[Sev1]</code>. Work in this thread, not a new chat.</li>
+<li><a href="#prompt">Paste the prompt</a>. Check each action it lists against the change history. <a href="../../help/verify-yourself/">How to</a></li>
+<li>Fix what's still broken, Flight Ops and Crew Scheduling first. <strong>Completed</strong> means the turn ended, not that the service recovered.</li>
+<li>When the agent waits for your approval, for example before changing a container image, approve in the same thread and name the exact image.</li>
 <li>
 <p>From your own machine, compare the direct call with the API Management call:</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$st</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="p">.\</span><span class="n">scripts</span><span class="p">\.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="n">-Raw</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>
@@ -2069,23 +2067,28 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">-Headers</span> <span class="p">@{</span> <span class="s1">'Ocp-Apim-Subscription-Key'</span> <span class="p">=</span> <span class="nv">$st</span><span class="p">.</span><span class="n">apimSubscriptionKey</span> <span class="p">}</span> <span class="p">`</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">-SkipHttpErrorCheck</span><span class="p">).</span><span class="n">StatusCode</span>
 </code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Green doesn't mean the API works</p>
+<p>The Operations Center skips API Management.</p>
+</div>
 </li>
 <li>
-<p>Check which tiles are still red in the Operations Center. <a href="../../help/operations-center/">How to</a></p>
+<p>Check the tiles in your Operations Center, then reload your live report. Write the UTC time and values in your shift log. <a href="../../help/live-report/">How to</a></p>
 </li>
-<li>Reload your live report during triage and after recovery. Record UTC times and values, and verify each fix yourself. <a href="../../help/live-report/">How to</a></li>
 </ol>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>You picked this incident up before I did. List every unattended action and how
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>I can verify it. What remains broken, what should I address first, and which
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>prior evidence or runbooks apply?
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>You picked this incident up before I did. My limits: make only reversible
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>changes inside rg-aetherion, never delete a data resource, and tell me how
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>to roll back each change. List every unattended action and how I can verify
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>it. What remains broken, what should I fix first, and which earlier evidence
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>or runbooks apply?
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> every service answers (it can still be slow at peak)</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the services run their normal versions and capacity</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> crew answers in under 800 ms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Crew Scheduling answers in under 800 ms</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the API returns 200 through API Management</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your Sev1 alert fired during this challenge</li>
 </ul>
@@ -2097,20 +2100,18 @@
 <summary>Hints</summary>
 <ul>
 <li>Restore the layer that changed, not a workaround.</li>
-<li>Fixing the API edge can reveal hidden problems.</li>
+<li>Fixing the API front door can reveal hidden problems.</li>
 <li>If you built Extra B, name <code>aks-triage</code> and <code>crew-query-path-recovery</code> in the thread.</li>
 </ul>
 </details>
 <details class="question">
 <summary>Something isn't working</summary>
 <ul>
-<li>Find the thread: <strong>Incidents</strong> → your alert → <strong>Full page</strong>. Its chat title starts with <code>[Sev1]</code>.</li>
-<li><strong>In progress</strong> means working. <strong>Completed</strong> means that turn ended, not that everything recovered.</li>
-<li>The agent may fix several tiers but wait for your approval before changing a container image, and leave the alert open. Check what it did, then approve in the same thread and name the exact image.</li>
+<li><strong>In progress</strong> means working. If the agent seems stuck, ask it for its current step.</li>
 <li>Alerts can't take comments, so record progress in the thread. The agent only acknowledges the alert.</li>
 <li><strong>Resolved</strong> doesn't mean every tier recovered. Verify each one yourself, directly and through API Management.</li>
 <li>No thread: check your plan settings and that the alert fired, then ask your facilitator.</li>
-<li>Direct call returns 200 but the API Management call fails: look at the API edge.</li>
+<li>Direct call returns 200 but the API Management call fails: look at the API front door.</li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
 </details>
@@ -2138,11 +2139,11 @@
 </tr>
 <tr>
 <td>18:17</td>
-<td>Flight board dark</td>
+<td>Flight Ops dark</td>
 </tr>
 <tr>
 <td>18:21</td>
-<td>API edge fails</td>
+<td>API front door fails</td>
 </tr>
 <tr>
 <td>18:23</td>

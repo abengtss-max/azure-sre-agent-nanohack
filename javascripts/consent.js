@@ -110,10 +110,10 @@
       '<div class="aet-consent-cat">' +
       '<label><input type="checkbox" id="aet-consent-functional"' + (allows("functional") ? " checked" : "") +
       "> <strong>Functional</strong></label>" +
-      "<p>Remembers which challenges you have marked complete, whether you have seen the " +
-      "introductory hint, and your light/dark preference. Turn this off and the site still " +
+      "<p>Remembers which challenges you have marked complete, which checklist items you have ticked, " +
+      "and your light/dark preference. Turn this off and the site still " +
       "works: progress is kept for the current tab only and is lost when you close it.</p>" +
-      '<p class="aet-consent-keys"><code>nanohack:progress:v1</code>, <code>nanohack:checks:v1</code>, <code>nanohack:seen-intro</code>, <code>__palette</code></p>' +
+      '<p class="aet-consent-keys"><code>nanohack:progress:v1</code>, <code>nanohack:checks:v1</code>, <code>__palette</code></p>' +
       "</div>";
     box.appendChild(details);
 

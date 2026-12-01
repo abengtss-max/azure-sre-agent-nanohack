@@ -1909,7 +1909,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1935,7 +1937,7 @@
 
 
 <h1 id="set-up-the-sev1-response-plan">Set up the Sev1 response plan<a class="headerlink" href="#set-up-the-sev1-response-plan" title="Permanent link">&para;</a></h1>
-<p>Challenge 4, Part B. The settings are in the table on the challenge page.</p>
+<p><a href="../../challenges/04-autonomous-recovery/#part-b-prepare-the-sev1-plan">← Challenge 4 · Part B</a>. The settings are in the table there.</p>
 <p><strong>Before you start:</strong> your alert name is in your <a href="../shift-log/">shift log</a>.</p>
 <ol>
 <li>Open <strong>Incidents</strong> → <strong>Connect an incident platform</strong>. Select <strong>Azure Monitor</strong>, not PagerDuty, then <strong>Save</strong>.</li>
@@ -1943,7 +1945,7 @@
 <li>In <strong>Triggers &amp; response plans</strong>, delete the default quickstart plan if there is one.</li>
 <li>Select <strong>Add a response plan</strong> and enter the settings from the table.</li>
 <li>Under <strong>Severity</strong>, choose only <strong>Sev1</strong>, not <strong>All severity</strong>.</li>
-<li>Clear <strong>Alert reinvestigation cooldown</strong> → <strong>Enable</strong>.</li>
+<li>Under <strong>Alert reinvestigation cooldown</strong>, untick <strong>Enable</strong>.</li>
 <li>Select <strong>Next</strong>, then <strong>Create</strong>. Check the plan shows <strong>On</strong>.</li>
 </ol>
 <!-- SCREENSHOT NEEDED: the response plan form with Sev1, your alert name and Meta Agent. Save it as docs/assets/howto/sev1-plan-response-plan-form-with.png, then remove the comment markers from the next line. -->

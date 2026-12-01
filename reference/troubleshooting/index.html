@@ -1665,7 +1665,9 @@
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1674,7 +1676,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -1988,7 +1990,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1997,7 +2001,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -2092,6 +2096,16 @@
 <p><strong>Why:</strong> older environments keep their original alert name.</p>
 <p><strong>Fix:</strong> use the name setup printed. Find it with <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName</code>.</p>
 </details>
+<details class="question">
+<summary>kubectl isn't recognised</summary>
+<p><strong>Why:</strong> setup adds kubectl to the path for that terminal only.</p>
+<p><strong>Fix:</strong> run the <code>az aks install-cli</code> and <code>PATH</code> lines from <a href="../../getting-started/environment/">Set up</a> again in this terminal.</p>
+</details>
+<details class="question">
+<summary>start-challenge.ps1 isn't recognised</summary>
+<p><strong>Why:</strong> the scripts run from the lab folder.</p>
+<p><strong>Fix:</strong> run <code>Set-Location azure-sre-agent-nanohack</code>, then the command again.</p>
+</details>
 <h2 id="agent-portal">Agent portal<a class="headerlink" href="#agent-portal" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>The agent site doesn't load</summary>
@@ -2148,10 +2162,10 @@
 </details>
 <details class="question">
 <summary>The Sev1 plan never starts an investigation</summary>
-<p><strong>Fix:</strong> check Azure Monitor is connected and exactly one plan is On, with <strong>Sev1</strong> only, your exact alert name, <strong>Meta Agent</strong>, <strong>Autonomous</strong> and no cooldown. If the agent lacks its monitoring role, run <code>.\scripts\grant-agent-monitor-access.ps1</code>.</p>
+<p><strong>Fix:</strong> check Azure Monitor is connected and exactly one plan is On, with <strong>Sev1</strong> only, your exact alert name, <strong><abbr title="The default responder in a response plan.">Meta Agent</abbr></strong>, <strong>Autonomous</strong> and no cooldown. If the agent lacks its monitoring role, run <code>.\scripts\grant-agent-monitor-access.ps1</code>.</p>
 </details>
 <details class="question">
-<summary>The board is green but customers still fail</summary>
+<summary>The Operations Center is green but customers still fail</summary>
 <p><strong>Why:</strong> the Operations Center doesn’t go through API Management.</p>
 <p><strong>Fix:</strong> run the <a href="../../help/verify-yourself/">front door check</a> from your own machine.</p>
 </details>

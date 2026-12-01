@@ -1907,7 +1907,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1947,6 +1949,10 @@
 <td>Azure Agent Unit: how Azure SRE Agent usage is measured and billed.</td>
 </tr>
 <tr>
+<td>Activity log</td>
+<td>Azure’s record of who changed which resource, and when.</td>
+</tr>
+<tr>
 <td>Agent mode</td>
 <td>Review waits for your approval before Azure changes. Autonomous acts within the agent’s permissions.</td>
 </tr>
@@ -1955,12 +1961,12 @@
 <td>Azure Kubernetes Service, the cluster that runs Aetherion’s services.</td>
 </tr>
 <tr>
-<td>API Management (<abbr title="Azure API Management. The front door for partner and mobile API traffic.">APIM</abbr>)</td>
-<td>The front door for partner and mobile API traffic.</td>
+<td>Alert reinvestigation cooldown</td>
+<td>How long the agent waits before it looks at the same alert again.</td>
 </tr>
 <tr>
-<td>Activity log</td>
-<td>Azure’s record of who changed which resource, and when.</td>
+<td>API Management (<abbr title="Azure API Management. The front door for partner and mobile API traffic.">APIM</abbr>)</td>
+<td>The front door for partner and mobile API traffic.</td>
 </tr>
 <tr>
 <td>Application Insights</td>
@@ -1971,12 +1977,44 @@
 <td>The card the agent shows before a change in Review mode. You approve or reject it there.</td>
 </tr>
 <tr>
+<td>Baseline</td>
+<td>The normal values when everything is healthy, so you can spot a change later.</td>
+</tr>
+<tr>
+<td>Canary</td>
+<td>A new version that gets a small share of traffic first.</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td>A connection that lets the agent read a tool, such as GitHub or Log Analytics.</td>
+</tr>
+<tr>
+<td>Deployment, pod</td>
+<td>A deployment keeps a set number of copies of a service running. Each copy is a pod.</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>A change away from your baseline.</td>
+</tr>
+<tr>
 <td><abbr title="Horizontal Pod Autoscaler. Adds or removes copies of a service as load changes.">HPA</abbr></td>
 <td>Horizontal Pod Autoscaler: adds or removes copies of a service as load changes.</td>
 </tr>
 <tr>
+<td>Image tag</td>
+<td>The version label of a container image.</td>
+</tr>
+<tr>
+<td>Incident thread</td>
+<td>The chat the agent opens by itself when your Sev1 plan picks up an alert.</td>
+</tr>
+<tr>
 <td><abbr title="Kusto Query Language. Used to search Log Analytics.">KQL</abbr></td>
 <td>Kusto Query Language, used to search Log Analytics.</td>
+</tr>
+<tr>
+<td>Latency, <abbr title="The time that 95 of every 100 requests beat.">p95</abbr></td>
+<td>How long a request takes. <abbr title="The time that 95 of every 100 requests beat.">p95</abbr> is the time that 95 of every 100 requests beat.</td>
 </tr>
 <tr>
 <td>Live report</td>
@@ -1991,16 +2029,28 @@
 <td>An Azure identity for the agent, so it needs no stored secrets.</td>
 </tr>
 <tr>
+<td>Manifest</td>
+<td>The file in the repository that says how a service should run.</td>
+</tr>
+<tr>
 <td><abbr title="Model Context Protocol. A standard way to connect extra tools to the agent.">MCP</abbr></td>
 <td>Model Context Protocol: a standard way to connect extra tools to the agent.</td>
 </tr>
 <tr>
-<td><abbr title="On-behalf-of. An action that runs with your own credentials. Not used here: every action runs as the agent.">OBO</abbr></td>
-<td>On-behalf-of: an action that runs with your own credentials. Not used here: every action runs as the agent.</td>
+<td><abbr title="The default responder in a response plan.">Meta Agent</abbr></td>
+<td>The default responder in a response plan. Leave it selected.</td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td>A named area in the cluster. All Aetherion services run in <code>aetherion</code>.</td>
+</tr>
+<tr>
+<td><abbr title="On-behalf-of. When the agent’s own access isn’t enough, it can ask to use yours for one approved action. Here its own access is normally enough.">OBO</abbr></td>
+<td>On-behalf-of: when the agent’s own access isn’t enough, it can ask to use yours for one approved action. Here its own access is normally enough.</td>
 </tr>
 <tr>
 <td>Operations Center</td>
-<td>Aetherion’s live board: service health, risk and business impact.</td>
+<td>Aetherion’s live dashboard: service health, risk and business impact.</td>
 </tr>
 <tr>
 <td><abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr></td>
@@ -2027,12 +2077,24 @@
 <td>Tells the agent which alerts to pick up and how much it may do.</td>
 </tr>
 <tr>
+<td>Rollout, rollback</td>
+<td>A rollout releases a new version of a service. A rollback returns to the previous one.</td>
+</tr>
+<tr>
+<td>Scheduled task</td>
+<td>A prompt the agent runs on a timetable, such as your daily health check.</td>
+</tr>
+<tr>
 <td>Sev1</td>
 <td>Severity 1: a critical incident.</td>
 </tr>
 <tr>
 <td>Shift log</td>
 <td>Your notes file for things later challenges need.</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>A measurement that shows something changed, such as response time, errors or CPU.</td>
 </tr>
 <tr>
 <td>Skill</td>

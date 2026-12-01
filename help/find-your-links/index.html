@@ -1909,7 +1909,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -1935,7 +1937,7 @@
 
 
 <h1 id="find-your-links">Find your links<a class="headerlink" href="#find-your-links" title="Permanent link">&para;</a></h1>
-<p>You need these in Set up and Challenge 1.</p>
+<p>You need these in <a href="../../getting-started/environment/">Set up</a> and <a href="../../challenges/01-onboard-and-baseline/">Challenge 1</a>.</p>
 <p><strong>Before you start:</strong> the setup script has finished.</p>
 <ol>
 <li>Copy the Operations Center and Grafana links from the setup output into your <a href="../shift-log/">shift log</a>.</li>
@@ -1946,13 +1948,13 @@
 <!-- SCREENSHOT NEEDED: the Operations Center with every service tile green. Save it as docs/assets/howto/find-your-links-operations-center-with-every.png, then remove the comment markers from the next line. -->
 <!-- ![The Operations Center with every service tile green](../assets/howto/find-your-links-operations-center-with-every.png){ loading=lazy } -->
 
-<p><strong>It worked if</strong> the board is green and Grafana shows recent data.</p>
+<p><strong>It worked if</strong> every tile is green and Grafana shows recent data.</p>
 <p>Grafana is a second view for double-checking the agent. Your live report is different: you create it inside the agent in Challenge 1.</p>
 <details class="question">
 <summary>If something looks wrong</summary>
 <ul>
 <li>Lost the Operations Center link: run <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).httpsUrl</code>.</li>
-<li>Grafana asks for access: ask your facilitator for Grafana Viewer on the workspace.</li>
+<li>Grafana asks for access: sign in with the same account you use for Azure. If it still refuses, ask your facilitator to run the access step again.</li>
 <li>There’s no HTTPS link: setup isn’t finished. Run the setup script again.</li>
 </ul>
 </details>
