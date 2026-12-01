@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+        <meta name="description" content="Let the agent fix a small baggage fault on its own, then set up the Sev1 response plan for Challenge 5.">
       
       
         <meta name="author" content="Aetherion AirOps Reliability Engineering">
@@ -29,7 +29,7 @@
     
     
       
-        <title>04 · Autonomous Recovery & Sev1 Plan - Azure SRE Agent NanoHack</title>
+        <title>4 · Autonomous recovery and Sev1 plan - Azure SRE Agent NanoHack</title>
       
     
     
@@ -71,15 +71,15 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure SRE Agent NanoHack">
-  <meta property="og:title" content="04 · Autonomous Recovery & Sev1 Plan · Azure SRE Agent NanoHack">
-  <meta property="og:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta property="og:title" content="4 · Autonomous recovery and Sev1 plan · Azure SRE Agent NanoHack">
+  <meta property="og:description" content="Let the agent fix a small baggage fault on its own, then set up the Sev1 response plan for Challenge 5.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/challenges/04-autonomous-recovery/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="04 · Autonomous Recovery & Sev1 Plan · Azure SRE Agent NanoHack">
-  <meta name="twitter:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta name="twitter:title" content="4 · Autonomous recovery and Sev1 plan · Azure SRE Agent NanoHack">
+  <meta name="twitter:description" content="Let the agent fix a small baggage fault on its own, then set up the Sev1 response plan for Challenge 5.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/aetherion-airops-favicon-32.png">
@@ -140,7 +140,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              04 · Autonomous Recovery & Sev1 Plan
+              4 · Autonomous recovery and Sev1 plan
             
           </span>
         </div>
@@ -270,49 +270,24 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../getting-started/environment/" class="md-tabs__link">
-        
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/environment/" class="md-tabs__link">
+          
   
   
     
   
-  Set up
+  Get ready
 
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="../../getting-started/overview/" class="md-tabs__link">
-        
-  
-  
+        </a>
+      </li>
     
-  
-  Meet Aetherion
-
-      </a>
-    </li>
   
 
       
         
-  
-  
-  
-    
-  
-  
-    
-    
-      
   
   
   
@@ -335,9 +310,6 @@
     
   
 
-    
-  
-
       
         
   
@@ -346,17 +318,27 @@
   
     
     
+      
+  
+  
+  
+  
+    
+    
       <li class="md-tabs__item">
-        <a href="../extra-a-ground-the-agent/" class="md-tabs__link">
+        <a href="../../help/" class="md-tabs__link">
           
   
   
     
   
-  Optional extras
+  Help
 
         </a>
       </li>
+    
+  
+
     
   
 
@@ -375,7 +357,7 @@
   
     
   
-  Reference
+  About
 
         </a>
       </li>
@@ -466,6 +448,66 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get ready
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get ready
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../getting-started/environment/" class="md-nav__link">
         
@@ -474,7 +516,7 @@
   <span class="md-ellipsis">
     
   
-    Set up
+    1 · Set up
   
 
     
@@ -486,9 +528,10 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
@@ -501,7 +544,7 @@
   <span class="md-ellipsis">
     
   
-    Meet Aetherion
+    2 · Meet Aetherion
   
 
     
@@ -510,6 +553,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/sre-agent-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 · Meet the SRE Agent (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -524,6 +603,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -551,10 +638,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -572,71 +659,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     Challenges
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-      
-        
-          
-          
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act I · Foundation
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_1">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act I · Foundation
   
 
           </label>
@@ -656,7 +684,7 @@
   <span class="md-ellipsis">
     
   
-    01 · Onboard & Baseline
+    1 · Onboard and baseline
   
 
     
@@ -669,75 +697,6 @@
   
 
               
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-          
-          
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act II · Human-Guided Operations
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act II · Human-Guided Operations
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -753,7 +712,7 @@
   <span class="md-ellipsis">
     
   
-    02 · Detect & Investigate
+    2 · Detect and investigate
   
 
     
@@ -781,7 +740,7 @@
   <span class="md-ellipsis">
     
   
-    03 · Controlled Recovery
+    3 · Controlled recovery
   
 
     
@@ -794,75 +753,6 @@
   
 
               
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-      
-        
-          
-          
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act III · Autonomous
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act III · Autonomous
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -887,7 +777,7 @@
   <span class="md-ellipsis">
     
   
-    04 · Autonomous Recovery & Sev1 Plan
+    4 · Autonomous recovery and Sev1 plan
   
 
     
@@ -905,7 +795,7 @@
   <span class="md-ellipsis">
     
   
-    04 · Autonomous Recovery & Sev1 Plan
+    4 · Autonomous recovery and Sev1 plan
   
 
     
@@ -931,17 +821,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#goal" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Goal
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -953,102 +832,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
+  <a href="#part-a-let-the-agent-fix-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Steps
+        Part A · Let the agent fix it
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Steps">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#a-autonomous-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A. Autonomous recovery
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#b-prepare-the-sev1-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        B. Prepare the Sev1 response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#suggested-prompt" class="md-nav__link">
+  <a href="#part-b-prepare-the-sev1-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B · Prepare the Sev1 plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
         Prompt
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#success-criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Done
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#keep-for-later" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keep for later
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Keep for later">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reference
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1060,75 +872,6 @@
   
 
               
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-          
-          
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act IV · Major Incident
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act IV · Major Incident
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1144,7 +887,7 @@
   <span class="md-ellipsis">
     
   
-    05 · Final Major Incident
+    5 · Final major incident
   
 
     
@@ -1172,7 +915,7 @@
   <span class="md-ellipsis">
     
   
-    06 · Leadership Briefing
+    6 · Leadership briefing
   
 
     
@@ -1181,14 +924,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -1222,71 +957,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Optional extras
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Optional extras
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
               
                 
   
@@ -1301,7 +971,7 @@
   <span class="md-ellipsis">
     
   
-    Extra A · Ground the Agent
+    Extra A · Ground the agent (optional)
   
 
     
@@ -1329,7 +999,7 @@
   <span class="md-ellipsis">
     
   
-    Extra B · Engineer the Agent (Subagent + Skill)
+    Extra B · Engineer the agent (optional)
   
 
     
@@ -1369,6 +1039,86 @@
       
         
       
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1388,17 +1138,18 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../../help/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
     
   
-    Reference
+    How-to guides
   
 
     
@@ -1406,35 +1157,43 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference
+    How-to guides
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
               
+            
+              
                 
   
   
   
   
     <li class="md-nav__item">
-      <a href="../../reference/architecture/" class="md-nav__link">
+      <a href="../../help/find-your-links/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Architecture
+    Find your links
   
 
     
@@ -1455,14 +1214,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/service-catalog/" class="md-nav__link">
+      <a href="../../help/create-agent/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Service Catalog
+    Create your agent
   
 
     
@@ -1483,14 +1242,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/integrations/" class="md-nav__link">
+      <a href="../../help/connect-agent/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Integrations
+    Connect your agent
   
 
     
@@ -1511,14 +1270,330 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/commands/" class="md-nav__link">
+      <a href="../../help/live-report/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Create and reload your live report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/schedule-health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule the daily health check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/agent-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switch agent mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/approve-action/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Approve an action
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/sev1-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up the Sev1 response plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/download-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Download a file from chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/verify-yourself/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check the agent's work yourself
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/agent-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check what the agent costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/knowledge-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add knowledge files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/subagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a subagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/skill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a skill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/shift-log/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shift log
   
 
     
@@ -1567,6 +1642,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/glossary/" class="md-nav__link">
         
   
@@ -1575,6 +1678,159 @@
     
   
     Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/service-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/integrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
   
 
     
@@ -1602,7 +1858,7 @@
   <span class="md-ellipsis">
     
   
-    Privacy & browser storage
+    Privacy
   
 
     
@@ -1611,128 +1867,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Primers (optional)
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Primers (optional)
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/sre-agent-fundamentals/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Meet the SRE Agent
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/portal-walkthrough/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Azure portal walkthrough
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -1772,17 +1906,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#goal" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Goal
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1794,102 +1917,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
+  <a href="#part-a-let-the-agent-fix-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Steps
+        Part A · Let the agent fix it
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Steps">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#a-autonomous-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A. Autonomous recovery
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#b-prepare-the-sev1-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        B. Prepare the Sev1 response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#suggested-prompt" class="md-nav__link">
+  <a href="#part-b-prepare-the-sev1-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B · Prepare the Sev1 plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
         Prompt
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#success-criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Done
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#keep-for-later" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keep for later
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Keep for later">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reference
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1913,29 +1969,37 @@
   
 
 
-<h1 id="challenge-4-autonomous-recovery-and-sev1-plan">Challenge 4 · Autonomous Recovery and Sev1 Plan<a class="headerlink" href="#challenge-4-autonomous-recovery-and-sev1-plan" title="Permanent link">&para;</a></h1>
-<div class="admonition abstract">
-<p class="admonition-title">Challenge 04 of 06 · Act III: Autonomous</p>
-<p><strong>Run mode:</strong> Autonomous within declared bounds</p>
-</div>
-<h2 id="goal">Goal<a class="headerlink" href="#goal" title="Permanent link">&para;</a></h2>
-<p>Recover a small baggage fault without per-action help, then prepare the <strong>alert-driven handover for C5</strong>.</p>
+<h1 id="challenge-4-autonomous-recovery-and-sev1-plan">Challenge 4 · Autonomous recovery and Sev1 plan<a class="headerlink" href="#challenge-4-autonomous-recovery-and-sev1-plan" title="Permanent link">&para;</a></h1>
+<p class="aet-meta">Act III · Autonomous · Agent mode: Autonomous · Agent access: the changes you allow in <code>rg-aetherion</code></p>
+
+<p><a href="../../assets/storyboard/img-challenge-6.webp"><img alt="Sam, Priya and Aria review the autonomous recovery" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-6.webp" /></a></p>
+<p>Baggage is failing for some passengers. This time the agent fixes it without you.</p>
+<p><strong>Your goal:</strong> let the agent fix baggage alone, then set up the Sev1 plan that Challenge 5 needs.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
 </code></pre></div>
-<p>Let errors appear. Keep the <strong>actual alert name</strong> printed by the script; new environments use <code>aetherion-major-incident</code>.</p>
-<h2 id="tasks">Steps<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
-<h3 id="a-autonomous-recovery">A. Autonomous recovery<a class="headerlink" href="#a-autonomous-recovery" title="Permanent link">&para;</a></h3>
+<p>Let errors appear. Note the alert name the script prints; new environments use <code>aetherion-major-incident</code>.</p>
+<h2 id="part-a-let-the-agent-fix-it">Part A · Let the agent fix it<a class="headerlink" href="#part-a-let-the-agent-fix-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Reload your saved <abbr title="Site Reliability Engineering — running services with software-engineering discipline.">SRE</abbr> Agent <abbr title="Native Azure SRE Agent report created in C1, saved in Live Reports and reloaded for current app data; distinct from Grafana and a PDF.">Live Report</abbr></strong>; correlate failing baggage requests with the board, <abbr title="Dashboarding tool used here to visualise AKS and Application Insights metrics.">Grafana</abbr> and routing evidence. A clean application-role row alone is not health. Reload it again after recovery.</li>
-<li>State allowed changes, no data-resource deletion and rollback. Choose <strong>Settings → General → Agent mode Edit → Autonomous → Save</strong>, then let Aria recover.</li>
-<li>Verify recovery and review its action log.</li>
+<li>Reload your live report and see which baggage requests fail. <a href="../../help/live-report/">How to</a></li>
+<li>Start a new chat. State your limits: allowed changes, no deleting data resources, and how to roll back.</li>
+<li>Switch <strong>Agent mode</strong> to <strong>Autonomous</strong>. <a href="../../help/agent-mode/">How to</a></li>
+<li>Paste the prompt, then check the action log.</li>
 </ol>
-<h3 id="b-prepare-the-sev1-response">B. Prepare the Sev1 response<a class="headerlink" href="#b-prepare-the-sev1-response" title="Permanent link">&para;</a></h3>
+<p>Checkpoint: after a reload, baggage is healthy and the log shows only allowed changes.</p>
+<h2 id="part-b-prepare-the-sev1-plan">Part B · Prepare the Sev1 plan<a class="headerlink" href="#part-b-prepare-the-sev1-plan" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Incidents → Connect an incident platform → Azure Monitor → Save</strong>; do not leave PagerDuty selected. Wait for <strong>Azure Monitor is connected</strong>.</li>
-<li>In <strong>Triggers &amp; response plans</strong>, delete the default <strong>quickstart</strong> plan, if present, then <strong>Add a response plan</strong>.</li>
-<li>Configure <strong>one enabled plan</strong>, with all settings below:</li>
+<li>Under <strong>Incidents</strong>, connect <strong>Azure Monitor</strong> and select <strong>Save</strong>. <a href="../../help/sev1-plan/">How to</a></li>
+<li>
+<p>In <strong>Triggers &amp; response plans</strong>, delete the default quickstart plan if it exists.</p>
+<div class="admonition warning">
+<p class="admonition-title">Set Title contains to your exact alert name</p>
+<p>Severity alone also matches other Sev1 alerts in your subscription.</p>
+</div>
+</li>
+<li>
+<p>Select <strong>Add a response plan</strong> and enter these settings. Then select <strong>Next</strong> → <strong>Create</strong>.</p>
+</li>
 </ol>
 <table>
 <thead>
@@ -1979,80 +2043,58 @@
 </tr>
 </tbody>
 </table>
-<p>Choose <strong>Next → Create</strong>. It must be the <strong>only plan</strong>.</p>
-<p><img alt="Challenge 4 storyboard: Sam, Priya and Aria review autonomous recovery" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-6.webp" /></p>
-<h2 id="suggested-prompt">Prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h2>
-<div class="admonition quote">
-<p class="admonition-title">Paste into the agent chat</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Baggage returns intermittent errors to a slice of traffic. Within our stated
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>guardrails, detect the fault, apply the sanctioned reversible fix autonomously,
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>and report each action and why automation was safe.
+<p>Checkpoint: your plan is the only plan, and it's On.</p>
+<h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Baggage returns intermittent errors to a slice of traffic. Within the limits
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>I set, find the fault, apply the safe, reversible fix on your own, and
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>report each action and why automating it was safe.
 </code></pre></div>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Scope the trigger, even in your dedicated subscription</p>
-<p>The agent scans subscription alerts, so match the <strong>exact title</strong>, not severity alone. Baggage can fire the same Sev1 rule; C5 waits for it to clear. C4 chat instructions do not carry into C5's new thread: the provisioned alert description carries the app/namespace and no-data-deletion bounds, which supplement, not replace, IAM/tool controls.</p>
-</div>
-<h2 id="success-criteria">Done<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
-<p>Baggage is healthy; actions stayed within your bounds; <strong>one enabled plan has every required setting</strong>.</p>
-<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="admonition success">
-<p class="admonition-title">Verify your work</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
+<p class="admonition-title">You're done when</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> baggage is healthy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> the agent's actions stayed within your limits</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> one plan exists, it's On and it has every setting in the table</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
 </code></pre></div>
-Inspect plan evidence and probe labels, not just a green tile. Saved mode is checked separately from your action-log/guardrails attestation; <strong>Autonomous</strong> alone does not prove the agent repaired anything.</p>
 </div>
-<h2 id="keep-for-later">Keep for later<a class="headerlink" href="#keep-for-later" title="Permanent link">&para;</a></h2>
-<p>Save the action log, automation rationale, alert name and plan settings. They drive C5.</p>
+<p><strong>Keep for later:</strong> the action log, your alert name and the plan settings, in your <a href="../../help/shift-log/">shift log</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Judge <abbr title="How much of the system an incident (or a fix) can affect — kept as small as possible.">blast radius</abbr> and reversibility before switching mode.</li>
-<li>Removing a bad workload revision is not deleting a data resource.</li>
-<li>Meta Agent must coordinate the whole board, not only one specialist.</li>
+<li>Think about how much a change affects, and whether you can undo it, before you switch mode.</li>
+<li>Removing a bad workload revision isn't deleting a data resource.</li>
+<li>The Meta Agent should coordinate the whole board, not one specialist.</li>
 </ul>
 </details>
 <details class="question">
-<summary>Stuck? Step by step</summary>
+<summary>Something isn't working</summary>
 <ul>
-<li>The mode selector is beside <strong>Agent mode</strong>, not <strong>Agent permissions level</strong>. <a href="../../getting-started/portal-walkthrough/#f-run-mode">Follow the tested mode-change path</a>; verify the saved value before starting recovery.</li>
-<li>Report says the expected role is clean, but requests still fail: correlate the failing gateway route/dependency with the Kubernetes Service, EndpointSlices and pods. Telemetry's <strong>AppRoleName</strong> is a runtime role label, not proof of which Service routed the request. A wrongly configured revision can report under another role; do not fix the report by relabeling or dropping real failures.</li>
-<li>A rolling report window can retain earlier errors after recovery. Compare fresh probes and a wholly post-change UTC window before repeating a change.</li>
-<li>A failed Kubernetes lookup is not evidence that the extra workload is gone. Resolve the reported context/access/connectivity error, then rerun the checker.</li>
-<li>The connection dialog starts on <strong>PagerDuty</strong>, with API-key fields and <strong>Next</strong>. Select <strong>Azure Monitor</strong> instead: it uses the agent's existing scope and changes the action to <strong>Save</strong>; no PagerDuty key is needed.</li>
-<li>In <strong>Create incident response plan</strong>, enter the name and title. <strong>Severity</strong> is a multi-select: choose only <strong>Sev1</strong>, not <strong>All severity</strong>. Keep <strong>Response subagent → Meta Agent</strong> and <strong>Autonomous (Default)</strong>; leave exclusions empty.</li>
-<li>Uncheck <strong>Alert reinvestigation cooldown → Enable</strong>; the three-hour input becomes disabled. The <abbr title="Azure Agent Unit — the consumption/billing unit for Azure SRE Agent usage.">AAU</abbr> reminder is expected: this lab needs a fresh investigation per fire, but disabling cooldown for a noisy production rule can increase consumption.</li>
-<li><strong>Next</strong> opens <strong>Incidents preview</strong>. Its default <strong>Last 7 days</strong> can include old resolved alerts, while the Incidents page lists agent investigations. Preview matches do not prove a new C5 fire or automatic thread. Finish with <strong>Create</strong>, then verify the saved plan is <strong>On</strong>.</li>
-<li>If the wizard closes without saving, inspect the plan list before retrying; do not create duplicates. If the integrated-browser tab becomes hidden, bring that existing tab to the foreground and keep it visible. If controls remain unavailable after the dialog closes, reload that same visible agent page once, then inspect the saved plan list before retrying. Reload discards unsaved form entries. Do not bypass hidden controls, recreate the agent or widen permissions.</li>
-<li>Recover the alert name with <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName</code>.</li>
-<li>If subscription Monitoring Contributor is missing, run <code>.\scripts\grant-agent-monitor-access.ps1</code> and allow propagation. You own this dedicated subscription; ask the facilitator if assignment fails.</li>
-<li>Confirm exactly one plan is On, with no exclusion and no cooldown.</li>
+<li>The mode won't change: use the selector beside Agent mode, not Agent permissions level.</li>
+<li>The report says baggage is clean but requests fail: compare the failing route with the Kubernetes Service and pods.</li>
+<li>Old errors remain after recovery: check a window that starts after the fix.</li>
+<li>You lost your alert name: run <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName</code></li>
+<li>The wizard closes without saving: check the plan list before you retry, so you don't create duplicates. <a href="../../help/sev1-plan/">How to</a></li>
+<li>Monitoring Contributor is missing: run <code>.\scripts\grant-agent-monitor-access.ps1</code>, wait a few minutes, then ask your facilitator if it still fails.</li>
+<li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
 </details>
 <details class="note">
 <summary>Optional · Priya's cost questions</summary>
-<p>Open <strong>Build + configure → Monitor → Agent consumption</strong>. Record the two largest consumers in <strong>Azure Agent Units (AAUs)</strong>.
-Ask for three cost levers, their reliability trade-offs and a minimum reliability floor, using only your figures.
-This is not graded. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing">Official pricing</a> distinguishes usage from always-on charges; stopping an agent is not proof that all billing ends.</p>
+<p>Open Build + configure → Monitor → Agent consumption. Note the two largest consumers in agent units (AAUs).
+Ask the agent for three cost levers and their reliability trade-offs, using only your figures.
+<a href="../../help/agent-usage/">Check what the agent costs</a> explains the numbers.</p>
 </details>
-<details class="info">
-<summary>Reference</summary>
-<h3 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h3>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/incident-response-plans">Response plans</a></li>
-<li><a href="https://sre.azure.com/docs/capabilities/azure-monitor-alerts">Azure Monitor alerts</a></li>
-</ul>
-</details>
-<div class="admonition success">
-<p class="admonition-title">Up next: incident command</p>
-<p><a class="md-button md-button--primary" href="../05-major-incident/">Challenge 5 · Final Major Incident →</a></p>
-</div>
 
 
 
 
 
 
+
+  
+  
 
 
 
@@ -2082,7 +2124,7 @@ This is not graded. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/p
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../03-controlled-recovery/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 03 · Controlled Recovery">
+          <a href="../03-controlled-recovery/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 3 · Controlled recovery">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2092,20 +2134,20 @@ This is not graded. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/p
                 Previous
               </span>
               <div class="md-ellipsis">
-                03 · Controlled Recovery
+                3 · Controlled recovery
               </div>
             </div>
           </a>
         
         
           
-          <a href="../05-major-incident/" class="md-footer__link md-footer__link--next" aria-label="Next: 05 · Final Major Incident">
+          <a href="../05-major-incident/" class="md-footer__link md-footer__link--next" aria-label="Next: 5 · Final major incident">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                05 · Final Major Incident
+                5 · Final major incident
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2120,6 +2162,10 @@ This is not graded. <a href="https://learn.microsoft.com/en-us/azure/sre-agent/p
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Azure SRE Agent NanoHack · Release 1.0.0-rc.20261130.1
+    </div>
   
   
     Made with

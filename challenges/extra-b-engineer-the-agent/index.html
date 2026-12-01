@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+        <meta name="description" content="Optional extra. Build a read-only AKS specialist subagent with only the tools it needs, then encode the crew recovery as a skill.">
       
       
         <meta name="author" content="Aetherion AirOps Reliability Engineering">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../extra-a-ground-the-agent/">
       
       
-        <link rel="next" href="../../reference/architecture/">
+        <link rel="next" href="../../help/">
       
       
         
@@ -29,7 +29,7 @@
     
     
       
-        <title>Extra B · Engineer the Agent (Subagent + Skill) - Azure SRE Agent NanoHack</title>
+        <title>Extra B · Engineer the agent (optional) - Azure SRE Agent NanoHack</title>
       
     
     
@@ -71,15 +71,15 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure SRE Agent NanoHack">
-  <meta property="og:title" content="Extra B · Engineer the Agent (Subagent + Skill) · Azure SRE Agent NanoHack">
-  <meta property="og:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta property="og:title" content="Extra B · Engineer the agent (optional) · Azure SRE Agent NanoHack">
+  <meta property="og:description" content="Optional extra. Build a read-only AKS specialist subagent with only the tools it needs, then encode the crew recovery as a skill.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/challenges/extra-b-engineer-the-agent/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Extra B · Engineer the Agent (Subagent + Skill) · Azure SRE Agent NanoHack">
-  <meta name="twitter:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta name="twitter:title" content="Extra B · Engineer the agent (optional) · Azure SRE Agent NanoHack">
+  <meta name="twitter:description" content="Optional extra. Build a read-only AKS specialist subagent with only the tools it needs, then encode the crew recovery as a skill.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/aetherion-airops-favicon-32.png">
@@ -105,7 +105,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#extra-b-engineer-the-agent-specialist-subagent-and-reusable-skill" class="md-skip">
+        <a href="#extra-b-engineer-the-agent" class="md-skip">
           Skip to content
         </a>
       
@@ -140,7 +140,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Extra B · Engineer the Agent (Subagent + Skill)
+              Extra B · Engineer the agent (optional)
             
           </span>
         </div>
@@ -270,17 +270,20 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../getting-started/environment/" class="md-tabs__link">
-        
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/environment/" class="md-tabs__link">
+          
   
   
     
   
-  Set up
+  Get ready
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -288,18 +291,23 @@
   
   
   
+    
   
-    <li class="md-tabs__item">
-      <a href="../../getting-started/overview/" class="md-tabs__link">
-        
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01-onboard-and-baseline/" class="md-tabs__link">
+          
   
   
     
   
-  Meet Aetherion
+  Challenges
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -318,43 +326,19 @@
     
     
       <li class="md-tabs__item">
-        <a href="../01-onboard-and-baseline/" class="md-tabs__link">
+        <a href="../../help/" class="md-tabs__link">
           
   
   
     
   
-  Challenges
+  Help
 
         </a>
       </li>
     
   
 
-    
-  
-
-      
-        
-  
-  
-  
-    
-  
-  
-    
-    
-      <li class="md-tabs__item md-tabs__item--active">
-        <a href="../extra-a-ground-the-agent/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Optional extras
-
-        </a>
-      </li>
     
   
 
@@ -373,7 +357,7 @@
   
     
   
-  Reference
+  About
 
         </a>
       </li>
@@ -464,6 +448,66 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get ready
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get ready
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../getting-started/environment/" class="md-nav__link">
         
@@ -472,7 +516,7 @@
   <span class="md-ellipsis">
     
   
-    Set up
+    1 · Set up
   
 
     
@@ -484,9 +528,10 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
@@ -499,7 +544,7 @@
   <span class="md-ellipsis">
     
   
-    Meet Aetherion
+    2 · Meet Aetherion
   
 
     
@@ -508,6 +553,458 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/sre-agent-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 · Meet the SRE Agent (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Challenges
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Challenges
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-onboard-and-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 · Onboard and baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-detect-and-investigate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 · Detect and investigate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-controlled-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 · Controlled recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-autonomous-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 · Autonomous recovery and Sev1 plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-major-incident/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 · Final major incident
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-leadership-briefing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 · Leadership briefing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../finish/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finish
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extra-a-ground-the-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extra A · Ground the agent (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extra B · Engineer the agent (optional)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extra B · Engineer the agent (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prompt
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -554,7 +1051,7 @@
   <span class="md-ellipsis">
     
   
-    Challenges
+    Help
   
 
     
@@ -570,7 +1067,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Challenges
+    Help
   
 
           </label>
@@ -584,6 +1081,36 @@
   
     
     
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -603,14 +1130,15 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
         
           
-          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../../help/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
     
   
-    Act I · Foundation
+    How-to guides
   
 
     
@@ -618,19 +1146,27 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4_1">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Act I · Foundation
+    How-to guides
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
             
               
                 
@@ -639,14 +1175,378 @@
   
   
     <li class="md-nav__item">
-      <a href="../01-onboard-and-baseline/" class="md-nav__link">
+      <a href="../../help/find-your-links/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    01 · Onboard & Baseline
+    Find your links
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/create-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create your agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/connect-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect your agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/live-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create and reload your live report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/schedule-health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule the daily health check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/agent-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switch agent mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/approve-action/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Approve an action
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/sev1-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up the Sev1 response plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/download-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Download a file from chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/verify-yourself/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check the agent's work yourself
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/agent-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check what the agent costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/knowledge-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add knowledge files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/subagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a subagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/skill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a skill
   
 
     
@@ -674,757 +1574,15 @@
   
   
   
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act II · Human-Guided Operations
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act II · Human-Guided Operations
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
-      <a href="../02-detect-and-investigate/" class="md-nav__link">
+      <a href="../../help/shift-log/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    02 · Detect & Investigate
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../03-controlled-recovery/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    03 · Controlled Recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act III · Autonomous
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act III · Autonomous
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../04-autonomous-recovery/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    04 · Autonomous Recovery & Sev1 Plan
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Act IV · Major Incident
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Act IV · Major Incident
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../05-major-incident/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    05 · Final Major Incident
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../06-leadership-briefing/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    06 · Leadership Briefing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../finish/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Finish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Optional extras
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Optional extras
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extra-a-ground-the-agent/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Extra A · Ground the Agent
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Extra B · Engineer the Agent (Subagent + Skill)
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Extra B · Engineer the Agent (Subagent + Skill)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tasks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#suggested-prompt" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Suggested prompt
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#success-criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Success criteria
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reference
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Reference
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/service-catalog/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Service Catalog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/integrations/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Integrations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/commands/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Commands
+    Shift log
   
 
     
@@ -1473,6 +1631,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/glossary/" class="md-nav__link">
         
   
@@ -1481,6 +1667,159 @@
     
   
     Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/service-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/integrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
   
 
     
@@ -1508,7 +1847,7 @@
   <span class="md-ellipsis">
     
   
-    Privacy & browser storage
+    Privacy
   
 
     
@@ -1517,128 +1856,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Primers (optional)
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Primers (optional)
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/sre-agent-fundamentals/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Meet the SRE Agent
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/portal-walkthrough/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Azure portal walkthrough
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -1678,10 +1895,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
+  <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
+        Start
       
     </span>
   </a>
@@ -1689,10 +1906,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#suggested-prompt" class="md-nav__link">
+  <a href="#steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested prompt
+        Steps
       
     </span>
   </a>
@@ -1700,21 +1917,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#success-criteria" class="md-nav__link">
+  <a href="#prompt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Success criteria
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reference
+        Prompt
       
     </span>
   </a>
@@ -1741,201 +1947,79 @@
   
 
 
-<h1 id="extra-b-engineer-the-agent-specialist-subagent-and-reusable-skill">Extra B · Engineer the Agent: Specialist Subagent and Reusable Skill<a class="headerlink" href="#extra-b-engineer-the-agent-specialist-subagent-and-reusable-skill" title="Permanent link">&para;</a></h1>
-<div class="admonition abstract">
-<p class="admonition-title">Extra B · Optional extra</p>
-<p><strong>Time:</strong> ~45 min · <strong>Run mode:</strong> Review · <strong>Access:</strong> builder work, no incident to fix</p>
-<p>Do this if you finish early. Nothing later depends on it.</p>
-</div>
-<p><strong>Situation.</strong> The platform is stable, which is the right time to invest in tooling. You have repeated the same
-Kubernetes triage and the same crew query-path recovery. Both are candidates to make reusable.</p>
-<p><strong>Mission.</strong> Build an <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> specialist subagent <strong>scoped to the tools it needs</strong> (not everything), use it for an
-investigation, then encode the crew recovery as a skill with its guardrails intact.</p>
-<div class="admonition example">
-<p class="admonition-title">Start this challenge</p>
+<h1 id="extra-b-engineer-the-agent">Extra B · Engineer the agent<a class="headerlink" href="#extra-b-engineer-the-agent" title="Permanent link">&para;</a></h1>
+<p class="aet-meta">Optional extra · Agent mode: Review · Agent access: builder work, no incident to fix</p>
+
+<p><a href="../../assets/storyboard/img-challenge-5.webp"><img alt="Sam and Aria engineer a specialist subagent and reusable skill" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-5.webp" /></a></p>
+<p>The platform is stable, so it's a good time to invest in tooling. You've repeated the same Kubernetes triage and the same crew recovery. Make both reusable.</p>
+<p><strong>Your goal:</strong> build an <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist subagent with only the tools it needs, then encode the crew recovery as a skill.</p>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
 </code></pre></div>
 <p>No fault is injected, so the board stays green while you build.</p>
-</div>
-<h3 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h3>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Build the specialist.</strong> Create an <code>aks-triage</code> subagent, scope it to its <strong>eight tools</strong>, verify what it got, then delegate a namespace-health investigation to it.</li>
-<li><strong>Encode the skill.</strong> Capture the Extra A crew recovery as a reusable skill and confirm it loads.</li>
-<li><strong>Decide who owns the skill.</strong> The specialist or the main agent, and why.</li>
+<li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask why these eight tools, and not the other 46.</li>
+<li>Create the <code>aks-triage</code> subagent from the <strong>YAML</strong> tab, not the Form. <a href="../../help/subagent/">How to</a></li>
+<li>
+<p>Check it has the kubectl read tool, not the write tool.</p>
+<div class="admonition warning">
+<p class="admonition-title">Ask for the subagent by name</p>
+<p>"Act as my <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist" only plays a persona. Ask for <code>aks-triage</code> by name.</p>
+</div>
+</li>
+<li>
+<p>Paste the prompt and check the thread shows <strong>Parallel subagent execution</strong>.</p>
+</li>
+<li>Create the skill <code>crew-query-path-recovery</code> from the whole <code>SKILL.md</code> file. <a href="../../help/skill/">How to</a></li>
+<li>Decide which agent should own the skill, and write why in your shift log.</li>
 </ol>
-<p>You do not type either definition from scratch. Both ship in your <strong>lab clone</strong> (not the application repo):</p>
-<table>
-<thead>
-<tr>
-<th>What</th>
-<th>File</th>
-<th>Where it goes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The <code>aks-triage</code> subagent</td>
-<td><code>agents/aks-triage.agent.yaml</code></td>
-<td>The dialog's <strong>YAML</strong> tab</td>
-</tr>
-<tr>
-<td>The crew recovery skill</td>
-<td><code>skills/crew-query-path-recovery/SKILL.md</code></td>
-<td>The SKILL.md editor</td>
-</tr>
-</tbody>
-</table>
-<p>Read them before you paste. The point is <em>why</em> these eight tools and not the other 46, and why the guardrails are
-worded as they are.</p>
-<p><img alt="Extra B storyboard: Sam and Aria engineer a specialist subagent and reusable skill" class="story-panel" loading="lazy" src="../../assets/storyboard/img-challenge-5.webp" /></p>
-<h3 id="suggested-prompt">Suggested prompt<a class="headerlink" href="#suggested-prompt" title="Permanent link">&para;</a></h3>
-<div class="admonition quote">
-<p class="admonition-title">Paste into the agent chat</p>
-<p>Delegate this to your <code>aks-triage</code> subagent rather than handling it yourself. Triage pod status, events,
-rollout history and dependency health for the <code>aetherion</code> namespace, and return a scoped health assessment
-with likely causes and evidence. Tell me which agent produced the answer.</p>
-</div>
-<details class="warning">
-<summary>Ask for the subagent by name</summary>
-<p><em>"Act as my <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> specialist"</em> does <strong>not</strong> invoke it: the main agent just adopts the persona. <em>"Delegate this to
-your <code>aks-triage</code> subagent"</em> does, and you will see a <strong>Parallel subagent execution</strong> step in the thread.</p>
-</details>
-<h3 id="success-criteria">Success criteria<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The subagent exists and is <strong>scoped to a deliberate tool set</strong>. You verified through the API that <code>RunKubectlReadCommand</code> is present and <code>RunKubectlWriteCommand</code> is <strong>absent</strong>.</li>
-<li>You invoked it by name and its triage is genuinely useful.</li>
-<li>A skill captures the sanctioned recovery with its guardrails, and loads.</li>
-<li>You decided who owns the skill (the main agent, not the read-only specialist) and can say why.</li>
-</ul>
-<div class="admonition success">
-<p class="admonition-title">Verify your work</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
+<h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Delegate this to your aks-triage subagent rather than handling it yourself.
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Triage pod status, events, rollout history and dependency health for the
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aetherion namespace, and return a scoped health assessment with likely
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>causes and evidence. Tell me which agent produced the answer.
 </code></pre></div>
-<p>Nothing here changes the platform, so the check asks you to confirm what you built.</p>
+<div class="admonition success">
+<p class="admonition-title">You're done when</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>aks-triage</code> has a deliberate tool set, with the kubectl read tool present and the write tool absent</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> you invoked it by name and its triage is useful</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> the skill captures the recovery with its limits and loads</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> you can say why the main agent owns the skill</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">./</span><span class="n">scripts</span><span class="p">/</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
+</code></pre></div>
 </div>
+<p><strong>Keep for later:</strong> your tool list and who owns the skill, in your <a href="../../help/shift-log/">shift log</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
-<li>Decide the specialist's remit in one sentence first. A subagent that inherits every tool is a persona in a costume: its "read-only" line is only a request. <strong>Tools</strong> are enforced; <strong>instructions</strong> are advisory.</li>
-<li>Derive the tool list from evidence: what an <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> investigation actually used in Challenges 2 and 3 and Extra A.</li>
-<li>Encode <em>why not</em> in the skill. "Crew is slow, add <abbr title="Running copies (pods) of a service; more replicas share the load.">replicas</abbr>" would be actively harmful here.</li>
+<li>Why these eight tools: read-only kubectl and Azure CLI, metrics, logs and activity log queries, workspace search, and incident knowledge and memory. The write tool is left out on purpose.</li>
+<li>Decide the specialist's remit in one sentence first. Tools are enforced. Instructions are only advice.</li>
+<li>Encode why not in the skill: "Crew is slow, add replicas" would do harm here.</li>
+<li>A skill belongs to the agent with both the remit and the tools to run it. Name the skill when you want it used.</li>
 </ul>
 </details>
 <details class="question">
-<summary>Stuck? Step by step</summary>
-<details class="note">
-<summary>Task 1 · Build the specialist</summary>
-<p><strong>Builder → Agent Canvas → + Create subagent</strong>. Name it <code>aks-triage</code>. Use the <strong>YAML</strong> tab, not the Form: four
-of the eight tools come from the built-in MCP server and <strong>do not appear in the Form picker</strong>, so a Form-only
-attempt silently builds a half-scoped specialist. Paste <code>agents/aks-triage.agent.yaml</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RunKubectlReadCommand</code>, <code>RunAzCliReadCommands</code></td>
-<td>Pods, events, rollout history, configuration</td>
-</tr>
-<tr>
-<td><code>system-mcp-monitor_monitor_metrics_query</code>, <code>…_resource_log_query</code>, <code>…_activitylog_list</code></td>
-<td>Metrics, container logs, platform changes</td>
-</tr>
-<tr>
-<td><code>QueryLogAnalyticsSearch</code></td>
-<td>Workspace search when metrics are not enough</td>
-</tr>
-<tr>
-<td><code>SearchIncidentKnowledge</code>, <code>SearchMemory</code></td>
-<td>Runbooks and earlier incidents</td>
-</tr>
-</tbody>
-</table>
-<p>Left out on purpose: <code>RunKubectlWriteCommand</code> (<strong>the one that matters</strong>: the specialist can no longer change
-the cluster), <code>RunAzCliWriteCommands</code>, <code>UploadKnowledgeDocument</code>, scheduled-task tools.</p>
-<div class="admonition warning">
-<p class="admonition-title">Selecting tools replaces the inherited set</p>
-<p>It does not add to it, so the list must be complete. Without it the canvas shows
-<code>Inherits 46 tools · 38 skills</code>: identical to the main agent.</p>
-</div>
-<p><strong>Verify what it got. Do not trust the dialog:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$base</span> <span class="p">=</span> <span class="n">az</span> <span class="n">resource</span> <span class="n">show</span> <span class="n">-g</span> <span class="p">&lt;</span><span class="n">resource-group</span><span class="p">&gt;</span> <span class="n">-n</span> <span class="p">&lt;</span><span class="n">agent-name</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-resource-type</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">App</span><span class="p">/</span><span class="n">agents</span> <span class="p">`</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="p">-</span><span class="n">-api-version</span> <span class="n">2026</span><span class="p">-</span><span class="n">01</span><span class="p">-</span><span class="n">01</span> <span class="p">-</span><span class="n">-query</span> <span class="n">properties</span><span class="p">.</span><span class="n">agentEndpoint</span> <span class="n">-o</span> <span class="n">tsv</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$tok</span> <span class="p">=</span> <span class="n">az</span> <span class="n">account</span> <span class="nb">get-access</span><span class="n">-token</span> <span class="p">-</span><span class="n">-resource</span> <span class="n">https</span><span class="p">://</span><span class="n">azuresre</span><span class="p">.</span><span class="n">ai</span> <span class="p">-</span><span class="n">-query</span> <span class="n">accessToken</span> <span class="n">-o</span> <span class="n">tsv</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">(</span><span class="nb">Invoke-RestMethod</span> <span class="s2">"$base/api/v2/agent/tools"</span> <span class="n">-Headers</span> <span class="p">@{</span> <span class="n">Authorization</span> <span class="p">=</span> <span class="s2">"Bearer $tok"</span> <span class="p">}).</span><span class="n">data</span> <span class="p">|</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="nb">Where-Object</span> <span class="n">enabled</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">category</span><span class="p">,</span> <span class="n">name</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">category</span><span class="p">,</span> <span class="n">name</span>
-</code></pre></div>
-<p><code>RunKubectlReadCommand</code> must be present and <code>RunKubectlWriteCommand</code> absent. Then delegate by name and judge it
-on one question: would this have sped up a real <abbr title="Azure Kubernetes Service — the managed Kubernetes cluster that runs the microservices.">AKS</abbr> incident?</p>
-</details>
-<details class="note">
-<summary>Task 2 · Encode the skill</summary>
-<p><strong>Builder → Agent Canvas → + Create skill</strong>. Name: <code>crew-query-path-recovery</code>. Two descriptions, two jobs:</p>
+<summary>Something isn't working</summary>
 <ul>
-<li><strong>Description</strong> (left panel, behind <strong>Edit</strong>): <em>when</em> to reach for it. For example: <em>"Use when crew scheduling is
-  slow or timing out and the pods look healthy and underutilised: a saturated shared database, not a saturated
-  workload."</em></li>
-<li><code>description:</code> in the SKILL.md frontmatter: <em>what</em> it does.</li>
+<li>The canvas shows <code>Inherits 46 tools</code>: selecting tools replaces the inherited set, so list all eight.</li>
+<li>Some tools are missing from the Form: four come from the built-in <abbr title="Model Context Protocol. A standard way to connect extra tools to the agent.">MCP</abbr> server. Use the <strong>YAML</strong> tab.</li>
+<li>The agent adopts a persona instead of delegating: ask for the subagent by name.</li>
+<li>The skill isn't used: name it in your request.</li>
+<li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
-<p>Select everything in the editor and replace it with the whole <code>skills/crew-query-path-recovery/SKILL.md</code>
-(this removes the placeholder). Leave <strong>Tools</strong> empty, then <strong>Create</strong>.</p>
-<p>Its guardrails are the point: diagnose which layer is saturated; repair the query path with the missing index;
-never delete or restart the database; do not scale the layer that is merely waiting; propose every write first.</p>
 </details>
-<details class="note">
-<summary>Task 3 · Decide who owns the skill</summary>
-<p>A <strong>subagent</strong> is something you delegate to by name. A <strong>skill</strong> is a procedure the agent draws on. Built together
-does not mean owned together. Open <code>aks-triage</code> → <strong>Skills</strong>: left inherited it holds the crew skill. Select only
-<code>aks_general</code> and <code>diagnostic_cpu</code> so the crew skill falls away (selecting <em>overrides</em>; there is no "off").</p>
-<table>
-<thead>
-<tr>
-<th>Reason</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Remit</strong></td>
-<td>Its instructions say <em>do not investigate the database</em>. This is a database query path</td>
-</tr>
-<tr>
-<td><strong>Capability</strong></td>
-<td>It has no write tool, and the remedy is to <strong>apply</strong> an index</td>
-</tr>
-<tr>
-<td><strong>Ownership</strong></td>
-<td>The main agent commands the whole board and holds the write tools</td>
-</tr>
-</tbody>
-</table>
-<p><strong>A skill belongs to whichever agent has both the remit and the tools to execute it.</strong></p>
-<div class="admonition warning">
-<p class="admonition-title">A skill does not fire on its own</p>
-<p>In validation this skill did not activate during a live investigation of exactly its incident. Asked directly,
-the agent matched it correctly. <strong>Name the skill</strong> when you want it used.</p>
-</div>
-</details>
-</details>
-<h3 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h3>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-subagent">Create a subagent</a></li>
-<li><a href="https://learn.microsoft.com/en-us/azure/sre-agent/create-skill">Create a skill</a></li>
-</ul>
-<div class="admonition success">
-<p class="admonition-title">That is every extra</p>
-<p>You grounded the agent and built a specialist and a skill.</p>
-<p><a class="md-button md-button--primary" href="../finish/">Back to the finish page →</a></p>
-</div>
 
 
 
 
 
 
+
+  
+  
 
 
 
@@ -1965,7 +2049,7 @@ the agent matched it correctly. <strong>Name the skill</strong> when you want it
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../extra-a-ground-the-agent/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Extra A · Ground the Agent">
+          <a href="../extra-a-ground-the-agent/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Extra A · Ground the agent (optional)">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1975,20 +2059,20 @@ the agent matched it correctly. <strong>Name the skill</strong> when you want it
                 Previous
               </span>
               <div class="md-ellipsis">
-                Extra A · Ground the Agent
+                Extra A · Ground the agent (optional)
               </div>
             </div>
           </a>
         
         
           
-          <a href="../../reference/architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Architecture">
+          <a href="../../help/" class="md-footer__link md-footer__link--next" aria-label="Next: How-to guides">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Architecture
+                How-to guides
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2003,6 +2087,10 @@ the agent matched it correctly. <strong>Name the skill</strong> when you want it
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Azure SRE Agent NanoHack · Release 1.0.0-rc.20261130.1
+    </div>
   
   
     Made with

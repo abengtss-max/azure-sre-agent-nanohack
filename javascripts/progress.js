@@ -64,7 +64,7 @@
   }
   function isHome() {
     var p = location.pathname;
-    if (/challenges\/|getting-started\/|reference\//.test(p)) return false;
+    if (/challenges\/|getting-started\/|reference\/|help\//.test(p)) return false;
     return /\/(index\.html)?$/.test(p);
   }
 
@@ -97,20 +97,36 @@
   }
 
   function addFooter(wrap) {
-    var foot = document.createElement("div");
-    foot.className = "aet-steps-foot";
-    var hint = document.createElement("span");
-    hint.className = "aet-steps-hint";
-    hint.textContent = mayPersist() ? "Manual checklist saved in this browser" : "Manual checklist is session-only";
-    var reset = document.createElement("button");
-    reset.type = "button";
-    reset.className = "aet-progress-reset";
-    reset.textContent = "Reset progress";
-    reset.addEventListener("click", function () { save(new Set()); location.reload(); });
-    foot.appendChild(hint);
-    foot.appendChild(reset);
-    wrap.appendChild(foot);
+    // The reset control now lives on Finish and Privacy (see bindResets); the big box has no footer.
     return wrap;
+  }
+
+  function bindResets() {
+    document.querySelectorAll(".md-content .aet-progress-reset").forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function () { save(new Set()); location.reload(); });
+    });
+  }
+
+  function renderMeta(challenge, set) {
+    var meta = document.querySelector(".md-content .aet-meta");
+    if (!meta || !challenge) return;
+    var dots = meta.querySelector(".aet-dots");
+    if (!dots) {
+      dots = document.createElement("span");
+      dots.className = "aet-dots";
+      dots.setAttribute("role", "img");
+      meta.appendChild(document.createTextNode(" "));
+      meta.appendChild(dots);
+    }
+    var html = '<span class="aet-dots-label">Challenge ' + challenge + " of " + TOTAL + "</span>";
+    PATH.forEach(function (i) {
+      var cls = "aet-dot" + (set.has(i) ? " is-done" : "") + (i === challenge ? " is-current" : "");
+      html += '<i class="' + cls + '"></i>';
+    });
+    dots.innerHTML = html;
+    dots.setAttribute("aria-label", "Challenge " + challenge + " of " + TOTAL + ", " + doneCount(set) + " complete");
   }
 
   function missingBefore(n, set) {
@@ -151,8 +167,7 @@
     var set = load();
     markNav(set);
     var current = currentChallenge();
-    var guidance = document.querySelector(".aet-locked-note");
-    if (guidance && current && status(current, set) !== "upcoming") guidance.remove();
+    renderMeta(current, set);
     document.querySelectorAll(".aet-steps-wrap").forEach(function (w) {
       var cur = w.dataset.current ? parseInt(w.dataset.current, 10) : null;
       var lbl = w.dataset.label || "Your progress";
@@ -203,58 +218,15 @@
     markNav(set);
 
     if (challenge) {
-      var header = document.querySelector(".md-content .admonition.abstract");
-      if (header && !document.querySelector(".aet-steps-wrap")) {
-        header.parentNode.insertBefore(addFooter(makeSteps(set, challenge)), header.nextSibling);
-      }
-
-      if (status(challenge, set) === "upcoming" && !document.querySelector(".aet-locked-note")) {
-        var missing = missingBefore(challenge, set);
-        var linkFor = function (n) {
-          var pad = n < 10 ? "0" + n : String(n);
-          var l = document.querySelector('.md-nav--primary a[href*="' + pad + '-"]');
-          var h = l ? l.getAttribute("href") : null;
-          return h ? '<a href="' + h + '">Challenge ' + n + "</a>" : "Challenge " + n;
-        };
-        var parts = missing.map(linkFor);
-        var list = parts.length === 1
-          ? parts[0]
-          : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
-        var note = document.createElement("div");
-        note.className = "aet-locked-note";
-        note.innerHTML =
-          "<span><strong>Recommended order:</strong> complete " + list +
-          " for the storyline. Pages and scripts are not locked; browser marks do not validate live work.</span>";
-        var h1 = document.querySelector(".md-content h1");
-        if (h1) h1.parentNode.insertBefore(note, h1.nextSibling);
-      }
-
-      if (!seenIntro() && !document.querySelector(".aet-coach")) {
-        var sb = document.querySelector(".aet-steps-wrap");
-        if (sb) {
-          var coach = document.createElement("div");
-          coach.className = "aet-coach";
-          coach.innerHTML =
-            "<div><strong>New here?</strong> Mark each challenge complete with the button near the bottom \u2014 " +
-            "this is your manual checklist, separate from script validation. Storage is optional. " +
-            '<button type="button" class="aet-coach-close">Got it</button></div>';
-          sb.parentNode.insertBefore(coach, sb.nextSibling);
-          coach.querySelector(".aet-coach-close").addEventListener("click", function () {
-            if (mayPersist()) {
-              try { localStorage.setItem("nanohack:seen-intro", "1"); }
-              catch (e) {
-                storageAvailable = false;
-                console.warn("NanoHack introduction preference was not saved; storage is session-only.", e);
-                rerender();
-              }
-            }
-            coach.remove();
-          });
-        }
-      }
+      renderMeta(challenge, set);
 
       var successes = document.querySelectorAll(".md-content .admonition.success");
-      var completion = successes.length ? successes[successes.length - 1] : null;
+      var completion = null;
+      successes.forEach(function (s) {
+        var t = s.querySelector(".admonition-title");
+        if (t && /done when/i.test(t.textContent || "")) completion = s;
+      });
+      if (!completion && successes.length) completion = successes[successes.length - 1];
       if (completion && !completion.querySelector(".aet-complete")) {
         var box = document.createElement("div");
         box.className = "aet-complete";
@@ -267,7 +239,7 @@
           btn.classList.toggle("is-done", done);
           btn.setAttribute("aria-pressed", String(done));
           btn.innerHTML = done
-            ? '<span class="aet-check">\u2713</span> Challenge ' + challenge + " complete \u2014 click to undo"
+            ? '<span class="aet-check">\u2713</span> Challenge ' + challenge + " complete \u00b7 Undo"
             : '<span class="aet-check">\u2713</span> Mark Challenge ' + challenge + " complete";
         };
         btn.addEventListener("click", function () {
@@ -280,21 +252,17 @@
         });
         render();
         box.appendChild(btn);
-        var title = completion.querySelector(".admonition-title");
-        if (title && title.nextSibling) completion.insertBefore(box, title.nextSibling);
-        else completion.appendChild(box);
+        completion.appendChild(box);
       }
     }
+
+    bindResets();
 
     if (isHome()) {
       var acts = document.querySelector(".md-content .grid.cards");
       if (acts && !document.querySelector(".aet-steps-wrap")) {
-        // Place the progress bar above the "The five acts" heading (if present),
-        // so the order reads: journey -> progress -> heading -> act cards.
-        var anchor = acts;
-        var prev = acts.previousElementSibling;
-        if (prev && prev.tagName === "H2") anchor = prev;
-        anchor.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), anchor);
+        // The big progress box sits between the "Your shift" heading and the six cards.
+        acts.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), acts);
       }
       document.querySelectorAll('.md-content .grid.cards a[href*="challenges/"]').forEach(function (a) {
         var m = a.getAttribute("href").match(/(\d{2})-/);
@@ -308,9 +276,9 @@
     }
 
     if (location.pathname.indexOf("/challenges/finish/") !== -1) {
-      var h1f = document.querySelector(".md-content h1");
-      if (h1f && !document.querySelector(".aet-steps-wrap")) {
-        h1f.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), h1f.nextSibling);
+      var doneBox = document.querySelector(".md-content .admonition.success");
+      if (doneBox && !document.querySelector(".aet-steps-wrap")) {
+        doneBox.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), doneBox.nextSibling);
       }
       var nextLink = document.querySelector(".md-footer__link--next");
       if (nextLink) nextLink.style.display = "none";
