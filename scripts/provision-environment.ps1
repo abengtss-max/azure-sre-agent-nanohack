@@ -6,7 +6,7 @@
 #
 # Steps: preflight -> register providers -> deploy infra/app -> HTTPS/Grafana -> validate.
 # Safe to re-run: each underlying step is idempotent.
-# On success it opens the tabs attendees need (Ops Center, Grafana, Azure portal
+# On success it opens the tabs attendees need (Operations Center, Grafana, Azure portal
 # resource group). Pass -NoLaunch to skip opening browser tabs.
 
 param(
@@ -260,7 +260,7 @@ $state | Add-Member -NotePropertyName provisioningStatus -NotePropertyValue $(if
 Save-AetherionState $state
 
 if ($SkipValidate) {
-    Write-Warning 'Provisioning finished without validation. This is NOT a ready environment; run scripts/04-validate.ps1 before Challenge 1.'
+    Write-Warning 'Provisioning finished without validation. This environment is not ready yet. Run .\scripts\04-validate.ps1 before Challenge 1.'
 }
 else {
 Write-Host ""
@@ -278,11 +278,12 @@ Write-Host ""
 if (Test-Path $envFile) {
     $state = Get-Content $envFile -Raw | ConvertFrom-Json
     $opsCenter = if ($state.httpsUrl) { $state.httpsUrl } else { "http://$($state.gatewayIp)/" }
-    Write-Host "  Ops Center : $opsCenter" -ForegroundColor Gray
-    Write-Host "  API (APIM) : $($state.apimGatewayUrl)/aetherion/api/status" -ForegroundColor Gray
-    Write-Host "  Grafana dashboard: $($state.liveReportUrl)" -ForegroundColor Gray
-    Write-Host "  Resource group: $($state.resourceGroup)" -ForegroundColor Gray
-    Write-Host '  In Challenge 1, create your native Live Report inside SRE Agent after agent setup; provisioning does not create it.' -ForegroundColor Gray
+    Write-Host "  Operations Center: $opsCenter" -ForegroundColor Gray
+    Write-Host "  API Management:    $($state.apimGatewayUrl)/aetherion/api/status" -ForegroundColor Gray
+    Write-Host "  Grafana:           $($state.liveReportUrl)" -ForegroundColor Gray
+    Write-Host "  Resource group:    $($state.resourceGroup)" -ForegroundColor Gray
+    Write-Host "  Alert name:        $(if ($state.incidentAlertName) { $state.incidentAlertName } else { 'aetherion-major-incident' })" -ForegroundColor Gray
+    Write-Host '  Copy these into your shift log. You create your live report in Challenge 1.' -ForegroundColor Gray
 }
 
 # --- Open the tabs the attendee needs to be successful ------------------------
@@ -291,7 +292,7 @@ if (-not $NoLaunch -and (Test-Path $envFile)) {
     $subId = Get-AetherionStateSubscriptionId $state
 
     $tabs = [ordered]@{}
-    if ($opsUrl)                 { $tabs["Ops Center dashboard"] = $opsUrl }
+    if ($opsUrl)                 { $tabs["Operations Center"] = $opsUrl }
     if ($state.liveReportUrl) { $tabs['Grafana dashboard'] = $state.liveReportUrl }
     if ($subId -and $state.resourceGroup) {
         $tabs["Azure portal (resource group + SRE Agent)"] =
@@ -327,6 +328,6 @@ catch {
         Write-Warning "Could not save failed provisioning status: $($_.Exception.Message)"
     }
     $imageArgument = if ($BuildImage) { ' -BuildImage' } else { " -ReleaseFile `"$ReleaseFile`"" }
-    Write-Host "Not ready. Rerun: ./scripts/provision-environment.ps1 -SubscriptionId $SubscriptionId -ResourceGroup $ResourceGroup$imageArgument" -ForegroundColor Yellow
+    Write-Host "Not ready. Run it again: .\scripts\provision-environment.ps1 -SubscriptionId $SubscriptionId -ResourceGroup $ResourceGroup$imageArgument" -ForegroundColor Yellow
     throw $failure
 }

@@ -3,7 +3,7 @@
 [← Challenge 3](../challenges/03-controlled-recovery.md). In Review mode, the agent asks before it changes your Azure resources.
 
 1. Ask the agent for a fix and read its plan.
-2. Tell it to go ahead, for example “Apply the booking remediation now.”
+2. Tell it to go ahead, for example “Apply the booking fix now.”
 3. When the approval card appears, expand it and check the command and the target.
 4. If they match the plan, select **Approve action**. Leave any always-allow option unselected.
 5. Wait for **Completed**, then check the result yourself.

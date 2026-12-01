@@ -3,7 +3,7 @@
 *[HPA]: Horizontal Pod Autoscaler. Adds or removes copies of a service as load changes.
 *[RBAC]: Role-based access control. Azure roles decide what an identity may do.
 *[AAU]: Azure Agent Unit. How Azure SRE Agent usage is measured and billed.
-*[OBO]: On-behalf-of. When the agent’s own access isn’t enough, it can ask to use yours for one approved action. Here its own access is normally enough.
+*[OBO]: On-behalf-of. When its own access isn’t enough, the agent can ask to use yours for one approved action.
 *[KQL]: Kusto Query Language. Used to search Log Analytics.
 *[MCP]: Model Context Protocol. A standard way to connect extra tools to the agent.
 *[PAT]: Personal access token. A GitHub credential. Keep it out of chat.

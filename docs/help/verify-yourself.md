@@ -1,6 +1,6 @@
 # Check the agent's work yourself
 
-[← Challenge 5](../challenges/05-major-incident.md). Use these to confirm what the agent tells you. They only read; they change nothing.
+Used in [Challenge 1](../challenges/01-onboard-and-baseline.md#part-b-baseline-and-live-report) and [Challenge 5](../challenges/05-major-incident.md#steps). Use these to confirm what the agent tells you. They only read; they change nothing.
 
 ## Pods and rollouts
 
@@ -37,3 +37,5 @@ If the direct call returns 200 but the API Management call fails, the problem is
 2. Select **Performance** for response times, or **Failures** for failed requests.
 3. Set the same time range as your live report.
 4. Compare the value with your report. Small differences are normal while new data arrives.
+
+[← Back to Challenge 1, Part B](../challenges/01-onboard-and-baseline.md#part-b-baseline-and-live-report)

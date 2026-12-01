@@ -76,7 +76,7 @@ automating it was safe.
 ??? tip "Hints"
     - Think about how much a change affects, and whether you can undo it, before you switch mode.
     - Removing a bad workload revision isn't deleting a data resource.
-    - The Meta Agent should coordinate the whole board, not one specialist.
+    - The Meta Agent should coordinate the whole incident, not one specialist.
 
 ??? question "Something isn't working"
     - The mode won't change: use the selector beside Agent mode, not Agent permissions level.

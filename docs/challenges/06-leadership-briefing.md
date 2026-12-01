@@ -18,7 +18,7 @@ Boarding resumes. A green Operations Center doesn't close the incident: Elena ne
 .\scripts\start-challenge.ps1 6
 ```
 
-No fault is added and load returns to steady state. Wait for a healthy board.
+No fault is added and load returns to steady state. Wait until every tile in the Operations Center is green.
 
 ## Steps
 

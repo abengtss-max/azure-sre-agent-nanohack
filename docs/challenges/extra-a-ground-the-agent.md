@@ -18,7 +18,7 @@ Crew scheduling is failing and Marco can't confirm who is legal to fly the eveni
 .\scripts\start-challenge.ps1 A
 ```
 
-Crew scheduling degrades in two or three minutes and its neighbors follow. Read the whole board first.
+Crew scheduling degrades in two or three minutes and its neighbors follow. Look at every tile in the Operations Center first.
 
 ## Steps
 
@@ -56,7 +56,7 @@ what you would do about it.
     .\scripts\check-challenge.ps1 A
     ```
 
-**Keep for later:** your control answer and your grounded answer, in your [shift log](../help/shift-log.md).
+**Keep for later:** your first answer and your grounded answer, in your [shift log](../help/shift-log.md).
 
 ??? tip "Hints"
     - Several services are unhappy, but not equally. Ask what they share, then which one uses it hardest: that is the origin.

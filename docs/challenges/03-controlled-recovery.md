@@ -42,7 +42,7 @@ permission it needs. Change nothing yet.
 
 !!! success "You're done when"
     - [ ] the booking setting matches the repository
-    - [ ] booking latency is back near your baseline
+    - [ ] booking latency is under 400 ms, near your baseline
     - [ ] you approved the change on the card
 
     ```powershell

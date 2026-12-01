@@ -4,7 +4,7 @@ description: Optional extra. Build a read-only AKS specialist subagent with only
 
 # Extra B · Engineer the agent
 
-<p class="aet-meta">Optional extra · Agent mode: Review · Agent access: builder work, no incident to fix</p>
+<p class="aet-meta">Optional extra · Agent mode: Review · Agent access: unchanged, nothing to fix</p>
 
 [![Sam and Aria engineer a specialist subagent and reusable skill](../assets/storyboard/img-challenge-5.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-5.webp)
 
@@ -26,10 +26,10 @@ No fault is injected, so the Operations Center stays green while you build.
 2. Create the `aks-triage` subagent from the **YAML** tab, not the Form. [How to](../help/subagent.md)
 3. Check it has the kubectl read tool, not the write tool.
 
-    !!! warning "Ask for the subagent by name"
-        "Act as my AKS specialist" only plays a persona. Ask for `aks-triage` by name.
+    !!! warning "Call the subagent with /agent"
+        "Act as my AKS specialist" only plays a persona.
 
-4. [Paste the prompt](#prompt) and check the thread shows **Parallel subagent execution**.
+4. Type `/agent`, select `aks-triage`, then [paste the prompt](#prompt). Check the answer names `aks-triage`.
 5. Create the skill `crew-query-path-recovery` from the whole `SKILL.md` file. [How to](../help/skill.md)
 6. Decide which agent should own the skill, and write why in your shift log.
 
@@ -44,7 +44,7 @@ causes and evidence. Tell me which agent produced the answer.
 
 !!! success "You're done when"
     - [ ] `aks-triage` has a deliberate tool set, with the kubectl read tool present and the write tool absent
-    - [ ] you invoked it by name and its triage is useful
+    - [ ] you called it with `/agent` and its triage is useful
     - [ ] the skill captures the recovery with its limits and loads
     - [ ] you can say which agent owns the skill, and why
 
@@ -63,6 +63,6 @@ causes and evidence. Tell me which agent produced the answer.
 ??? question "Something isn't working"
     - The canvas shows `Inherits 46 tools`: selecting tools replaces the inherited set, so list all eight.
     - Some tools are missing from the Form: four come from the built-in MCP server. Use the **YAML** tab.
-    - The agent adopts a persona instead of delegating: ask for the subagent by name.
+    - The agent adopts a persona instead of delegating: call the subagent with `/agent`.
     - The skill isn't used: name it in your request.
     - More help: [Troubleshooting](../reference/troubleshooting.md)

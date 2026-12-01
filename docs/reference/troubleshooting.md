@@ -90,7 +90,7 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 ??? question "The approval card never appears"
     **Why:** a plan isn’t an action. The card appears only when the agent tries the change.
 
-    **Fix:** ask the agent to apply the plan, for example “Apply the booking remediation now.”
+    **Fix:** ask the agent to apply the plan, for example “Apply the booking fix now.”
 
 ??? question "The Sev1 plan never starts an investigation"
     **Fix:** check Azure Monitor is connected and exactly one plan is On, with **Sev1** only, your exact alert name, **Meta Agent**, **Autonomous** and no cooldown. If the agent lacks its monitoring role, run `.\scripts\grant-agent-monitor-access.ps1`.

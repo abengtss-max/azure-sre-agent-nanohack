@@ -14,7 +14,7 @@ Restore global check-in before peak departure. Flight Ops, Crew Scheduling, Book
 
 ## Start
 
-Check that your Sev1 plan from Challenge 4 is still the only plan and is On ([settings](04-autonomous-recovery.md)).
+Check that your Sev1 plan from Challenge 4 is still the only plan and is On ([settings](04-autonomous-recovery.md#part-b-prepare-the-sev1-plan)).
 
 ```powershell
 .\scripts\start-challenge.ps1 5
@@ -26,7 +26,7 @@ The script waits for any earlier alert to clear. Give the faults a few minutes t
 
 1. Open **Incidents**, select your alert, then **Full page**. Its chat title starts with `[Sev1]`. Work in this thread, not a new chat.
 2. [Paste the prompt](#prompt). Check each action it lists against the change history. [How to](../help/verify-yourself.md)
-3. Fix what's still broken, Flight Ops and Crew Scheduling first. **Completed** means the turn ended, not that the service recovered.
+3. Ask the agent to fix the rest, Flight Ops and Crew Scheduling first. **Completed** only means the turn ended.
 4. When the agent waits for your approval, for example before changing a container image, approve in the same thread and name the exact image.
 5. From your own machine, compare the direct call with the API Management call:
 
@@ -69,12 +69,11 @@ or runbooks apply?
 ??? tip "Hints"
     - Restore the layer that changed, not a workaround.
     - Fixing the API front door can reveal hidden problems.
-    - If you built Extra B, name `aks-triage` and `crew-query-path-recovery` in the thread.
 
 ??? question "Something isn't working"
     - **In progress** means working. If the agent seems stuck, ask it for its current step.
     - Alerts can't take comments, so record progress in the thread. The agent only acknowledges the alert.
-    - **Resolved** doesn't mean every tier recovered. Verify each one yourself, directly and through API Management.
+    - **Resolved** doesn't mean every service recovered. Verify each one yourself, directly and through API Management.
     - No thread: check your plan settings and that the alert fired, then ask your facilitator.
     - Direct call returns 200 but the API Management call fails: look at the API front door.
     - More help: [Troubleshooting](../reference/troubleshooting.md)

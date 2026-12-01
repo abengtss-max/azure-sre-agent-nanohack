@@ -636,7 +636,7 @@ $script:Challenges = [ordered]@{
             $appCopy = $agent -and (Confirm-SelfAttest 'The connected repository is your private copy, not the template' -Fix 'Help > Connect your agent')
             # Regulatory requirement: Azure OpenAI (EU Data Boundary), never Anthropic.
             $provider = if ($agent) { $dm = (Get-AgentResource).properties.defaultModel; "$($dm.provider) / $($dm.name)" } else { '' }
-            $model = $agent -and (Confirm-Verified 'The agent uses Azure OpenAI, not Anthropic' `
+            $model = $agent -and (Confirm-Verified 'The agent uses Azure OpenAI' `
                 { if ([string]::IsNullOrWhiteSpace($dm.provider)) { $null } else { $dm.provider -in @('AzureOpenAI', 'MicrosoftFoundry') } } "model: $provider" -Fix 'Help > Create your agent')
             if ($agent -and -not $model) {
                 Write-Host "  Regulatory requirement: the agent must use Azure OpenAI. Change it in the agent's settings." -ForegroundColor Yellow
@@ -724,15 +724,8 @@ $script:Challenges = [ordered]@{
             Write-Host "Create a custom subagent specialized in AKS triage for the aetherion namespace,"
             Write-Host "then encode the crew query-path recovery as a reusable skill (with guardrails)."
             Write-Host ""
-            Write-Host "  Scope the subagent's TOOLS, do not leave them inherited. A subagent with all 46" -ForegroundColor Gray
-            Write-Host "  tools is a persona, not a specialist, and its 'read-only' instruction is only a" -ForegroundColor Gray
-            Write-Host "  request. Removing RunKubectlWriteCommand is what makes read-only true." -ForegroundColor Gray
-            Write-Host ""
-            Write-Host "  Then decide who owns the skill. Built in the same challenge does not mean they" -ForegroundColor Gray
-            Write-Host "  belong together: a skill belongs to whichever agent has both the remit AND the" -ForegroundColor Gray
-            Write-Host "  tools to execute it." -ForegroundColor Gray
-            Write-Host ""
-            Write-Host "You will lean on both in the final incident."
+            Write-Host "  Choose the subagent's tools; don't let it inherit all 46. Leaving out" -ForegroundColor Gray
+            Write-Host "  RunKubectlWriteCommand is what makes it read-only." -ForegroundColor Gray
         }
         Check = {
             $sa = Get-SubagentSummary
@@ -745,7 +738,7 @@ $script:Challenges = [ordered]@{
                 $(if ($sa -and $sa.Found) { "read=$($sa.HasRead) write=$($sa.HasWrite)" } else { '' }) -Fix 'Help > Create a subagent, YAML tab'
             $skill = Confirm-Verified 'Your recovery skill exists and loads' `
             { Test-SkillRegistered 'crew' } -Fix 'Help > Create a skill'
-            $owner = Confirm-SelfAttest 'You can say which agent owns the skill, and why' -Fix 'Challenge Extra B, step 6'
+            $owner = Confirm-SelfAttest 'You can say which agent owns the skill, and why' -Fix 'Extra B, step 6'
             @{ Pass = ($sub -and $scoped -and $skill -and $owner); Detail = "AKS specialist created+used=$sub, tools scoped+verified=$scoped, reusable skill authored=$skill, skill ownership decided=$owner" }
         }
     }
@@ -761,10 +754,10 @@ $script:Challenges = [ordered]@{
             Write-Host "for per-action approval. Watch it detect, decide and act; you supervise the outcome."
             Write-Host ""
             $alert = Get-IncidentAlertName
-            Write-Host "Then set up your Sev1 plan: a response plan filtered to Sev1 and to YOUR alert," -ForegroundColor Gray
+            Write-Host "Then set up your Sev1 plan: a response plan filtered to Sev1 and to your alert," -ForegroundColor Gray
             Write-Host "so the next major incident starts an investigation without waiting for a human."
             Write-Host ""
-            Write-Host "  YOUR alert name (Title contains):  $alert" -ForegroundColor Green
+            Write-Host "  Your alert name (Title contains):  $alert" -ForegroundColor Green
             Write-Host '  Use this exact title and your own subscription; do not monitor unrelated resource groups.' -ForegroundColor Yellow
         }
         Check = {
@@ -889,9 +882,7 @@ $script:Challenges = [ordered]@{
                 if ($investigation -and $t0) {
                     $recovery = [int][math]::Round(([DateTime]::UtcNow - $t0).TotalMinutes)
                     Write-Host ""
-                    Write-Host "  Task observations: C2 check-in investigation ${investigation} min; C5 multi-fault recovery ${recovery} min." -ForegroundColor Cyan
-                    Write-Host "  Different tasks, load and approval paths: this is not causal evidence of memory savings." -ForegroundColor Cyan
-                    Write-Host "  Report the evidence and limitations in challenge 6." -ForegroundColor Cyan
+                    Write-Host "  Challenge 2 took ${investigation} minutes and Challenge 5 took ${recovery} minutes." -ForegroundColor Cyan
                 }
             }
             @{ Pass = $pass; Detail = "overall=$($s.overall) apimOk=$apimOk flightImage=$imageFlight crew=${latCrew}ms bookingCpu=${cpuBook}m bookingHpaMax=$hpaBook alertFired=$fired" }

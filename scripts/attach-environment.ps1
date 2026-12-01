@@ -116,6 +116,6 @@ $state | Add-Member -NotePropertyName pgSkuTier -NotePropertyValue $server.sku.t
 Save-AetherionState $state
 Write-Host 'Attached without renaming resources. Run 04-validate.ps1 before Challenge 1; attachment alone is not readiness.' -ForegroundColor Green
 Write-Host "Subscription: $SubscriptionId | Resource group: $ResourceGroup"
-Write-Host "Ops Center: $($state.httpsUrl) | Grafana dashboard: $($state.liveReportUrl)"
+Write-Host "Operations Center: $($state.httpsUrl) | Grafana: $($state.liveReportUrl)"
 Write-Host "Alert: $($state.incidentAlertName)"
 Write-Warning 'Local state includes credentials. Never commit or share it.'

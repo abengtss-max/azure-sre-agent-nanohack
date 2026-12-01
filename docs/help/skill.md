@@ -2,7 +2,7 @@
 
 [← Extra B](../challenges/extra-b-engineer-the-agent.md). A skill is a reusable procedure the agent can follow.
 
-1. In the agent, open **Builder** → **Agent Canvas** and select **Create skill**.
+1. In the agent, open **Build + configure** → **Agent Canvas** and select **Create skill**.
 2. Name it `crew-query-path-recovery`.
 3. Paste `skills/crew-query-path-recovery/SKILL.md` from your lab repository into the editor.
 4. Check the **Description** says when to use the skill. The agent matches on it.
