@@ -1939,18 +1939,18 @@
 <h1 id="create-a-subagent">Create a subagent<a class="headerlink" href="#create-a-subagent" title="Permanent link">&para;</a></h1>
 <p><a href="../../challenges/extra-b-engineer-the-agent/">← Extra B</a>. A subagent is a specialist with its own instructions and only the tools it needs.</p>
 <ol>
-<li>In the agent, open <strong>Builder</strong> → <strong>Agent Canvas</strong> and select <strong>Create subagent</strong>.</li>
+<li>In the agent, open <strong>Build + configure</strong> → <strong>Agent Canvas</strong> and select <strong>Create</strong>. This opens <strong>Create a custom agent</strong>.</li>
 <li>Switch to the <strong>YAML</strong> tab and paste <code>agents/aks-triage.agent.yaml</code> from your lab repository.</li>
 <li>Check the <strong>Tools</strong> list has the eight tools from the file.</li>
 <li>Check it includes <code>RunKubectlReadCommand</code> and not <code>RunKubectlWriteCommand</code>.</li>
 <li>Select <strong>Create</strong>.</li>
-<li>Ask: “Delegate this to your aks-triage subagent”, followed by your question.</li>
+<li>In chat, type <code>/agent</code>, select <code>aks-triage</code> and ask your question. Or ask: </li>
 </ol>
 <!-- SCREENSHOT NEEDED: the Create subagent dialog on the YAML tab. Save it as docs/assets/howto/subagent-create-subagent-dialog-on.png, then remove the comment markers from the next line. -->
 <!-- ![The Create subagent dialog on the YAML tab](../assets/howto/subagent-create-subagent-dialog-on.png){ loading=lazy } -->
 
 <p><strong>It worked if</strong> the thread shows <strong>Parallel subagent execution</strong> and the answer names <code>aks-triage</code>.</p>
-<p>Name the subagent to use it. Asking the agent to “act as” a specialist only changes its tone. The tool list is enforced; instructions are only advice.</p>
+<p>Call the subagent with <code>/agent</code> to use it. Asking the agent to “act as” a specialist only changes its tone. The tool list is enforced; instructions are only advice.</p>
 
 
 

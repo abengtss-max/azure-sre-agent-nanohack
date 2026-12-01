@@ -2049,7 +2049,7 @@
 <p>Restore global check-in before peak departure. Flight Ops, Crew Scheduling, Booking &amp; Check-in and the API front door are failing, and your Sev1 plan has already woken the agent.</p>
 <p><strong>Your goal:</strong> check what the agent already did, then lead the rest of the recovery.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
-<p>Check that your Sev1 plan from Challenge 4 is still the only plan and is On (<a href="../04-autonomous-recovery/">settings</a>).</p>
+<p>Check that your Sev1 plan from Challenge 4 is still the only plan and is On (<a href="../04-autonomous-recovery/#part-b-prepare-the-sev1-plan">settings</a>).</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">5</span>
 </code></pre></div>
 <p>The script waits for any earlier alert to clear. Give the faults a few minutes to settle.</p>
@@ -2057,7 +2057,7 @@
 <ol>
 <li>Open <strong>Incidents</strong>, select your alert, then <strong>Full page</strong>. Its chat title starts with <code>[Sev1]</code>. Work in this thread, not a new chat.</li>
 <li><a href="#prompt">Paste the prompt</a>. Check each action it lists against the change history. <a href="../../help/verify-yourself/">How to</a></li>
-<li>Fix what's still broken, Flight Ops and Crew Scheduling first. <strong>Completed</strong> means the turn ended, not that the service recovered.</li>
+<li>Ask the agent to fix the rest, Flight Ops and Crew Scheduling first. <strong>Completed</strong> only means the turn ended.</li>
 <li>When the agent waits for your approval, for example before changing a container image, approve in the same thread and name the exact image.</li>
 <li>
 <p>From your own machine, compare the direct call with the API Management call:</p>
@@ -2101,7 +2101,6 @@
 <ul>
 <li>Restore the layer that changed, not a workaround.</li>
 <li>Fixing the API front door can reveal hidden problems.</li>
-<li>If you built Extra B, name <code>aks-triage</code> and <code>crew-query-path-recovery</code> in the thread.</li>
 </ul>
 </details>
 <details class="question">
@@ -2109,7 +2108,7 @@
 <ul>
 <li><strong>In progress</strong> means working. If the agent seems stuck, ask it for its current step.</li>
 <li>Alerts can't take comments, so record progress in the thread. The agent only acknowledges the alert.</li>
-<li><strong>Resolved</strong> doesn't mean every tier recovered. Verify each one yourself, directly and through API Management.</li>
+<li><strong>Resolved</strong> doesn't mean every service recovered. Verify each one yourself, directly and through API Management.</li>
 <li>No thread: check your plan settings and that the alert fired, then ask your facilitator.</li>
 <li>Direct call returns 200 but the API Management call fails: look at the API front door.</li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>

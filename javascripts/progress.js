@@ -191,7 +191,7 @@
       var p = img.closest("p");
       if (p) p.classList.add("aet-banner");
     });
-    document.querySelectorAll(".md-content .aet-meta").forEach(chipMeta);
+    document.querySelectorAll(".md-content__inner > .aet-meta").forEach(chipMeta);
     labelCodeBlocks();
     numberHomeCards();
   }

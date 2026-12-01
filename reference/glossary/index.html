@@ -1974,7 +1974,7 @@
 </tr>
 <tr>
 <td>Approval card</td>
-<td>The card the agent shows before a change in Review mode. You approve or reject it there.</td>
+<td>The card the agent shows before a change in Review mode. Approve or reject it there.</td>
 </tr>
 <tr>
 <td>Baseline</td>
@@ -1990,11 +1990,15 @@
 </tr>
 <tr>
 <td>Deployment, pod</td>
-<td>A deployment keeps a set number of copies of a service running. Each copy is a pod.</td>
+<td>A deployment keeps copies of a service running; each copy is a pod.</td>
 </tr>
 <tr>
 <td>Drift</td>
 <td>A change away from your baseline.</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>A dashboard tool: your second view for checking the agent.</td>
 </tr>
 <tr>
 <td><abbr title="Horizontal Pod Autoscaler. Adds or removes copies of a service as load changes.">HPA</abbr></td>
@@ -2013,12 +2017,16 @@
 <td>Kusto Query Language, used to search Log Analytics.</td>
 </tr>
 <tr>
+<td>kubectl</td>
+<td>The Kubernetes command-line tool. Use it only to check the agent.</td>
+</tr>
+<tr>
 <td>Latency, <abbr title="The time that 95 of every 100 requests beat.">p95</abbr></td>
-<td>How long a request takes. <abbr title="The time that 95 of every 100 requests beat.">p95</abbr> is the time that 95 of every 100 requests beat.</td>
+<td>How long a request takes. <abbr title="The time that 95 of every 100 requests beat.">p95</abbr>: 95 of every 100 requests are faster.</td>
 </tr>
 <tr>
 <td>Live report</td>
-<td>A view you describe in chat; the agent saves it and reloads it with current data.</td>
+<td>A view you describe in chat; the agent saves it and reloads current data.</td>
 </tr>
 <tr>
 <td>Log Analytics</td>
@@ -2045,12 +2053,16 @@
 <td>A named area in the cluster. All Aetherion services run in <code>aetherion</code>.</td>
 </tr>
 <tr>
-<td><abbr title="On-behalf-of. When the agent’s own access isn’t enough, it can ask to use yours for one approved action. Here its own access is normally enough.">OBO</abbr></td>
-<td>On-behalf-of: when the agent’s own access isn’t enough, it can ask to use yours for one approved action. Here its own access is normally enough.</td>
+<td><abbr title="On-behalf-of. When its own access isn’t enough, the agent can ask to use yours for one approved action.">OBO</abbr></td>
+<td>On-behalf-of: when its own access isn’t enough, the agent can ask to use yours for one approved action.</td>
 </tr>
 <tr>
 <td>Operations Center</td>
 <td>Aetherion’s live dashboard: service health, risk and business impact.</td>
+</tr>
+<tr>
+<td>Origin service</td>
+<td>The service causing a problem that its neighbors suffer from.</td>
 </tr>
 <tr>
 <td><abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr></td>
@@ -2077,8 +2089,12 @@
 <td>Tells the agent which alerts to pick up and how much it may do.</td>
 </tr>
 <tr>
-<td>Rollout, rollback</td>
-<td>A rollout releases a new version of a service. A rollback returns to the previous one.</td>
+<td>Rollout, rollback, revision</td>
+<td>A rollout releases a new version (a revision) of a service. A rollback returns to the previous one.</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>A written procedure for a known problem: what to check and what to change.</td>
 </tr>
 <tr>
 <td>Scheduled task</td>

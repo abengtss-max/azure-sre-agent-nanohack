@@ -2043,7 +2043,7 @@
 
 
 <h1 id="extra-b-engineer-the-agent">Extra B · Engineer the agent<a class="headerlink" href="#extra-b-engineer-the-agent" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Optional extra · Agent mode: Review · Agent access: builder work, no incident to fix</p>
+<p class="aet-meta">Optional extra · Agent mode: Review · Agent access: unchanged, nothing to fix</p>
 
 <p><a href="../../assets/storyboard/img-challenge-5.webp"><img alt="Sam and Aria engineer a specialist subagent and reusable skill" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-5.webp" /></a></p>
 <p>The platform is stable, so it's a good time to invest in tooling. You've repeated the same Kubernetes triage and the same crew recovery. Make both reusable.</p>
@@ -2059,12 +2059,12 @@
 <li>
 <p>Check it has the kubectl read tool, not the write tool.</p>
 <div class="admonition warning">
-<p class="admonition-title">Ask for the subagent by name</p>
-<p>"Act as my <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist" only plays a persona. Ask for <code>aks-triage</code> by name.</p>
+<p class="admonition-title">Call the subagent with /agent</p>
+<p>"Act as my <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist" only plays a persona.</p>
 </div>
 </li>
 <li>
-<p><a href="#prompt">Paste the prompt</a> and check the thread shows <strong>Parallel subagent execution</strong>.</p>
+<p>Type <code>/agent</code>, select <code>aks-triage</code>, then <a href="#prompt">paste the prompt</a>. Check the answer names <code>aks-triage</code>.</p>
 </li>
 <li>Create the skill <code>crew-query-path-recovery</code> from the whole <code>SKILL.md</code> file. <a href="../../help/skill/">How to</a></li>
 <li>Decide which agent should own the skill, and write why in your shift log.</li>
@@ -2079,7 +2079,7 @@
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>aks-triage</code> has a deliberate tool set, with the kubectl read tool present and the write tool absent</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you invoked it by name and its triage is useful</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you called it with <code>/agent</code> and its triage is useful</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the skill captures the recovery with its limits and loads</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you can say which agent owns the skill, and why</li>
 </ul>
@@ -2101,7 +2101,7 @@
 <ul>
 <li>The canvas shows <code>Inherits 46 tools</code>: selecting tools replaces the inherited set, so list all eight.</li>
 <li>Some tools are missing from the Form: four come from the built-in <abbr title="Model Context Protocol. A standard way to connect extra tools to the agent.">MCP</abbr> server. Use the <strong>YAML</strong> tab.</li>
-<li>The agent adopts a persona instead of delegating: ask for the subagent by name.</li>
+<li>The agent adopts a persona instead of delegating: call the subagent with <code>/agent</code>.</li>
 <li>The skill isn't used: name it in your request.</li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
