@@ -109,9 +109,50 @@
     });
   }
 
+  // Splits "A · B · C" in the meta line into the prototype's pills.
+  function chipMeta(meta) {
+    if (meta.dataset.chips) return;
+    meta.dataset.chips = "1";
+    var nodes = Array.prototype.slice.call(meta.childNodes);
+    var chips = [document.createElement("span")];
+    nodes.forEach(function (n) {
+      if (n.nodeType === 3) {
+        n.textContent.split(" \u00b7 ").forEach(function (part, i) {
+          var cur = chips[chips.length - 1];
+          // "Act I · Foundation" stays one pill.
+          if (i > 0 && /^Act\s[IVX]+$/.test(cur.textContent)) { cur.appendChild(document.createTextNode(" \u00b7 " + part)); return; }
+          if (i > 0) { cur = document.createElement("span"); chips.push(cur); }
+          if (part.trim()) cur.appendChild(document.createTextNode(part));
+        });
+      } else {
+        chips[chips.length - 1].appendChild(n);
+      }
+    });
+    meta.textContent = "";
+    chips.forEach(function (c) {
+      if (c.childNodes.length) { c.className = "aet-chip"; meta.appendChild(c); }
+    });
+  }
+
+  function decorate() {
+    document.body.classList.toggle("aet-wide", isHome());
+    var cur = currentChallenge();
+    document.querySelectorAll(".md-sidebar--primary a.md-nav__link").forEach(function (a) {
+      if (a.closest(".md-nav--secondary")) return;
+      var isCh = /challenges\/(0\d-|extra-)/.test(a.href) || /\/\d{2}-/.test(a.getAttribute("href") || "") ||
+        (cur && a.classList.contains("md-nav__link--active"));
+      a.classList.toggle("aet-ch-link", !!isCh);
+    });
+    document.querySelectorAll(".md-content__inner > p").forEach(function (p) {
+      var s = p.firstElementChild;
+      if (s && s.tagName === "STRONG" && /^Your goal:/.test(s.textContent) && p.firstChild === s) p.classList.add("aet-goal");
+    });
+  }
+
   function renderMeta(challenge, set) {
     var meta = document.querySelector(".md-content .aet-meta");
     if (!meta || !challenge) return;
+    chipMeta(meta);
     var dots = meta.querySelector(".aet-dots");
     if (!dots) {
       dots = document.createElement("span");
@@ -256,6 +297,7 @@
       }
     }
 
+    decorate();
     bindResets();
 
     if (isHome()) {
