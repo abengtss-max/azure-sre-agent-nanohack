@@ -322,3 +322,6 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 .aet-consent:not(:has(.aet-consent-cats:not([hidden]))) .aet-consent-desc { margin: 0; flex: 1 1 22rem; }
 .aet-consent:not(:has(.aet-consent-cats:not([hidden]))) .aet-consent-actions { flex: 0 0 auto; }
 body:has(.aet-consent) .md-content { padding-bottom: 5rem; }
+
+/* How-to screenshots: same frame as the story pictures */
+.md-typeset img[src*="/howto/"] { border: 1px solid var(--pt-border); border-radius: 8px; }
