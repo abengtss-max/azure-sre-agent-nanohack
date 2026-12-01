@@ -2102,6 +2102,7 @@
 <ul>
 <li>Both answers are identical: the runbooks aren't reaching the agent. Delete <code>runbook-database.md</code> and add it again, alone.</li>
 <li>Two approval cards appear: expected. Approve the Job, then the <code>postgres:16-alpine</code> image it pulls.</li>
+<li>A card hides the command: ask the agent to name the exact command and image in chat first.</li>
 <li>The agent can't apply the fix: it uses the repository from Challenge 1 over HTTPS, so keep that connection.</li>
 <li>The agent offers to update the runbook: select <strong>Skip</strong> to keep the lab stable.</li>
 <li><code>/api/crew</code> answers but slowly: the fix must beat 400 ms, so a tile that only answers again isn't a pass.</li>

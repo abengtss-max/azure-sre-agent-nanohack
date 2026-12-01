@@ -2054,7 +2054,7 @@
 <p>No fault is injected, so the Operations Center stays green while you build.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask the agent why these eight tools, and not the other 46.</li>
+<li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask the agent why these eight tools, and not the rest.</li>
 <li>Create the <code>aks-triage</code> subagent from the <strong>YAML</strong> tab, not the Form. <a href="../../help/subagent/">How to</a></li>
 <li>
 <p>Check it has the kubectl read tool, not the write tool.</p>
@@ -2098,7 +2098,7 @@
 <details class="question">
 <summary>Something isn't working</summary>
 <ul>
-<li>The canvas shows <code>Inherits 46 tools</code>: selecting tools replaces the inherited set, so list all eight.</li>
+<li>The form says the agent inherits all global tools: selecting tools replaces the inherited set, so list all eight.</li>
 <li>Some tools are missing from the Form: four come from the built-in <abbr title="Model Context Protocol. A standard way to connect extra tools to the agent.">MCP</abbr> server. Use the <strong>YAML</strong> tab.</li>
 <li>The agent adopts a persona instead of delegating: call the subagent with <code>/agent</code>.</li>
 <li>The skill isn't used: name it in your request.</li>
