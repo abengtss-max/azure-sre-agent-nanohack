@@ -10,14 +10,29 @@ Find what you see, then open it. For a challenge, also check its “You’re don
     **Fix:** check `az account show` shows your subscription. Ask your facilitator about access, policy or quota.
 
 ??? question "Setup says it couldn't finish in a region"
-    **Why:** Azure can't supply a resource in that region right now. Setup picks another EU region before it builds, and only asks you when something is already built.
+    **Why:** Azure can't supply a resource in that region right now. Setup normally picks a region that works before it builds. If the problem only shows once building has started, setup lists exactly what it would delete and asks you first.
 
-    **Fix:** read what it will delete. Type your resource group name to continue, or press Enter to stop. Azure deletes the failed attempt in the background while setup builds again in a new resource group (for example `rg-aetherion-r1`). To continue later, run `.\scripts\provision-environment.ps1 -SubscriptionId "<id>" -Relocate`. Then use the region and resource group setup prints.
+    **Fix:** read the list. Type your resource group name to continue, or press Enter to stop; nothing is deleted if you stop. Azure deletes the failed attempt in the background while setup builds again in the next EU region, in a new resource group (for example `rg-aetherion-r1`). You do not wait for the deletion: expect about 18 minutes from your confirmation. If you stopped and want to continue later, run `.\scripts\provision-environment.ps1 -SubscriptionId "<id>" -Relocate`. Then use the region and resource group setup prints.
+
+??? question "Setup refuses to delete a resource group"
+    **Why:** before it deletes anything, setup checks that your own setup run created the group, that the group holds only what setup creates, and that nothing locks it. If it can't prove that, it stops. Nothing was deleted and your settings are unchanged.
+
+    **Fix:** tell your facilitator the group name and the message. Leave the group in place; your facilitator will deal with it.
 
 ??? question "Setup says it lost contact with Azure"
-    **Why:** your connection dropped or Azure was slow. Nothing was deleted, and anything Azure had already started keeps running.
+    **Why:** your connection stayed down for longer than setup waits. Setup first waits and retries by itself, so a short drop is handled for you. Nothing was deleted, and anything Azure had already started keeps running.
 
-    **Fix:** run the same command again. Setup reconnects to what is running; it never starts a second copy.
+    **Fix:** check your connection, then run the same command again. Setup reconnects to the deployment still running in Azure; it never starts a second copy.
+
+??? question "Setup says Azure is slowing requests down, or had a temporary problem"
+    **Why:** Azure limited or briefly failed a request. Setup already retried with growing pauses before showing this. It is not a capacity problem, so setup does not move or delete anything.
+
+    **Fix:** wait a minute, then run the same command again.
+
+??? question "You closed the window, or setup stopped part-way"
+    **Why:** Azure keeps building what it already started, even when your terminal closes or PowerShell is stopped.
+
+    **Fix:** run the same command again: `.\scripts\provision-environment.ps1 -SubscriptionId "<assigned-subscription-id>"`. Setup says that Azure is already running the deployment, reconnects to it instead of starting another, and continues. You do not need to delete or clean up anything first.
 
 ??? question "Setup says a policy or permission blocked it"
     **Why:** your subscription has a rule (for example allowed locations) or you lack a role. Another region would not help, so setup does not move.
@@ -34,10 +49,12 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** get `release-images.json` from your facilitator and run setup again. For a pod that won’t start, run `kubectl describe pod <name> -n aetherion`.
 
-??? question "Setup waits a long time for telemetry"
-    **Why:** a brand-new Application Insights can take 5 to 25 minutes to show its first data. This is Azure, not your setup. A group name that was deleted and rebuilt within 14 days can be slower.
+??? question "Setup says the request logs are still arriving"
+    **Why:** you can start the MicroHack now. Setup has confirmed that requests reach Application Insights, which is what the Sev1 alert needs. The request *logs* behind the Grafana report normally appear within about 2 to 5 minutes. This is Azure, not your setup. If the same resource group name was deleted and rebuilt within the last 14 days, Azure brings back the old Log Analytics workspace and the logs can take about 30 minutes.
 
-    **Fix:** keep waiting; setup allows up to 20 minutes. If it fails, run the same command again. For a deleted-and-rebuilt group, use a new name with `-ResourceGroup`.
+    **Fix:** nothing, and you do not need to wait. Before Challenge 1's live report, confirm with `.\scripts\04-validate.ps1 -TelemetryLogsOnly`. If the logs are still missing after 30 minutes, ask your facilitator.
+
+    **To avoid the delay:** when you rebuild within 14 days of deleting an environment, use a new resource group name, for example `-ResourceGroup rg-aetherion-2`. Agree the name with your facilitator first, because the guide refers to `rg-aetherion`.
 
 ??? question "HTTPS or Grafana isn't ready after setup"
     **Fix:** fix the error the script printed, then run `.\scripts\04-validate.ps1`. The HTTP link is for diagnosis only.

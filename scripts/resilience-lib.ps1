@@ -94,7 +94,7 @@ function Get-AetherionFailureKind {
     $conflict = 'DeploymentActive|AnotherOperationInProgress|another operation is in progress|operation is not allowed because there.s an in progress'
     $throttle = 'TooManyRequests|Too Many Requests|throttl|RequestRateIsLarge|429 Client Error|status code.{0,10}429'
     $dnstls = 'x509:|certificate verify failed|CERTIFICATE_VERIFY_FAILED|certificate has expired|certificate signed by unknown|NXDOMAIN|acme: |ACME'
-    $network = 'ConnectionError|Connection aborted|Connection reset|ConnectTimeout|ReadTimeout|timed out|Max retries exceeded|Failed to establish a new connection|getaddrinfo failed|Name or service not known|Temporary failure in name resolution|NameResolutionError|ProxyError|RemoteDisconnected|EOF occurred|SSLError|network is unreachable|No connection could be made|actively refused|forcibly closed|no such host|dial tcp|Unable to connect to the server|HttpClient\.Timeout|request was canceled'
+    $network = 'ConnectionError|Connection aborted|Connection reset|ConnectTimeout|ReadTimeout|timed out|Max retries exceeded|Failed to establish a new connection|getaddrinfo failed|Name or service not known|Temporary failure in name resolution|NameResolutionError|ProxyError|RemoteDisconnected|EOF occurred|SSLError|network is unreachable|No connection could be made|actively refused|forcibly closed|no such host|dial tcp|Unable to connect to the server|HttpClient\.Timeout|request was canceled|proxyconnect|cluster unreachable|connection refused|i/o timeout|TLS handshake timeout|context deadline exceeded|The operation was canceled|A task was canceled'
     $control = 'InternalServerError|ServiceUnavailable|GatewayTimeout|BadGateway|RetryableError|InternalOperationError|TemporarilyUnavailable|\b50[234]\b|try again later'
 
     # A policy error wins: moving region would not help. Then missing registration, then real capacity.
@@ -216,17 +216,21 @@ function Show-AetherionTimings {
     Write-Host ''
     Write-Host '  Where the time went (minutes:seconds)' -ForegroundColor Cyan
     $rows = @($global:AetherionTimings)
+    # The per-resource detail is for facilitators and the log; attendees see the stages only.
+    $showDetail = $env:AETHERION_TIMING_DETAIL -eq '1' -or $VerbosePreference -eq 'Continue'
     $parents = @($rows | Where-Object { -not $_.Group })
     $shown = [Collections.Generic.HashSet[object]]::new()
     foreach ($parent in $parents) {
         Write-Host ("    {0,-52} {1,6}  {2}" -f $parent.Stage, (Format-AetherionMinutes $parent.Seconds), $parent.Detail) -ForegroundColor Gray
         foreach ($child in @($rows | Where-Object { $_.Group -eq $parent.Stage })) {
             [void]$shown.Add($child)
-            Write-Host ("      {0,-50} {1,6}  {2}" -f $child.Stage, (Format-AetherionMinutes $child.Seconds), $child.Detail) -ForegroundColor DarkGray
+            if ($showDetail) { Write-Host ("      {0,-50} {1,6}  {2}" -f $child.Stage, (Format-AetherionMinutes $child.Seconds), $child.Detail) -ForegroundColor DarkGray }
         }
     }
-    foreach ($orphan in @($rows | Where-Object { $_.Group -and -not $shown.Contains($_) })) {
-        Write-Host ("      {0,-50} {1,6}  {2}" -f $orphan.Stage, (Format-AetherionMinutes $orphan.Seconds), $orphan.Detail) -ForegroundColor DarkGray
+    if ($showDetail) {
+        foreach ($orphan in @($rows | Where-Object { $_.Group -and -not $shown.Contains($_) })) {
+            Write-Host ("      {0,-50} {1,6}  {2}" -f $orphan.Stage, (Format-AetherionMinutes $orphan.Seconds), $orphan.Detail) -ForegroundColor DarkGray
+        }
     }
     if ($TotalSeconds -gt 0) { Write-Host ("    {0,-52} {1,6}" -f 'Total', (Format-AetherionMinutes ([int]$TotalSeconds))) -ForegroundColor White }
 }
@@ -344,9 +348,10 @@ function Wait-AetherionProviderRegistration {
 # child scopes of one session. provision-environment.ps1 joins them just before validation, the first step that needs them.
 if (-not $global:AetherionBackgroundJobs) { $global:AetherionBackgroundJobs = [Collections.Generic.List[object]]::new() }
 function Register-AetherionBackgroundJob {
-    param([Parameter(Mandatory)]$Job, [Parameter(Mandatory)][string]$Name, [string]$Group = '')
+    # -Retry runs the same work again in this session if the background copy failed (for example during a short outage).
+    param([Parameter(Mandatory)]$Job, [Parameter(Mandatory)][string]$Name, [string]$Group = '', [scriptblock]$Retry)
     if (-not $global:AetherionBackgroundJobs) { $global:AetherionBackgroundJobs = [Collections.Generic.List[object]]::new() }
-    $global:AetherionBackgroundJobs.Add([pscustomobject]@{ Job = $Job; Name = $Name; Group = $Group })
+    $global:AetherionBackgroundJobs.Add([pscustomobject]@{ Job = $Job; Name = $Name; Group = $Group; Retry = $Retry })
 }
 # Waits for every registered job, shows what it printed, records how long it ran and how long the wait was, and fails
 # (after all have finished) if any failed.
@@ -361,9 +366,86 @@ function Complete-AetherionBackgroundJobs {
         $seconds = if ($entry.Job.PSEndTime) { ($entry.Job.PSEndTime - $entry.Job.PSBeginTime).TotalSeconds } else { 0 }
         try { Receive-Job $entry.Job -ErrorAction Stop | Out-Host } catch { $failure = $true; Write-Host $_.Exception.Message -ForegroundColor Red }
         Remove-Job $entry.Job -Force -ErrorAction SilentlyContinue
+        if ($failure -and $entry.Retry) {
+            Write-Host "$($entry.Name) did not finish in the background (a short outage?). Running it again now..." -ForegroundColor Yellow
+            Write-AetherionProvisionLog 'background-retry' @{ name = $entry.Name }
+            try { $global:LASTEXITCODE = 0; & $entry.Retry; $failure = ($LASTEXITCODE -ne 0) -or (-not $?) } catch { $failure = $true; Write-Host $_.Exception.Message -ForegroundColor Red }
+        }
         Add-AetherionTiming $entry.Name $seconds ("waited $([int]((Get-Date) - $waitStarted).TotalSeconds) s at the end") -Group $entry.Group
         if ($failure) { $failed.Add($entry.Name) }
     }
     if ($failed.Count -gt 0) { throw "These background steps failed: $($failed -join '; '). Run the same provisioning command again; it continues from where it stopped." }
     if ($registered.Count -gt 0) { Write-Host 'The monitoring and database settings are in place.' -ForegroundColor Green }
+}
+
+# --- Steps that survive a connectivity blip ----------------------------------------------------------------------
+# Waits until Azure answers again (a cheap read), with bounded backoff. Throws a connectivity error after MaxMinutes.
+function Test-AetherionAzureReachable {
+    $probe = Invoke-AetherionAz -MaxAttempts 1 -FaultPoint 'probe' -Arguments @('account', 'get-access-token', '--query', 'expiresOn', '--output', 'tsv', '--only-show-errors')
+    $arm = if ($probe.Exit -eq 0) { Invoke-AetherionAz -MaxAttempts 1 -FaultPoint 'probe' -Arguments @('rest', '--method', 'get', '--url', 'https://management.azure.com/tenants?api-version=2022-12-01', '--query', 'length(value)', '--output', 'tsv', '--only-show-errors') } else { $probe }
+    return ($arm.Exit -eq 0)
+}
+
+function Wait-AetherionConnectivity {
+    param([double]$MaxMinutes = 10)
+    $deadline = (Get-Date).AddMinutes($MaxMinutes)
+    for ($attempt = 1; $true; $attempt++) {
+        if (Test-AetherionAzureReachable) { return }
+        if ((Get-Date) -gt $deadline) { throw "AETHERION-NETWORK: Azure did not answer for $MaxMinutes minutes. Check your connection, then run the same command again." }
+        Start-Sleep -Seconds (Get-AetherionBackoffSeconds -Attempt $attempt -Kind 'Network')
+    }
+}
+
+# Runs one numbered script. A failure that is only a lost connection, throttling or a control-plane blip waits for Azure
+# to answer and runs the same step again (every step is safe to repeat). Anything else stops at once.
+function Invoke-AetherionStep {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$Script,
+        [hashtable]$Arguments = @{},
+        [Parameter(Mandatory)][string]$FailureText,
+        [int]$MaxAttempts = 3,
+        [double]$ConnectivityMinutes = 10
+    )
+    for ($attempt = 1; $true; $attempt++) {
+        try {
+            $global:LASTEXITCODE = 0
+            & $Script @Arguments
+            if ($LASTEXITCODE -ne 0) { throw $FailureText }
+            return
+        }
+        catch {
+            $kind = (Get-AetherionFailureKind $_.Exception.Message).Kind
+            # A command such as kubectl can fail with a bare exit code and no network wording in the message. When the cause
+            # is unknown, ask Azure directly: if it does not answer, the cause is the connection.
+            if ($kind -eq 'Other' -and $attempt -lt $MaxAttempts -and -not (Test-AetherionAzureReachable)) { $kind = 'Network' }
+            if ($kind -notin 'Network', 'Throttle', 'TransientControlPlane' -or $attempt -ge $MaxAttempts) { throw }
+            Write-Host "$Name stopped because Azure or the network did not answer ($kind). Waiting for the connection, then continuing from where it stopped (attempt $($attempt + 1) of $MaxAttempts)." -ForegroundColor Yellow
+            Write-AetherionProvisionLog 'step-retry' @{ step = $Name; kind = $kind; attempt = $attempt + 1 }
+            Wait-AetherionConnectivity -MaxMinutes $ConnectivityMinutes
+        }
+    }
+}
+
+# --- Milestones: when could the attendee do what ------------------------------------------------------------------
+# InfrastructureReady: Azure finished the deployment. ApplicationReady: the application runs and is reachable.
+# FunctionalReady: every check the MicroHack needs to START has passed (the attendee can begin).
+# TelemetryLogsReady: the request logs behind the Grafana report and the Application Insights blades are queryable.
+# ValidationComplete: functional and telemetry both confirmed.
+if (-not $global:AetherionMilestones) { $global:AetherionMilestones = [Collections.Generic.List[object]]::new() }
+function Set-AetherionMilestone {
+    param([Parameter(Mandatory)][string]$Name, [datetime]$RunStart = $global:AetherionRunStart)
+    if (-not $RunStart) { return }
+    $existing = @($global:AetherionMilestones | Where-Object { $_.Name -eq $Name })
+    if ($existing.Count -gt 0) { return }
+    $seconds = [int]((Get-Date) - $RunStart).TotalSeconds
+    $global:AetherionMilestones.Add([pscustomobject]@{ Name = $Name; Seconds = $seconds; Utc = [DateTime]::UtcNow.ToString('o') })
+    Write-AetherionProvisionLog 'milestone' @{ name = $Name; seconds = $seconds }
+}
+function Show-AetherionMilestones {
+    if (-not $global:AetherionMilestones -or $global:AetherionMilestones.Count -eq 0) { return }
+    Write-Host ''
+    Write-Host '  When things were ready (minutes:seconds from the start)' -ForegroundColor Cyan
+    $labels = @{ InfrastructureReady = 'Infrastructure ready'; ApplicationReady = 'Application ready'; FunctionalReady = 'Ready for you to start the MicroHack'; TelemetryLogsReady = 'Telemetry logs ready'; ValidationComplete = 'Everything confirmed' }
+    foreach ($m in $global:AetherionMilestones) { Write-Host ("    {0,-46} {1,6}" -f $(if ($labels[$m.Name]) { $labels[$m.Name] } else { $m.Name }), (Format-AetherionMinutes $m.Seconds)) -ForegroundColor Gray }
 }

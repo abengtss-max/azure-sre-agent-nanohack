@@ -419,6 +419,16 @@ function Write-AetherionProvisionLog {
 # --- Relocation ---------------------------------------------------------------------------
 # Only groups this run created are ever candidates: tagged aetherionEdition=nanohack, and the main
 # group also carries this run's id. An environment already marked ready is never relocated.
+# Resource types the setup itself creates (the template, Azure's own add-ons for the cluster and Application Insights, and the
+# load generator). A group that holds anything else is not provably ours to delete as a whole.
+$script:AetherionExpectedTypes = @(
+    'microsoft.operationalinsights/workspaces', 'microsoft.insights/components', 'microsoft.monitor/accounts', 'microsoft.containerregistry/registries',
+    'microsoft.containerservice/managedclusters', 'microsoft.dbforpostgresql/flexibleservers', 'microsoft.apimanagement/service', 'microsoft.dashboard/grafana',
+    'microsoft.dashboard/dashboards', 'microsoft.insights/actiongroups', 'microsoft.insights/metricalerts', 'microsoft.alertsmanagement/smartdetectoralertrules',
+    'microsoft.alertsmanagement/prometheusrulegroups', 'microsoft.insights/datacollectionrules', 'microsoft.insights/datacollectionendpoints',
+    'microsoft.operationsmanagement/solutions', 'microsoft.containerinstance/containergroups'
+)
+
 function Get-AetherionRelocationPlan {
     param([Parameter(Mandatory)][pscustomobject]$State, [Parameter(Mandatory)][string]$SubscriptionId, [string]$FailedRegion = '')
     if ($State.provisioningStatus -eq 'ready') { throw 'Refusing to relocate an environment that is already ready.' }
@@ -434,6 +444,8 @@ function Get-AetherionRelocationPlan {
         # The paired load-generator group carries the run id too; an older one without it is accepted by its exact paired name.
         if ($name -ne $State.resourceGroup -and $group.tags.aetherionRunId -and $group.tags.aetherionRunId -ne $State.provisionRunId) { throw "Refusing to delete '$name': it belongs to a different provisioning run." }
         $resources = Invoke-AetherionAzJson -Arguments @('resource', 'list', '--resource-group', $name, '--subscription', $SubscriptionId) -Operation "Listing resources in $name"
+        $unexpected = @(@($resources) | Where-Object { $_.type -and $_.type.ToLowerInvariant() -notin $script:AetherionExpectedTypes } | ForEach-Object { "$($_.type) $($_.name)" })
+        if ($unexpected.Count -gt 0) { throw "Refusing to delete '$name': it holds resources this setup does not create ($(($unexpected | Select-Object -First 5) -join '; ')), so the whole group cannot be proven to belong to this attempt." }
         # Groups Azure manages on behalf of resources in this group (the AKS node group, the Azure Monitor workspace group) go with their owner.
         $managed = @()
         try {
@@ -464,14 +476,18 @@ function Invoke-AetherionRelocationCleanup {
         [Parameter(Mandatory)][string]$FailedRegion,
         [string]$Reason = '',
         [string]$StatePath = (Join-Path $PSScriptRoot '.env.aetherion.json'),
-        [string]$PendingPath = (Get-AetherionPendingCleanupPath)
+        [string]$PendingPath = (Get-AetherionPendingCleanupPath),
+        [string]$NextRegionLabel = '',
+        [string]$NewGroupName = ''
     )
     $plan = Get-AetherionRelocationPlan -State $State -SubscriptionId $SubscriptionId -FailedRegion $FailedRegion
     $label = Get-AetherionRegionLabel $FailedRegion
     Write-Host ''
     Write-Host "Setup could not finish in $label." -ForegroundColor Yellow
     if ($Reason) { Write-Host "  Reason: $Reason" -ForegroundColor Gray }
-    Write-Host 'To continue, setup deletes this failed attempt (Azure does that in the background) and starts again in another EU region, in a new resource group.' -ForegroundColor Yellow
+    $where = if ($NextRegionLabel) { "in $NextRegionLabel" } else { 'in another EU region' }
+    $into = if ($NewGroupName) { " in the new resource group '$NewGroupName'" } else { ', in a new resource group' }
+    Write-Host "To continue, setup deletes this failed attempt (Azure does that in the background) and starts again $where$into." -ForegroundColor Yellow
     if ($plan.Groups.Count -eq 0) { Write-Host '  Nothing exists in Azure yet, so nothing needs deleting.' -ForegroundColor Gray }
     foreach ($group in $plan.Groups) {
         Write-Host "  Will delete resource group '$($group.Name)' ($($group.Resources.Count) resources)" -ForegroundColor Yellow
@@ -482,6 +498,7 @@ function Invoke-AetherionRelocationCleanup {
     if ($plan.SoftDeletedApim.Count -gt 0) { Write-Host "  Will purge the soft-deleted API Management name(s) this attempt reserved: $($plan.SoftDeletedApim -join ', ')" -ForegroundColor Yellow }
     Write-Host '  Setup never deletes anything else. Ask your facilitator if you are unsure.' -ForegroundColor Gray
     $main = $State.resourceGroup
+    Write-AetherionProvisionLog 'relocation-prompted' @{ region = $FailedRegion; next = $NextRegionLabel; newGroup = $NewGroupName }
     try { $typed = Read-Host "Type the resource group name ($main) to delete it and continue, or press Enter to stop" }
     catch { Write-AetherionProvisionLog 'relocation-refused' @{ region = $FailedRegion; why = 'no keyboard' }; throw 'Relocation needs a person to confirm at the keyboard. Nothing was deleted.' }
     if ($typed -cne $main) {
@@ -490,18 +507,33 @@ function Invoke-AetherionRelocationCleanup {
         return $false
     }
     Write-AetherionProvisionLog 'relocation-confirmed' @{ region = $FailedRegion; groups = @($plan.Groups.Name) }
-    # Deleting a failed attempt takes a long time (up to ~17 minutes) and is Azure's work, not ours: it is started
-    # now and the rebuild starts at once in a NEW resource group, so the attendee does not wait for it. What was
-    # started is recorded so that the end of the run (or any later run) can confirm it finished and purge the
-    # soft-deleted API Management name this attempt reserved.
-    $pendingEntries = [Collections.Generic.List[object]]::new()
+    # A lock would make Azure refuse the deletion after the first group was already accepted. Look first.
     foreach ($group in $plan.Groups) {
-        Write-Host "Asking Azure to delete '$($group.Name)' in the background..." -ForegroundColor Cyan
-        az group delete --name $group.Name --subscription $SubscriptionId --yes --no-wait --only-show-errors | Out-Null
-        Assert-AetherionCommand $LASTEXITCODE "Deleting resource group $($group.Name)"
-        $pendingEntries.Add([pscustomobject]@{ group = $group.Name; mainGroup = $main; region = $FailedRegion; runId = $State.provisionRunId; subscription = $SubscriptionId; startedUtc = [DateTime]::UtcNow.ToString('o') })
+        $locks = Invoke-AetherionAz -MaxAttempts 3 -Arguments @('lock', 'list', '--resource-group', $group.Name, '--subscription', $SubscriptionId, '--query', '[].{name:name,level:level}', '--output', 'json', '--only-show-errors')
+        if ($locks.Exit -eq 0 -and $locks.Output -and @(($locks.Output | ConvertFrom-Json)).Count -gt 0) {
+            $lockNames = (@($locks.Output | ConvertFrom-Json) | ForEach-Object { "$($_.name) ($($_.level))" }) -join ', '
+            Write-AetherionProvisionLog 'relocation-blocked' @{ group = $group.Name; why = 'lock' }
+            throw "Azure will not delete '$($group.Name)' because it has a lock: $lockNames. Nothing was deleted and your settings are unchanged. Ask your facilitator to remove the lock, then run the same command with -Relocate."
+        }
     }
-    Add-AetherionPendingCleanup -Entries $pendingEntries.ToArray() -Path $PendingPath
+    # Deleting a failed attempt takes a long time (up to ~17 minutes) and is Azure's work, not ours: it is started
+    # now and the rebuild starts at once in a NEW resource group, so the attendee does not wait for it. What is
+    # being deleted is recorded BEFORE each request, so the end of the run (or any later run) can confirm it
+    # finished and purge the soft-deleted API Management name this attempt reserved.
+    $accepted = [Collections.Generic.List[string]]::new()
+    foreach ($group in $plan.Groups) {
+        $entry = [pscustomobject]@{ group = $group.Name; mainGroup = $main; region = $FailedRegion; runId = $State.provisionRunId; subscription = $SubscriptionId; startedUtc = [DateTime]::UtcNow.ToString('o') }
+        Add-AetherionPendingCleanup -Entries @($entry) -Path $PendingPath
+        Write-Host "Asking Azure to delete '$($group.Name)' in the background..." -ForegroundColor Cyan
+        $delete = Invoke-AetherionAz -Arguments @('group', 'delete', '--name', $group.Name, '--subscription', $SubscriptionId, '--yes', '--no-wait', '--only-show-errors')
+        if ($delete.Exit -ne 0) {
+            Remove-AetherionPendingCleanup -Group $group.Name -Path $PendingPath
+            Write-AetherionProvisionLog 'relocation-delete-refused' @{ group = $group.Name; kind = $delete.Kind; accepted = $accepted.ToArray() }
+            $done = if ($accepted.Count -gt 0) { " Already asked to delete: $($accepted -join ', ')." } else { '' }
+            throw "Azure did not accept the deletion of '$($group.Name)' ($($delete.Kind)).$done Your settings are unchanged and nothing was built. Resolve the cause, then run the same command with -Relocate. $($delete.Error)"
+        }
+        $accepted.Add($group.Name)
+    }
     if (Test-Path -LiteralPath $StatePath) {
         $aside = "$StatePath.failed-$FailedRegion-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))"
         Move-Item -LiteralPath $StatePath -Destination $aside -Force
@@ -530,10 +562,31 @@ function Add-AetherionPendingCleanup {
     Set-Content -LiteralPath $Path -Value (ConvertTo-Json -InputObject @($all) -Depth 4) -Encoding utf8
 }
 
+function Remove-AetherionPendingCleanup {
+    param([Parameter(Mandatory)][string]$Group, [string]$Path = (Get-AetherionPendingCleanupPath))
+    $left = @(Read-AetherionPendingCleanup -Path $Path | Where-Object { $_.group -ne $Group })
+    if ($left.Count -eq 0) { Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue }
+    else { Set-Content -LiteralPath $Path -Value (ConvertTo-Json -InputObject @($left) -Depth 4) -Encoding utf8 }
+}
+
 # The new environment gets its own name, so its names cannot collide with the attempt Azure is still deleting.
+# The name is never the current group, never one being deleted, and never one that already exists in Azure.
 function Get-AetherionRelocatedGroupName {
-    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][int]$Count)
-    return "$($Name -replace '-r\d+$', '')-r$Count"
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][int]$Count,
+        [scriptblock]$Exists = { param($group) $false },
+        [string[]]$Avoid = @()
+    )
+    $base = $Name -replace '-r\d+$', ''
+    for ($n = $Count; $n -lt $Count + 20; $n++) {
+        $candidate = "$base-r$n"
+        if ($candidate -ceq $Name -or $candidate -in $Avoid -or "$candidate-loadgen" -in $Avoid) { continue }
+        if (& $Exists $candidate) { continue }
+        if (& $Exists "$candidate-loadgen") { continue }
+        return $candidate
+    }
+    throw "No free resource group name was found next to '$Name'. Tell your facilitator."
 }
 
 # Confirms that Azure finished removing earlier failed attempts and purges the soft-deleted API Management name

@@ -3,7 +3,14 @@
 
 [CmdletBinding()]
 param(
-    [string]$ResourceGroup
+    [string]$ResourceGroup,
+    # Provisioning passes this: the request logs behind the Grafana report can lag far behind the application (23 minutes was
+    # measured after a deleted workspace was recovered). That is checked once; if it is not there yet the environment is still
+    # ready to START, the status is recorded as pending and 04-validate.ps1 -TelemetryLogsOnly completes it later.
+    [switch]$DeferTelemetryLogs,
+    # Only check (and record) the request logs. Use -TelemetryLogsWaitMinutes to wait for them.
+    [switch]$TelemetryLogsOnly,
+    [double]$TelemetryLogsWaitMinutes = 20
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,6 +34,38 @@ if (-not [string]::IsNullOrWhiteSpace($ResourceGroup) -and -not [string]::IsNull
     if ($ResourceGroup -ne $state.resourceGroup) {
         throw "Requested -ResourceGroup '$ResourceGroup' does not match state resource group '$($state.resourceGroup)' in .env.aetherion.json. Use the matching resource group or re-provision."
     }
+}
+
+# Do request rows exist where the attendee will look? The Application Insights blades and the Grafana panels read through
+# two different query paths that were seen to become ready at different times, so both must return rows.
+$script:workspaceCustomerId = $null
+function Test-RequestLogsQueryable {
+    $j = az monitor app-insights query -g $ResourceGroup -a $state.appInsightsName `
+        --analytics-query 'requests | where timestamp > ago(60m) | summarize n=count()' --subscription $subscription -o json --only-show-errors
+    if ($LASTEXITCODE -ne 0 -or -not $j) { return $false }
+    $rows = ($j | ConvertFrom-Json).tables[0].rows
+    if (-not ($rows -and [int]$rows[0][0] -gt 0)) { return $false }
+    if (-not $script:workspaceCustomerId -and $state.logAnalyticsId) {
+        $script:workspaceCustomerId = "$(az monitor log-analytics workspace show --ids $state.logAnalyticsId --subscription $subscription --query customerId -o tsv --only-show-errors)".Trim()
+    }
+    if (-not $script:workspaceCustomerId) { return $true }   # no workspace id recorded: the Application Insights path is all that can be checked
+    $w = az monitor log-analytics query -w $script:workspaceCustomerId --analytics-query 'AppRequests | where TimeGenerated > ago(60m) | summarize n=count()' `
+        --subscription $subscription -o json --only-show-errors
+    if ($LASTEXITCODE -ne 0 -or -not $w) { return $false }
+    $wr = @($w | ConvertFrom-Json)
+    return [bool]($wr.Count -gt 0 -and [int]$wr[0].n -gt 0)
+}
+
+if ($TelemetryLogsOnly) {
+    $until = (Get-Date).AddMinutes($TelemetryLogsWaitMinutes)
+    $ready = Test-RequestLogsQueryable
+    while (-not $ready -and (Get-Date) -lt $until) { Start-Sleep -Seconds 15; $ready = Test-RequestLogsQueryable }
+    $state | Add-Member -NotePropertyName telemetryLogsReady -NotePropertyValue $ready -Force
+    if ($ready -and -not $state.telemetryLogsReadyUtc) { $state | Add-Member -NotePropertyName telemetryLogsReadyUtc -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force }
+    Save-AetherionState $state
+    if ($ready) { Write-Host 'Request telemetry logs are available: the Grafana report and the Application Insights blades have data.' -ForegroundColor Green; exit 0 }
+    Write-Host 'Request telemetry logs are not available yet. A new Application Insights can take from a few minutes to about 25 minutes. Run this command again in a few minutes.' -ForegroundColor Yellow
+    exit 2
 }
 
 Connect-AetherionCluster $state
@@ -154,26 +193,49 @@ Check "PostgreSQL Query Store and wait sampling are on" {
     return $true
 }
 
-# Without request telemetry the Sev1 failed-requests alert can never fire, so
-# challenge 5 would silently never auto-trigger. Ingestion lags a few minutes.
-Check "Request telemetry reaching Application Insights" {
-    $q = 'requests | where timestamp > ago(30m) | summarize n=count()'
-    # Measured 1-2 Dec: the first request telemetry of a brand-new Application Insights appears 7 to 12 minutes after the app starts.
-    # Poll often, and allow up to 20 minutes before calling it a failure.
-    for ($i = 0; $i -lt 100; $i++) {
-        $j = az monitor app-insights query -g $ResourceGroup -a $state.appInsightsName `
-            --analytics-query $q --subscription $subscription -o json --only-show-errors
-        Assert-AetherionCommand $LASTEXITCODE 'Reading request telemetry'
-        if ($j) {
-            $rows = ($j | ConvertFrom-Json).tables[0].rows
-            if ($rows -and [int]$rows[0][0] -gt 0) { return $true }
+# The Sev1 alert is a metric alert on the Application Insights standard metric requests/count/failed. Without request
+# telemetry arriving there, challenge 5 would silently never auto-trigger. This metric path is separate from the logs path
+# and appears about a minute after the first request (measured 1-2 Dec), so it is part of "ready to start".
+Check "Request telemetry is reaching Application Insights (the Sev1 alert signal)" {
+    $resourceId = "/subscriptions/$subscription/resourceGroups/$ResourceGroup/providers/microsoft.insights/components/$($state.appInsightsName)"
+    for ($i = 0; $i -lt 40; $i++) {
+        $m = az monitor metrics list --resource $resourceId --metric 'requests/count' --aggregation Count --interval PT1M --offset 30m `
+            --subscription $subscription --output json --only-show-errors
+        if ($LASTEXITCODE -eq 0 -and $m) {
+            $total = 0
+            foreach ($series in @(($m | ConvertFrom-Json).value.timeseries)) { foreach ($point in @($series.data)) { if ($point.count) { $total += $point.count } } }
+            if ($total -gt 0) { return $true }
         }
-        if ($i -eq 0) { Write-Host "        waiting for telemetry ingestion..." -ForegroundColor DarkGray }
-        elseif ($i % 12 -eq 0) { Write-Host "        still waiting for telemetry ingestion ($([int]($i / 6)) min)..." -ForegroundColor DarkGray }
+        if ($i -eq 0) { Write-Host '        waiting for the first request telemetry...' -ForegroundColor DarkGray }
         Start-Sleep -Seconds 10
     }
     return $false
 }
+
+# The request LOGS (Log Analytics) feed the Grafana report panels and the Application Insights blades. A brand-new workspace
+# usually has them within 3 minutes of the first request, but Azure has taken 23 minutes. Nothing the attendee does to START
+# the MicroHack needs them (the first use is the live report in Challenge 1), so provisioning checks once and records the
+# result; the check is never dropped: -TelemetryLogsOnly completes it, and standalone runs wait for it.
+$logsReady = $false
+if ($DeferTelemetryLogs) {
+    $logsReady = Test-RequestLogsQueryable
+    if ($logsReady) { Write-Host '  [PASS] Request logs are queryable (Grafana report and Application Insights blades)' -ForegroundColor Green }
+    else { Write-Host '  [PENDING] Request logs are not queryable yet. You can start; this is confirmed later with .\scripts\04-validate.ps1 -TelemetryLogsOnly' -ForegroundColor Yellow }
+}
+else {
+    $until = (Get-Date).AddMinutes($TelemetryLogsWaitMinutes)
+    $logsReady = Test-RequestLogsQueryable
+    if (-not $logsReady) { Write-Host '        waiting for request logs...' -ForegroundColor DarkGray }
+    while (-not $logsReady -and (Get-Date) -lt $until) {
+        Start-Sleep -Seconds 10
+        $logsReady = Test-RequestLogsQueryable
+    }
+    if ($logsReady) { Write-Host '  [PASS] Request logs are queryable (Grafana report and Application Insights blades)' -ForegroundColor Green }
+    # The environment itself is healthy without them, so a late log path does not mark it failed or force a rebuild on the next run.
+    else { Write-Host "  [PENDING] Request logs are still not queryable after $TelemetryLogsWaitMinutes minutes. The environment works; check again with .\scripts\04-validate.ps1 -TelemetryLogsOnly" -ForegroundColor Yellow }
+}
+$state | Add-Member -NotePropertyName telemetryLogsReady -NotePropertyValue ([bool]$logsReady) -Force
+if ($logsReady -and -not $state.telemetryLogsReadyUtc) { $state | Add-Member -NotePropertyName telemetryLogsReadyUtc -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force }
 
 Write-Host ""
 if ($fail -eq 0) {

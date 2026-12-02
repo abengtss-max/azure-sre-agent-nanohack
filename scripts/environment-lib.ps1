@@ -106,6 +106,20 @@ function Connect-AetherionCluster {
     $selected = kubectl --kubeconfig $path config current-context
     Assert-AetherionCommand -ExitCode $LASTEXITCODE -Operation 'Checking the environment-specific Kubernetes context'
     if ($selected -ne $context) { throw "Kubeconfig '$path' does not select the expected environment context." }
+    # The context name is the same for every environment in one subscription (cluster name + subscription), so a kubeconfig
+    # left by an earlier environment, for example a failed attempt that was relocated, would silently point at the wrong
+    # cluster. The cluster address is recorded when credentials are fetched; a different address means fetch them again.
+    try {
+        $server = "$(kubectl --kubeconfig $path config view --minify --output jsonpath='{.clusters[0].cluster.server}' 2>$null)".Trim()
+        if ($server -and $State.kubeServer -and $State.kubeServer -ne $server -and -not $RefreshCredentials) {
+            az aks get-credentials --resource-group $State.resourceGroup --name $State.aksName `
+                --subscription $subscription --file $path --context $context --overwrite-existing --only-show-errors | Out-Null
+            Assert-AetherionCommand -ExitCode $LASTEXITCODE -Operation 'Refreshing AKS credentials that pointed at another cluster'
+            $server = "$(kubectl --kubeconfig $path config view --minify --output jsonpath='{.clusters[0].cluster.server}' 2>$null)".Trim()
+        }
+        if ($server) { $State | Add-Member -NotePropertyName kubeServer -NotePropertyValue $server -Force }
+    }
+    catch { Write-Verbose "The cluster address could not be read: $($_.Exception.Message)" }
     $env:KUBECONFIG = $path
     $State | Add-Member -NotePropertyName kubeConfigPath -NotePropertyValue $path -Force
     $State | Add-Member -NotePropertyName kubeContext -NotePropertyValue $context -Force

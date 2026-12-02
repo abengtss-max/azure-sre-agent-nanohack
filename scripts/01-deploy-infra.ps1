@@ -93,7 +93,7 @@ if (-not $state.logAnalyticsId) {
     try {
         $deletedWorkspaces = Invoke-AetherionAz -MaxAttempts 2 -Arguments @('monitor', 'log-analytics', 'workspace', 'list-deleted-workspaces', '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId, '--query', "[?name == '$NamePrefix-law'].name", '--output', 'json', '--only-show-errors')
         if ($deletedWorkspaces.Exit -eq 0 -and $deletedWorkspaces.Output -and @(($deletedWorkspaces.Output | ConvertFrom-Json)).Count -gt 0) {
-            Write-Warning "A Log Analytics workspace named '$NamePrefix-law' was deleted from '$ResourceGroup' less than 14 days ago and will be recovered with its old data. Telemetry can then stall. If the telemetry check waits more than 10 minutes, build again with a new group name (for example -ResourceGroup $ResourceGroup-2)."
+            Write-Warning "A Log Analytics workspace named '$NamePrefix-law' was deleted from '$ResourceGroup' less than 14 days ago and will be recovered with its old data. Request logs can then take about 30 minutes to appear (measured twice); setup does not wait for them and the environment works meanwhile. To avoid the delay, build again with a new group name (for example -ResourceGroup $ResourceGroup-2)."
         }
     }
     catch { Write-Verbose "Deleted workspaces could not be listed: $($_.Exception.Message)" }
@@ -189,7 +189,7 @@ Save-AetherionState $state
 # settings (server). Started jobs are registered; provision-environment.ps1 joins them.
 $monitoringArguments = @{ ResourceGroup = $ResourceGroup; SubscriptionId = $SubscriptionId; AksName = $state.aksName; LogAnalyticsId = $state.logAnalyticsId; AzureMonitorWorkspaceId = $state.azureMonitorWorkspaceId }
 $monitoringStage = Get-Date
-if ($script:monitoringJob) { Register-AetherionBackgroundJob -Job $script:monitoringJob -Name 'Monitoring add-ons (overlapped with the app steps)' -Group $infraStep }
+if ($script:monitoringJob) { Register-AetherionBackgroundJob -Job $script:monitoringJob -Name 'Monitoring add-ons (overlapped with the app steps)' -Group $infraStep -Retry ({ & $monitoringScript @monitoringArguments }.GetNewClosure()) }
 else {
     # The cluster was ready before the first poll saw it (for example on a rerun): run them now.
     & $monitoringScript @monitoringArguments
@@ -205,7 +205,7 @@ if ((Get-Command az -ErrorAction SilentlyContinue).CommandType -ne 'Application'
 }
 else {
     $pgJob = Start-ThreadJob -ScriptBlock { param($path, $arguments) & $path @arguments *>&1 } -ArgumentList $pgScript, $pgArguments
-    Register-AetherionBackgroundJob -Job $pgJob -Name 'PostgreSQL Query Store (overlapped with the app steps)' -Group $infraStep
+    Register-AetherionBackgroundJob -Job $pgJob -Name 'PostgreSQL Query Store (overlapped with the app steps)' -Group $infraStep -Retry ({ & $pgScript @pgArguments }.GetNewClosure())
 }
 if ($global:AetherionJoinMonitoringLater) {
     Write-Host 'Monitoring and database settings are still being applied in the background; setup carries on and checks them before validation.' -ForegroundColor Cyan

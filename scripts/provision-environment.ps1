@@ -44,6 +44,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $start = Get-Date
+$global:AetherionRunStart = $start
+$global:AetherionMilestones = [Collections.Generic.List[object]]::new()
 $here = $PSScriptRoot
 . (Join-Path $here 'environment-lib.ps1')
 . (Join-Path $here 'preflight-lib.ps1')
@@ -53,6 +55,7 @@ $global:AetherionTimings = [Collections.Generic.List[object]]::new()
 $global:AetherionJoinMonitoringLater = $true
 $global:AetherionBackgroundJobs = [Collections.Generic.List[object]]::new()
 $script:BoundParameters = @{} + $PSBoundParameters
+Write-AetherionProvisionLog 'run-started' @{ relocationCount = $RelocationCount; relocate = [bool]$Relocate }
 $existing = Read-AetherionState -AllowMissing
 if ($existing) {
     if ($SubscriptionId -and $SubscriptionId -ne (Get-AetherionStateSubscriptionId $existing)) {
@@ -169,21 +172,23 @@ function Invoke-Relocation {
         return $false
     }
     $avoid = @($AvoidRegion) + $FailedRegion | Select-Object -Unique
-    $removed = Invoke-AetherionRelocationCleanup -State $State -SubscriptionId $SubscriptionId -FailedRegion $FailedRegion -Reason $Reason
-    if (-not $removed) { return $false }
+    # Find the next region FIRST (read-only): if no region can host the environment, nothing is deleted.
     Write-Host 'Choosing the next region...' -ForegroundColor Cyan
     $choice = Select-AetherionRegion -SubscriptionId $SubscriptionId -Exclude $avoid -AksNodeCount $AksNodeCount -AksNodeVmSize $AksNodeVmSize `
         -PgSkuName $PgSkuName -PgSkuTier $PgSkuTier -KubernetesVersion $KubernetesVersion
-    Write-AetherionProvisionLog 'relocating' @{ from = $FailedRegion; to = $choice.Region; count = $RelocationCount + 1 }
+    # A new group name gives the rebuild names of its own, so it can start while Azure is still deleting the failed attempt.
+    $existsInAzure = { param($group) (az group exists --name $group --subscription $SubscriptionId --only-show-errors --output tsv) -eq 'true' }
+    $pendingGroups = @(Read-AetherionPendingCleanup | ForEach-Object { $_.group })
+    $newGroup = Get-AetherionRelocatedGroupName -Name $ResourceGroup -Count ($RelocationCount + 1) -Exists $existsInAzure -Avoid (@($ResourceGroup, "$ResourceGroup-loadgen") + $pendingGroups)
+    $removed = Invoke-AetherionRelocationCleanup -State $State -SubscriptionId $SubscriptionId -FailedRegion $FailedRegion -Reason $Reason -NextRegionLabel $choice.Label -NewGroupName $newGroup
+    if (-not $removed) { return $false }
+    Write-AetherionProvisionLog 'relocating' @{ from = $FailedRegion; to = $choice.Region; count = $RelocationCount + 1; newGroup = $newGroup }
     $global:AetherionRegionVerified = @{ Region = $choice.Region; Subscription = $SubscriptionId; At = Get-Date }
-    Write-Host "Starting again in $($choice.Label)..." -ForegroundColor Cyan
+    Write-Host "Starting again in $($choice.Label), in the resource group '$newGroup'..." -ForegroundColor Cyan
     $forward = @{}
     foreach ($key in $script:BoundParameters.Keys) {
         if ($key -notin 'Relocate', 'Location', 'RelocationCount', 'AvoidRegion', 'RehearseRegionFailure') { $forward[$key] = $script:BoundParameters[$key] }
     }
-    # A new group name gives the rebuild names of its own, so it can start while Azure is still deleting the failed attempt.
-    $newGroup = Get-AetherionRelocatedGroupName -Name $ResourceGroup -Count ($RelocationCount + 1)
-    Write-Host "The new environment uses the resource group '$newGroup'." -ForegroundColor Cyan
     $forward.SubscriptionId = $SubscriptionId; $forward.ResourceGroup = $newGroup; $forward.Location = $choice.Region
     $forward.RelocationCount = $RelocationCount + 1; $forward.AvoidRegion = $avoid; $forward.NoBanner = $true
     & $PSCommandPath @forward
@@ -200,7 +205,7 @@ if ($Relocate) {
 if ($existing -and $existing.provisioningStatus -eq 'ready' -and -not $Reconcile -and -not $PreflightOnly -and -not $SkipValidate) {
     Write-Host 'This environment is already provisioned. Checking that it is healthy instead of building it again (use -Reconcile to force a full pass)...' -ForegroundColor Cyan
     $healthStage = Get-Date
-    & (Join-Path $here '04-validate.ps1')
+    & (Join-Path $here '04-validate.ps1') -DeferTelemetryLogs
     if ($LASTEXITCODE -eq 0) {
         $healthy = Read-AetherionState
         if ($healthy.provisioningStatus -eq 'ready') {
@@ -341,47 +346,37 @@ if ($providerPlan) {
 # --- Step 2: infrastructure ---------------------------------------------------
 $step++
 Write-Step $step $totalSteps "Reconciling infrastructure in the same resource group"
-& (Join-Path $here "01-deploy-infra.ps1") `
-    -ResourceGroup $ResourceGroup `
-    -SubscriptionId $SubscriptionId `
-    -Location $Location `
-    -NamePrefix $NamePrefix `
-    -AksNodeCount $AksNodeCount `
-    -AksNodeVmSize $AksNodeVmSize `
-    -KubernetesVersion $KubernetesVersion `
-    -ApimSkuName $ApimSkuName `
-    -PgSkuName $PgSkuName `
-    -PgSkuTier $PgSkuTier `
-    -CreateRegistry:$BuildImage `
-    -UseAzureMonitorDashboard:$UseAzureMonitorDashboard
-if ($LASTEXITCODE -ne 0) { throw "Infrastructure deployment failed." }
+Invoke-AetherionStep -Name 'The infrastructure step' -Script (Join-Path $here "01-deploy-infra.ps1") -FailureText 'Infrastructure deployment failed.' -MaxAttempts 2 -Arguments @{
+    ResourceGroup = $ResourceGroup; SubscriptionId = $SubscriptionId; Location = $Location; NamePrefix = $NamePrefix
+    AksNodeCount = $AksNodeCount; AksNodeVmSize = $AksNodeVmSize; KubernetesVersion = $KubernetesVersion
+    ApimSkuName = $ApimSkuName; PgSkuName = $PgSkuName; PgSkuTier = $PgSkuTier
+    CreateRegistry = [bool]$BuildImage; UseAzureMonitorDashboard = [bool]$UseAzureMonitorDashboard
+}
+Set-AetherionMilestone 'InfrastructureReady'
 
 # --- Step 3: build & push image ----------------------------------------------
 if ($BuildImage) {
 $step++
 Write-Step $step $totalSteps "Building and pushing the container image"
-& (Join-Path $here "02-build-push-images.ps1")
-if ($LASTEXITCODE -ne 0) { throw "Image build/push failed." }
+Invoke-AetherionStep -Name 'Building the image' -Script (Join-Path $here "02-build-push-images.ps1") -FailureText 'Image build/push failed.'
 }
 
 # --- Step 4: deploy app + wire APIM + start load ------------------------------
 if ($providerPlan) { $null = Wait-AetherionProviderRegistration -Plan $providerPlan }
 $step++
 Write-Step $step $totalSteps "Deploying the application and starting load"
-& (Join-Path $here "03-deploy-app.ps1")
-if ($LASTEXITCODE -ne 0) { throw "Application deployment failed." }
+Invoke-AetherionStep -Name 'The application step' -Script (Join-Path $here "03-deploy-app.ps1") -FailureText 'Application deployment failed.'
+Set-AetherionMilestone 'ApplicationReady'
 
 # --- Step 5: enable HTTPS on the domain (cert-manager + Let's Encrypt) --------
 $step++
 Write-Step $step $totalSteps "Enabling HTTPS on the gateway domain"
-& (Join-Path $here "03b-setup-https.ps1")
-if ($LASTEXITCODE -ne 0) { throw "HTTPS setup failed." }
+Invoke-AetherionStep -Name 'The HTTPS step' -Script (Join-Path $here "03b-setup-https.ps1") -FailureText 'HTTPS setup failed.'
 
 # --- Step 6: pin the Grafana overview dashboard (home) ------------------------
 $step++
 Write-Step $step $totalSteps "Pinning the Grafana overview dashboard"
-& (Join-Path $here "03c-setup-grafana.ps1")
-if ($LASTEXITCODE -ne 0) { throw 'The Grafana dashboard could not be provisioned.' }
+Invoke-AetherionStep -Name 'The Grafana step' -Script (Join-Path $here "03c-setup-grafana.ps1") -FailureText 'The Grafana dashboard could not be provisioned.'
 
 # Work started during the infrastructure step (monitoring add-ons, database settings) must be finished before anything is validated.
 Complete-AetherionBackgroundJobs
@@ -391,7 +386,7 @@ if (-not $SkipValidate) {
     $step++
     Write-Step $step $totalSteps "Validating the environment"
     $validationStarted = [DateTime]::UtcNow
-    & (Join-Path $here "04-validate.ps1")
+    & (Join-Path $here "04-validate.ps1") -DeferTelemetryLogs
     if ($LASTEXITCODE -ne 0) {
         throw 'Validation failed. The environment is not ready; inspect the failed checks and rerun the same provisioning command.'
     }
@@ -400,6 +395,8 @@ if (-not $SkipValidate) {
         -not $validated.validatedAtUtc -or ([DateTimeOffset]$validated.validatedAtUtc).UtcDateTime -lt $validationStarted) {
         throw 'Validation returned without a fresh ready record, trusted HTTPS and Grafana dashboard. The environment is not ready.'
     }
+    Set-AetherionMilestone 'FunctionalReady'
+    if ($validated.telemetryLogsReady) { Set-AetherionMilestone 'TelemetryLogsReady'; Set-AetherionMilestone 'ValidationComplete' }
 }
 
 # --- Earlier failed attempts: confirm Azure finished removing them ---------------------------------------
@@ -407,10 +404,11 @@ $pendingLeft = @()
 if (@(Read-AetherionPendingCleanup).Count -gt 0) {
     $step++
     Write-Step $step $totalSteps 'Finishing the removal of the failed attempt'
-    $cleanup = Complete-AetherionPendingCleanup -SubscriptionId $SubscriptionId -WaitMinutes 10
+    # No waiting: your environment is already usable. Azure finishes the removal in the background and a later run confirms it.
+    $cleanup = Complete-AetherionPendingCleanup -SubscriptionId $SubscriptionId -WaitMinutes 0
     $pendingLeft = @($cleanup.Remaining)
     if ($pendingLeft.Count -eq 0) { Write-Host 'The failed attempt has been removed.' -ForegroundColor Green }
-    else { Write-Warning "Azure is still removing: $($pendingLeft.group -join ', '). Nothing is needed from you; run the same command later and it confirms the removal." }
+    else { Write-Host "Azure is still removing the failed attempt ($($pendingLeft.group -join ', ')). Nothing is needed from you." -ForegroundColor Gray }
 }
 
 # --- Summary ------------------------------------------------------------------
@@ -421,7 +419,7 @@ $state | Add-Member -NotePropertyName provisioningStatus -NotePropertyValue $(if
 $state | Add-Member -NotePropertyName agentRegion -NotePropertyValue $Location -Force
 Save-AetherionState $state
 Close-Step
-Write-AetherionProvisionLog 'provisioned' @{ region = $Location; seconds = [int]$elapsed.TotalSeconds; steps = @($global:AetherionTimings | ForEach-Object { "$($_.Stage.Trim())=$($_.Seconds)s" }) }
+Write-AetherionProvisionLog 'provisioned' @{ region = $Location; seconds = [int]$elapsed.TotalSeconds; milestones = @($global:AetherionMilestones | ForEach-Object { "$($_.Name)=$($_.Seconds)s" }); steps = @($global:AetherionTimings | ForEach-Object { "$($_.Stage.Trim())=$($_.Seconds)s" }) }
 
 if ($SkipValidate) {
     Write-Warning 'Provisioning finished without validation. This environment is not ready yet. Run .\scripts\04-validate.ps1 before Challenge 1.'
@@ -436,10 +434,15 @@ Write-Host "   ██║  ██║███████╗██║  ██║�
 Write-Host "   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝   " -ForegroundColor Green
 Write-Host ""
 Write-Host "   🛬 AETHERION AIROPS IS AIRBORNE  ·  cleared for the NanoHack" -ForegroundColor Green
-Write-Host "   ⏱  Total provisioning time: $([int]$elapsed.TotalMinutes) min $([int]$elapsed.Seconds) s" -ForegroundColor Green
+Write-Host "   ⏱  Total provisioning time: $([int][math]::Floor($elapsed.TotalMinutes)) min $([int]$elapsed.Seconds) s" -ForegroundColor Green
 Write-Host ""
 }
 Show-AetherionTimings -TotalSeconds $elapsed.TotalSeconds
+Show-AetherionMilestones
+if (-not $SkipValidate -and -not (Read-AetherionState).telemetryLogsReady) {
+    Write-Host '  The request logs behind the Grafana report are still arriving in Azure (normal for a new environment, up to about 25 minutes).' -ForegroundColor Yellow
+    Write-Host '  You can start now. If a Grafana graph is empty, wait a few minutes or run .\scripts\04-validate.ps1 -TelemetryLogsOnly' -ForegroundColor Yellow
+}
 if (Test-Path $envFile) {
     $state = Get-Content $envFile -Raw | ConvertFrom-Json
     $opsCenter = if ($state.httpsUrl) { $state.httpsUrl } else { "http://$($state.gatewayIp)/" }

@@ -371,7 +371,10 @@ function Test-OwnIncidentAlertActive {
         '--url-parameters', 'api-version=2019-05-05-preview', 'timeRange=1h', 'monitorCondition=Fired') -Operation 'Reading active incident alerts'
     foreach ($al in $alerts.value) {
         $e = $al.properties.essentials
-        if ($e.alertRule -match [regex]::Escape($rule) -and $e.monitorCondition -eq 'Fired') { return $true }
+        if ($e.alertRule -notmatch [regex]::Escape($rule) -or $e.monitorCondition -ne 'Fired') { continue }
+        # Only this environment's rule counts: an alert left by an environment that was deleted never resolves and must not block this one.
+        if ($e.alertRule -notmatch [regex]::Escape("/resourcegroups/$($st.resourceGroup)/") -and "$($e.targetResourceGroup)" -ne "$($st.resourceGroup)") { continue }
+        return $true
     }
     return $false
 }
