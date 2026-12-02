@@ -2108,6 +2108,11 @@
 <p><strong>Fix:</strong> check <code>az account show</code> shows your subscription. Ask your facilitator about access, policy or quota.</p>
 </details>
 <details class="question">
+<summary>Setup says it couldn't finish in a region</summary>
+<p><strong>Why:</strong> Azure can't supply a resource in that region right now. Setup picks another EU region before it builds, and only asks you when something is already built.</p>
+<p><strong>Fix:</strong> read what it will delete. Type your resource group name to continue, or press Enter to stop. To continue later, run <code>.\scripts\provision-environment.ps1 -SubscriptionId "&lt;id&gt;" -Relocate</code>. Then use the region setup prints when you create your agent.</p>
+</details>
+<details class="question">
 <summary>Setup can't find the image release file, or images won't pull</summary>
 <p><strong>Why:</strong> setup uses the release file your facilitator provides.</p>
 <p><strong>Fix:</strong> get <code>release-images.json</code> from your facilitator and run setup again. For a pod that won’t start, run <code>kubectl describe pod &lt;name&gt; -n aetherion</code>.</p>
