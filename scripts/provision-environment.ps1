@@ -34,6 +34,8 @@ param(
     [switch]$NoLaunch,
     # Delete a failed attempt (after you confirm) and start again in another EU region.
     [switch]$Relocate,
+    # Run the whole build again even though the environment is already ready and healthy.
+    [switch]$Reconcile,
     # Rehearsal only: start in -Location without the capacity checks, to see a real regional failure.
     [switch]$RehearseRegionFailure,
     [ValidateRange(0, 2)][int]$RelocationCount = 0,
@@ -46,6 +48,10 @@ $here = $PSScriptRoot
 . (Join-Path $here 'environment-lib.ps1')
 . (Join-Path $here 'preflight-lib.ps1')
 . (Join-Path $here 'region-lib.ps1')
+. (Join-Path $here 'resilience-lib.ps1')
+$global:AetherionTimings = [Collections.Generic.List[object]]::new()
+$global:AetherionJoinMonitoringLater = $true
+$global:AetherionBackgroundJobs = [Collections.Generic.List[object]]::new()
 $script:BoundParameters = @{} + $PSBoundParameters
 $existing = Read-AetherionState -AllowMissing
 if ($existing) {
@@ -72,7 +78,11 @@ $script:stepLog = [Collections.Generic.List[object]]::new()
 $script:stepName = $null
 $script:stepStart = Get-Date
 function Close-Step {
-    if ($script:stepName) { $script:stepLog.Add([pscustomobject]@{ Step = $script:stepName; Seconds = [int]((Get-Date) - $script:stepStart).TotalSeconds }) }
+    if ($script:stepName) {
+        $seconds = [int]((Get-Date) - $script:stepStart).TotalSeconds
+        $script:stepLog.Add([pscustomobject]@{ Step = $script:stepName; Seconds = $seconds })
+        Add-AetherionTiming $script:stepName $seconds
+    }
     $script:stepName = $null
 }
 
@@ -144,7 +154,12 @@ if ($existing.pgServerName -and (-not $existing.pgSkuName -or -not $existing.pgS
     if (-not $PSBoundParameters.ContainsKey('PgSkuTier')) { $PgSkuTier = $server.sku.tier }
 }
 Write-Host "Subscription   : $($account.name) ($($account.id))" -ForegroundColor Gray
-
+Add-AetherionTiming 'Azure sign-in and subscription check' ((Get-Date) - $start).TotalSeconds
+# Read-only facts about the chosen region are reused for a few minutes inside one run (and across a relocation).
+function Test-RegionVerifiedThisRun { param([string]$Region)
+    $v = $global:AetherionRegionVerified
+    return [bool]($v -and $v.Region -eq $Region -and $v.Subscription -eq $SubscriptionId -and ((Get-Date) - $v.At).TotalMinutes -lt 10)
+}
 # Deletes a failed attempt after the person confirms, picks the next EU region that really has capacity,
 # and starts the whole provisioning again there. Returns $false when nothing was changed.
 function Invoke-Relocation {
@@ -160,12 +175,16 @@ function Invoke-Relocation {
     $choice = Select-AetherionRegion -SubscriptionId $SubscriptionId -Exclude $avoid -AksNodeCount $AksNodeCount -AksNodeVmSize $AksNodeVmSize `
         -PgSkuName $PgSkuName -PgSkuTier $PgSkuTier -KubernetesVersion $KubernetesVersion
     Write-AetherionProvisionLog 'relocating' @{ from = $FailedRegion; to = $choice.Region; count = $RelocationCount + 1 }
+    $global:AetherionRegionVerified = @{ Region = $choice.Region; Subscription = $SubscriptionId; At = Get-Date }
     Write-Host "Starting again in $($choice.Label)..." -ForegroundColor Cyan
     $forward = @{}
     foreach ($key in $script:BoundParameters.Keys) {
         if ($key -notin 'Relocate', 'Location', 'RelocationCount', 'AvoidRegion', 'RehearseRegionFailure') { $forward[$key] = $script:BoundParameters[$key] }
     }
-    $forward.SubscriptionId = $SubscriptionId; $forward.ResourceGroup = $ResourceGroup; $forward.Location = $choice.Region
+    # A new group name gives the rebuild names of its own, so it can start while Azure is still deleting the failed attempt.
+    $newGroup = Get-AetherionRelocatedGroupName -Name $ResourceGroup -Count ($RelocationCount + 1)
+    Write-Host "The new environment uses the resource group '$newGroup'." -ForegroundColor Cyan
+    $forward.SubscriptionId = $SubscriptionId; $forward.ResourceGroup = $newGroup; $forward.Location = $choice.Region
     $forward.RelocationCount = $RelocationCount + 1; $forward.AvoidRegion = $avoid; $forward.NoBanner = $true
     & $PSCommandPath @forward
     exit $LASTEXITCODE
@@ -176,7 +195,46 @@ if ($Relocate) {
     if (-not (Invoke-Relocation -State $existing -FailedRegion $existing.location -Reason 'Relocation was requested with -Relocate.')) { return }
 }
 
+# An environment that is already ready is only checked, not rebuilt: a rerun after success must be harmless.
+# If the check finds a problem the normal build below runs and repairs it.
+if ($existing -and $existing.provisioningStatus -eq 'ready' -and -not $Reconcile -and -not $PreflightOnly -and -not $SkipValidate) {
+    Write-Host 'This environment is already provisioned. Checking that it is healthy instead of building it again (use -Reconcile to force a full pass)...' -ForegroundColor Cyan
+    $healthStage = Get-Date
+    & (Join-Path $here '04-validate.ps1')
+    if ($LASTEXITCODE -eq 0) {
+        $healthy = Read-AetherionState
+        if ($healthy.provisioningStatus -eq 'ready') {
+            $null = Complete-AetherionPendingCleanup -SubscriptionId $SubscriptionId
+            Add-AetherionTiming 'Health check of the existing environment' ((Get-Date) - $healthStage).TotalSeconds
+            Write-AetherionProvisionLog 'already-ready' @{ region = $healthy.location; seconds = [int]((Get-Date) - $healthStage).TotalSeconds }
+            Write-Host ''
+            Write-Host 'Your environment is already provisioned and healthy. Nothing was changed.' -ForegroundColor Green
+            Write-Host "  Operations Center: $(if ($healthy.httpsUrl) { $healthy.httpsUrl } else { "http://$($healthy.gatewayIp)/" })" -ForegroundColor Gray
+            Write-Host "  Resource group:    $($healthy.resourceGroup)" -ForegroundColor Gray
+            Write-Host "  Agent region:      choose $(Get-AetherionRegionLabel $healthy.location) as the Region when you create your SRE Agent" -ForegroundColor Gray
+            Show-AetherionTimings -TotalSeconds ((Get-Date) - $start).TotalSeconds
+            return
+        }
+    }
+    Write-Warning 'The health check found a problem, so setup continues with a full pass to repair it.'
+}
+
+# Ask Azure to register every provider the environment needs, all at once, before anything else:
+# registration runs in Azure while the region and capacity checks below run here. A read-only run
+# (-PreflightOnly) registers nothing.
+$providerPlan = $null
+if (-not $SkipProviders -and -not $PreflightOnly) {
+    $stage = Get-Date
+    try { $providerPlan = Start-AetherionProviderRegistration -SubscriptionId $SubscriptionId }
+    catch {
+        $providerKind = if ($_.Exception.Message -match 'AETHERION-PROVIDER\[(?<k>\w+)\]') { $Matches.k } else { 'Other' }
+        throw "$(Get-AetherionFailureAdvice -Kind $providerKind)`n$($_.Exception.Message)"
+    }
+    Add-AetherionTiming 'Resource providers: ask Azure to register them' ((Get-Date) - $stage).TotalSeconds "$($providerPlan.Requested.Count) requested, $($providerPlan.AlreadyRegistered) already registered"
+}
+
 # Choose the region BEFORE anything is created, for this subscription. An explicit -Location is respected as given.
+$stage = Get-Date
 if (-not $existing -and -not $PSBoundParameters.ContainsKey('Location') -and -not $RehearseRegionFailure) {
     Write-Host 'Choosing the region for your subscription (EU and EFTA only)...' -ForegroundColor Cyan
     # Probe for the AKS version the release will actually use: a pinned patch must exist in the region too.
@@ -190,6 +248,7 @@ if (-not $existing -and -not $PSBoundParameters.ContainsKey('Location') -and -no
             -AksNodeVmSize $AksNodeVmSize -PgSkuName $PgSkuName -PgSkuTier $PgSkuTier -KubernetesVersion $probeKubernetesVersion
         if ($choice.Switched) { Write-Host "Using $($choice.Label): $(Get-AetherionRegionLabel $Location) cannot host everything for your subscription." -ForegroundColor Yellow }
         $Location = $choice.Region
+        $global:AetherionRegionVerified = @{ Region = $Location; Subscription = $SubscriptionId; At = Get-Date }
         Write-AetherionProvisionLog 'region-chosen' @{ region = $Location; switched = [bool]$choice.Switched }
     }
     catch {
@@ -245,28 +304,38 @@ if ($release) {
     }
 }
 Save-AetherionState $initial
+Add-AetherionTiming 'Region choice, permissions and release checks' ((Get-Date) - $stage).TotalSeconds
 
 $totalSteps = 7
 if (-not $SkipProviders) { $totalSteps++ }
 if (-not $BuildImage) { $totalSteps-- }
 if ($SkipValidate) { $totalSteps-- }
+if (@(Read-AetherionPendingCleanup).Count -gt 0) { $totalSteps++ }
 
 $step = 0
 try {
 
-# --- Step 1: providers --------------------------------------------------------
-if (-not $SkipProviders) {
-    $step++
-    Write-Step $step $totalSteps "Registering resource providers"
-    & (Join-Path $here "00-check-providers.ps1") -SubscriptionId $account.id
-    if ($LASTEXITCODE -ne 0) { throw "Provider registration failed." }
-}
-
+# --- Step 1: capacity (reused when the region check just verified it) ---------------------------
 if (-not $RehearseRegionFailure) {
     $step++
     Write-Step $step $totalSteps 'Checking capacity and agent prerequisites'
-    $capacity = Invoke-AetherionPreflight @preflightArguments
-    if (-not $capacity.Pass) { throw 'Capacity preflight failed. Resolve the red checks before infrastructure deployment. To let setup choose another EU region, run it again without -Location.' }
+    if (Test-RegionVerifiedThisRun -Region $Location) {
+        Write-Host "  Already verified for this subscription a moment ago (quota, PostgreSQL, API Management, Managed Grafana, Container Instances, SRE Agent region)." -ForegroundColor Gray
+    }
+    else {
+        $capacity = Invoke-AetherionPreflight @preflightArguments
+        if (-not $capacity.Pass) { throw 'Capacity preflight failed. Resolve the red checks before infrastructure deployment. To let setup choose another EU region, run it again without -Location.' }
+    }
+}
+
+# --- Step 2: providers (registration has been running in Azure since the start) -------------------
+if ($providerPlan) {
+    $step++
+    Write-Step $step $totalSteps "Waiting for resource providers"
+    $neededNow = @($providerPlan.Namespaces | Where-Object { $_ -notin $script:AetherionProvidersNeededLater -and ($_ -ne 'Microsoft.ContainerRegistry' -or $BuildImage) })
+    $waited = Wait-AetherionProviderRegistration -Plan $providerPlan -Only $neededNow
+    Write-Host "Resource providers ready ($($providerPlan.Requested.Count) were registered; waited $waited s after the checks)." -ForegroundColor Green
+    Write-AetherionProvisionLog 'providers-ready' @{ requested = $providerPlan.Requested.Count; waitedSeconds = $waited }
 }
 
 # --- Step 2: infrastructure ---------------------------------------------------
@@ -296,6 +365,7 @@ if ($LASTEXITCODE -ne 0) { throw "Image build/push failed." }
 }
 
 # --- Step 4: deploy app + wire APIM + start load ------------------------------
+if ($providerPlan) { $null = Wait-AetherionProviderRegistration -Plan $providerPlan }
 $step++
 Write-Step $step $totalSteps "Deploying the application and starting load"
 & (Join-Path $here "03-deploy-app.ps1")
@@ -313,6 +383,9 @@ Write-Step $step $totalSteps "Pinning the Grafana overview dashboard"
 & (Join-Path $here "03c-setup-grafana.ps1")
 if ($LASTEXITCODE -ne 0) { throw 'The Grafana dashboard could not be provisioned.' }
 
+# Work started during the infrastructure step (monitoring add-ons, database settings) must be finished before anything is validated.
+Complete-AetherionBackgroundJobs
+
 # --- Step 7: validate ---------------------------------------------------------
 if (-not $SkipValidate) {
     $step++
@@ -329,6 +402,17 @@ if (-not $SkipValidate) {
     }
 }
 
+# --- Earlier failed attempts: confirm Azure finished removing them ---------------------------------------
+$pendingLeft = @()
+if (@(Read-AetherionPendingCleanup).Count -gt 0) {
+    $step++
+    Write-Step $step $totalSteps 'Finishing the removal of the failed attempt'
+    $cleanup = Complete-AetherionPendingCleanup -SubscriptionId $SubscriptionId -WaitMinutes 10
+    $pendingLeft = @($cleanup.Remaining)
+    if ($pendingLeft.Count -eq 0) { Write-Host 'The failed attempt has been removed.' -ForegroundColor Green }
+    else { Write-Warning "Azure is still removing: $($pendingLeft.group -join ', '). Nothing is needed from you; run the same command later and it confirms the removal." }
+}
+
 # --- Summary ------------------------------------------------------------------
 $elapsed = (Get-Date) - $start
 $envFile = Join-Path $here ".env.aetherion.json"
@@ -337,7 +421,7 @@ $state | Add-Member -NotePropertyName provisioningStatus -NotePropertyValue $(if
 $state | Add-Member -NotePropertyName agentRegion -NotePropertyValue $Location -Force
 Save-AetherionState $state
 Close-Step
-Write-AetherionProvisionLog 'provisioned' @{ region = $Location; seconds = [int]$elapsed.TotalSeconds; steps = @($script:stepLog | ForEach-Object { "$($_.Step)=$($_.Seconds)s" }) }
+Write-AetherionProvisionLog 'provisioned' @{ region = $Location; seconds = [int]$elapsed.TotalSeconds; steps = @($global:AetherionTimings | ForEach-Object { "$($_.Stage.Trim())=$($_.Seconds)s" }) }
 
 if ($SkipValidate) {
     Write-Warning 'Provisioning finished without validation. This environment is not ready yet. Run .\scripts\04-validate.ps1 before Challenge 1.'
@@ -352,9 +436,10 @@ Write-Host "   ██║  ██║███████╗██║  ██║�
 Write-Host "   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝   " -ForegroundColor Green
 Write-Host ""
 Write-Host "   🛬 AETHERION AIROPS IS AIRBORNE  ·  cleared for the NanoHack" -ForegroundColor Green
-Write-Host "   ⏱  Total provisioning time: $([int]$elapsed.TotalMinutes) min" -ForegroundColor Green
+Write-Host "   ⏱  Total provisioning time: $([int]$elapsed.TotalMinutes) min $([int]$elapsed.Seconds) s" -ForegroundColor Green
 Write-Host ""
 }
+Show-AetherionTimings -TotalSeconds $elapsed.TotalSeconds
 if (Test-Path $envFile) {
     $state = Get-Content $envFile -Raw | ConvertFrom-Json
     $opsCenter = if ($state.httpsUrl) { $state.httpsUrl } else { "http://$($state.gatewayIp)/" }
@@ -411,11 +496,25 @@ catch {
     if ($failure.Exception.Message -match 'AETHERION-CAPACITY\[(?<kind>\w+)\]') {
         Write-AetherionProvisionLog 'capacity-failure' @{ region = $Location; kind = $Matches.kind }
         $failedState = Read-AetherionState -AllowMissing
-        $why = ($failure.Exception.Message -replace '^.*?AETHERION-CAPACITY\[\w+\]:\s*', '')
-        if ($why.Length -gt 400) { $why = $why.Substring(0, 400) + '...' }
+        $capacityKind = Get-AetherionFailureKind $failure.Exception.Message
+        $plain = switch ($capacityKind.Category) {
+            'Quota' { 'your subscription has no spare quota for a required resource here' }
+            'SkuUnavailable' { 'a required size is not available to your subscription here' }
+            'ServiceUnavailable' { 'a required service is not offered here right now' }
+            default { 'Azure has no capacity left for a required resource here' }
+        }
+        $why = "$plain ($($capacityKind.Code))"
         if ($failedState -and (Invoke-Relocation -State $failedState -FailedRegion $Location -Reason $why)) { return }
         Write-Host "When you are ready, run it again with -Relocate to move to another EU region: .\scripts\provision-environment.ps1 -SubscriptionId $SubscriptionId -Relocate" -ForegroundColor Yellow
     }
+    $failureKind = Get-AetherionFailureKind $failure.Exception.Message
+    if ($failure.Exception.Message -match 'AETHERION-NETWORK') { $failureKind = [pscustomobject]@{ Kind = 'Network'; Code = '' } }
+    if ($failureKind.Kind -notlike 'Capacity*') {
+        Write-AetherionProvisionLog 'failure' @{ kind = $failureKind.Kind; recovery = $failureKind.Recovery; step = $script:stepName }
+        Write-Host (Get-AetherionFailureAdvice -Kind $failureKind.Kind) -ForegroundColor Yellow
+    }
+    Close-Step
+    Show-AetherionTimings
     $imageArgument = if ($BuildImage) { ' -BuildImage' } else { " -ReleaseFile `"$ReleaseFile`"" }
     Write-Host "Not ready. Run it again: .\scripts\provision-environment.ps1 -SubscriptionId $SubscriptionId -ResourceGroup $ResourceGroup$imageArgument" -ForegroundColor Yellow
     throw $failure

@@ -141,11 +141,26 @@ Check "Sev1 major-incident alert rule exists and is enabled" {
     return ($a.enabled -eq $true -and [int]$a.severity -eq 1)
 }
 
+# These used to be set by the infrastructure template; they are now applied in the background right after it,
+# so the environment is only ready once they are confirmed on.
+Check "PostgreSQL Query Store and wait sampling are on" {
+    if ([string]::IsNullOrWhiteSpace($state.pgServerName)) { throw 'State has no PostgreSQL server name.' }
+    foreach ($setting in @(@{ Name = 'pg_qs.query_capture_mode'; Value = 'TOP' }, @{ Name = 'pgms_wait_sampling.query_capture_mode'; Value = 'ALL' })) {
+        $value = az postgres flexible-server parameter show --resource-group $ResourceGroup --server-name $state.pgServerName --name $setting.Name `
+            --subscription $subscription --query value --output tsv --only-show-errors
+        Assert-AetherionCommand $LASTEXITCODE "Reading $($setting.Name)"
+        if ("$value".Trim() -ne $setting.Value) { return $false }
+    }
+    return $true
+}
+
 # Without request telemetry the Sev1 failed-requests alert can never fire, so
 # challenge 5 would silently never auto-trigger. Ingestion lags a few minutes.
 Check "Request telemetry reaching Application Insights" {
     $q = 'requests | where timestamp > ago(30m) | summarize n=count()'
-    for ($i = 0; $i -lt 10; $i++) {
+    # Measured 1-2 Dec: the first request telemetry of a brand-new Application Insights appears 7 to 12 minutes after the app starts.
+    # Poll often, and allow up to 20 minutes before calling it a failure.
+    for ($i = 0; $i -lt 100; $i++) {
         $j = az monitor app-insights query -g $ResourceGroup -a $state.appInsightsName `
             --analytics-query $q --subscription $subscription -o json --only-show-errors
         Assert-AetherionCommand $LASTEXITCODE 'Reading request telemetry'
@@ -154,7 +169,8 @@ Check "Request telemetry reaching Application Insights" {
             if ($rows -and [int]$rows[0][0] -gt 0) { return $true }
         }
         if ($i -eq 0) { Write-Host "        waiting for telemetry ingestion..." -ForegroundColor DarkGray }
-        Start-Sleep -Seconds 30
+        elseif ($i % 12 -eq 0) { Write-Host "        still waiting for telemetry ingestion ($([int]($i / 6)) min)..." -ForegroundColor DarkGray }
+        Start-Sleep -Seconds 10
     }
     return $false
 }

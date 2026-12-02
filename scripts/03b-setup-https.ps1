@@ -52,6 +52,7 @@ if (-not $state.gatewayFqdn -and -not $state.dnsLabel) {
         if ($route) { $state | Add-Member -NotePropertyName gatewayFqdn -NotePropertyValue (($route -join "`n" | ConvertFrom-Json).spec.hostnames[0]) -Force }
     }
 }
+$script:installedReleases = @{}
 foreach ($component in @(@{ Parameter = 'EnvoyVersion'; Release = 'eg'; Namespace = 'envoy-gateway-system' },
     @{ Parameter = 'CertManagerVersion'; Release = 'cert-manager'; Namespace = 'cert-manager' })) {
     if ($PSBoundParameters.ContainsKey($component.Parameter)) { continue }
@@ -59,9 +60,12 @@ foreach ($component in @(@{ Parameter = 'EnvoyVersion'; Release = 'eg'; Namespac
     $releases = helm list --namespace $component.Namespace --filter "^$($component.Release)$" --output json
     Assert-AetherionCommand $LASTEXITCODE "Reading the existing '$($component.Release)' chart version"
     $installed = ($releases -join "`n" | ConvertFrom-Json) | Select-Object -First 1
+    $script:installedReleases[$component.Release] = $installed
     if ($installed.chart -match '-v?(\d+\.\d+\.\d+)$') {
+        $previousVersion = (Get-Variable -Name $component.Parameter).Value
         Set-Variable -Name $component.Parameter -Value "v$($Matches[1])"
-        Write-Warning "Retaining existing $($component.Release) $($Matches[1]) on retry. Component upgrades require a separately tested version."
+        # The version 03a-preinstall-controllers.ps1 installed ahead of time is the default, not a retry.
+        if ($previousVersion -ne "v$($Matches[1])") { Write-Warning "Retaining existing $($component.Release) $($Matches[1]) on retry. Component upgrades require a separately tested version." }
     }
 }
 $dnsLabel = Get-AetherionDnsLabel $state
@@ -83,6 +87,13 @@ Write-Host "ACME server: $acmeServer" -ForegroundColor Gray
 # --- Install Envoy Gateway first (it installs the Gateway API CRDs) ----------
 # cert-manager with Gateway API support won't start unless the Gateway API CRDs
 # already exist, so Envoy Gateway must be installed before cert-manager.
+# A release that is already deployed at exactly this chart version is left alone: upgrading it again only re-rolls it (about 45 s each).
+function Test-ReleaseCurrent($Release, $ChartName, $Version) {
+    $found = $script:installedReleases[$Release]
+    return [bool]($found -and $found.status -eq 'deployed' -and $found.chart -eq "$ChartName-$Version")
+}
+if (Test-ReleaseCurrent 'eg' 'gateway-helm' $EnvoyVersion) { Write-Host "Envoy Gateway ($EnvoyVersion) is already installed." -ForegroundColor Green }
+else {
 Write-Host "Installing Envoy Gateway ($EnvoyVersion)..." -ForegroundColor Cyan
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm `
     --version $EnvoyVersion `
@@ -91,8 +102,11 @@ helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm `
 if ($LASTEXITCODE -ne 0) { throw "Envoy Gateway install failed." }
 kubectl rollout status deployment/envoy-gateway -n envoy-gateway-system --timeout=180s
 Assert-AetherionCommand $LASTEXITCODE 'Waiting for Envoy Gateway'
+}
 
 # --- Install cert-manager (with Gateway API support) -------------------------
+if (Test-ReleaseCurrent 'cert-manager' 'cert-manager' $CertManagerVersion) { Write-Host "cert-manager ($CertManagerVersion) is already installed." -ForegroundColor Green }
+else {
 Write-Host "Installing cert-manager ($CertManagerVersion)..." -ForegroundColor Cyan
 helm repo add jetstack https://charts.jetstack.io --force-update | Out-Null
 Assert-AetherionCommand $LASTEXITCODE 'Configuring the cert-manager chart repository'
@@ -108,6 +122,7 @@ helm upgrade --install cert-manager jetstack/cert-manager `
     --set $gatewaySetting `
     --wait --timeout 8m @helmUpgradeArguments
 if ($LASTEXITCODE -ne 0) { throw "cert-manager install failed." }
+}
 
 # --- Apply Gateway API + cert-manager resources ------------------------------
 Write-Host "Configuring Gateway, issuer and route..." -ForegroundColor Cyan
@@ -230,7 +245,8 @@ for ($attempt = 1; $attempt -le 12; $attempt++) {
         if ($response.StatusCode -eq 200) { break }
         $httpsFailure = "HTTP $($response.StatusCode)"
     }
-    catch [System.Net.Http.HttpRequestException] {
+    catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.TimeoutException] {
+        # A listener that is not up yet either refuses the connection or times out; both are "not ready yet", not a failure.
         $httpsFailure = $_.Exception.Message
     }
     if ($attempt -eq 12) { throw "HTTPS endpoint did not become ready after $attempt attempts. Last error: $httpsFailure" }

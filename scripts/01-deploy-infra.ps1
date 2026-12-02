@@ -86,6 +86,19 @@ if ($state.apimName) {
     }
 }
 
+# A deleted Log Analytics workspace is kept for 14 days and is recovered, with its old data, when a workspace of the same
+# name is created again in the same group. Measured on 2 Dec 2026: after a second delete and rebuild of the same group name
+# no new data reached the recovered workspace for over 30 minutes, so telemetry validation could not pass.
+if (-not $state.logAnalyticsId) {
+    try {
+        $deletedWorkspaces = Invoke-AetherionAz -MaxAttempts 2 -Arguments @('monitor', 'log-analytics', 'workspace', 'list-deleted-workspaces', '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId, '--query', "[?name == '$NamePrefix-law'].name", '--output', 'json', '--only-show-errors')
+        if ($deletedWorkspaces.Exit -eq 0 -and $deletedWorkspaces.Output -and @(($deletedWorkspaces.Output | ConvertFrom-Json)).Count -gt 0) {
+            Write-Warning "A Log Analytics workspace named '$NamePrefix-law' was deleted from '$ResourceGroup' less than 14 days ago and will be recovered with its old data. Telemetry can then stall. If the telemetry check waits more than 10 minutes, build again with a new group name (for example -ResourceGroup $ResourceGroup-2)."
+        }
+    }
+    catch { Write-Verbose "Deleted workspaces could not be listed: $($_.Exception.Message)" }
+}
+
 $clusters = Invoke-AetherionAzJson -Arguments @('aks', 'list', '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId) -Operation 'Reading the existing environment cluster'
 $cluster = $clusters | Where-Object { $_.name -eq "$NamePrefix-aks" } | Select-Object -First 1
 $currentVersion = if ($cluster.currentKubernetesVersion) { $cluster.currentKubernetesVersion } else { $cluster.kubernetesVersion }
@@ -105,19 +118,45 @@ $deployParameters = @(
     "apimSkuName=$ApimSkuName", "pgSkuName=$PgSkuName", "pgSkuTier=$PgSkuTier", "createRegistry=$($CreateRegistry.ToString().ToLowerInvariant())",
     "useAzureMonitorDashboard=$($UseAzureMonitorDashboard.IsPresent.ToString().ToLowerInvariant())", "incidentAlertName=$alertName",
     "applicationImage=$($state.applicationImage)", "redisImage=$($state.redisImage)",
-    "databaseImage=$($state.databaseImage)", "loadGeneratorImage=$($state.loadGeneratorImage)"
+    "databaseImage=$($state.databaseImage)", "loadGeneratorImage=$($state.loadGeneratorImage)",
+    # The server takes its settings one at a time; they are applied in the background right after the deployment (01c-pg-query-store.ps1).
+    "configurePgInTemplate=false"
 )
 # The deployment is watched: a capacity failure stops the wait at once (no retry in a region that
-# cannot supply the resource) so provision-environment.ps1 can offer to relocate.
+# cannot supply the resource) so provision-environment.ps1 can offer to relocate. Losing contact with
+# Azure never starts a second deployment: the watcher reconnects to the running one, or stops and
+# tells the attendee to rerun, and the rerun reconnects (see Invoke-AetherionInfraDeployment).
+$monitoringScript = Join-Path $PSScriptRoot '01b-aks-monitoring.ps1'
+$controllersScript = Join-Path $PSScriptRoot '03a-preinstall-controllers.ps1'
+$script:controllersJob = $null
+$infraStarted = Get-Date
+$script:monitoringJob = $null
+# Called on every poll: once ARM has finished the cluster, start the monitoring add-ons in the background.
+$onProgress = {
+    param($runningDeployment, $runningState)
+    if ($script:monitoringJob) { return }
+    $aksOperation = Invoke-AetherionAz -MaxAttempts 1 -FaultPoint 'ops' -Arguments @('deployment', 'operation', 'group', 'list', '--name', $runningDeployment, '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId,
+        '--query', "length([?properties.targetResource.resourceType=='Microsoft.ContainerService/managedClusters' && properties.provisioningState=='Succeeded'])", '--output', 'tsv', '--only-show-errors')
+    $aksReady = 0
+    if ($aksOperation.Exit -ne 0 -or -not [int]::TryParse("$($aksOperation.Output)".Trim(), [ref]$aksReady) -or $aksReady -lt 1) { return }
+    Write-Host 'The cluster is ready. Starting its monitoring add-ons now, while the rest is still being created.' -ForegroundColor Cyan
+    $jobArguments = @{ ResourceGroup = $ResourceGroup; SubscriptionId = $SubscriptionId; AksName = "$NamePrefix-aks" }
+    $script:monitoringJob = Start-ThreadJob -ScriptBlock { param($path, $arguments) & $path @arguments *>&1 } -ArgumentList $monitoringScript, $jobArguments
+    # The HTTPS controllers only need the cluster as well; 03b-setup-https.ps1 later finds them installed.
+    $script:controllersJob = Start-ThreadJob -ScriptBlock { param($path, $arguments) & $path @arguments *>&1 } -ArgumentList $controllersScript, $jobArguments
+}
 for ($attempt = 1; $attempt -le 2; $attempt++) {
     try {
         $outputsJson = Invoke-AetherionInfraDeployment -Name $deploymentName -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId `
-            -TemplateFile $bicep -Parameters $deployParameters
+            -TemplateFile $bicep -Parameters $deployParameters -OnProgress $onProgress
         break
     }
     catch {
         $message = $_.Exception.Message
-        if ($message -match 'AETHERION-CAPACITY\[CapacityDefinitive\]') { throw }
+        if ($message -match 'AETHERION-CAPACITY\[CapacityDefinitive\]|AETHERION-NETWORK') { throw }
+        $failureKind = Get-AetherionFailureKind $message
+        # Policy and permission problems do not change on a retry, and are never a reason to move.
+        if ($failureKind.Kind -in 'Policy', 'Authorization') { throw }
         if ($attempt -eq 2) {
             if ($message -match 'AETHERION-CAPACITY\[') { throw }
             Write-Host $message -ForegroundColor Red
@@ -125,41 +164,64 @@ for ($attempt = 1; $attempt -le 2; $attempt++) {
         }
         Write-Host $message -ForegroundColor Red
         Write-Warning 'Deployment failed; reconciling the same environment once more in 20 seconds.'
+        $null = Wait-AetherionInfraDeploymentIdle -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId
         Start-Sleep -Seconds 20
+        $deploymentName = "aetherion-infra-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))"
     }
 }
 if ([string]::IsNullOrWhiteSpace(($outputsJson -join "`n"))) { throw 'Deployment returned no infrastructure outputs.' }
+$deploymentSeconds = ((Get-Date) - $infraStarted).TotalSeconds
+$infraStep = 'Reconciling infrastructure in the same resource group'
+Add-AetherionTiming 'Azure deployment (all resources, in parallel)' $deploymentSeconds -Group $infraStep
+if ($script:AetherionLastDeploymentName) {
+    $slowest = @(Get-AetherionDeploymentTimings -Name $script:AetherionLastDeploymentName -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId)
+    foreach ($row in ($slowest | Select-Object -First 6)) { Add-AetherionTiming "  $($row.Type -replace '^Microsoft\.', '')" $row.Seconds $row.Name -Group $infraStep }
+    Write-AetherionProvisionLog 'deployment-timings' @{ seconds = [int]$deploymentSeconds; slowest = @($slowest | Select-Object -First 8 | ForEach-Object { "$($_.Type) $($_.Name)=$($_.Seconds)s" }) }
+}
 $outputs = ($outputsJson -join "`n") | ConvertFrom-Json
 foreach ($property in $outputs.PSObject.Properties) {
     $state | Add-Member -NotePropertyName $property.Name -NotePropertyValue $property.Value.value -Force
 }
 Save-AetherionState $state
 
-foreach ($addon in 'Container Insights', 'managed Prometheus') {
-    if ($addon -eq 'Container Insights') {
-        $monitoring = Invoke-AetherionAzJson -Arguments @('aks', 'show', '--resource-group', $ResourceGroup,
-            '--name', $state.aksName, '--subscription', $SubscriptionId) -Operation 'Reading required Container Insights configuration'
-        if ($monitoring.addonProfiles.omsagent.enabled -eq $true) {
-            if ($monitoring.addonProfiles.omsagent.config.logAnalyticsWorkspaceResourceID -ne $state.logAnalyticsId) {
-                throw 'Container Insights is already enabled with a different or missing Log Analytics workspace. Refusing to disable or redirect existing monitoring during retry.'
-            }
-            Write-Host 'Container Insights is already enabled for this environment workspace.' -ForegroundColor Green
-            continue
-        }
+# Work that only needs what ARM has already created runs in the background and is joined before validation, so
+# the application steps never wait for it: the monitoring add-ons (cluster) and the PostgreSQL Query Store
+# settings (server). Started jobs are registered; provision-environment.ps1 joins them.
+$monitoringArguments = @{ ResourceGroup = $ResourceGroup; SubscriptionId = $SubscriptionId; AksName = $state.aksName; LogAnalyticsId = $state.logAnalyticsId; AzureMonitorWorkspaceId = $state.azureMonitorWorkspaceId }
+$monitoringStage = Get-Date
+if ($script:monitoringJob) { Register-AetherionBackgroundJob -Job $script:monitoringJob -Name 'Monitoring add-ons (overlapped with the app steps)' -Group $infraStep }
+else {
+    # The cluster was ready before the first poll saw it (for example on a rerun): run them now.
+    & $monitoringScript @monitoringArguments
+    if (-not $?) { throw 'Enabling the required monitoring add-ons failed; rerun the same provisioning command.' }
+    Add-AetherionTiming 'Monitoring add-ons (after the deployment)' ((Get-Date) - $monitoringStage).TotalSeconds -Group $infraStep
+}
+$pgScript = Join-Path $PSScriptRoot '01c-pg-query-store.ps1'
+$pgArguments = @{ ResourceGroup = $ResourceGroup; SubscriptionId = $SubscriptionId }
+# A background thread cannot see a test double for az (a PowerShell function), so offline tests run it inline.
+if ((Get-Command az -ErrorAction SilentlyContinue).CommandType -ne 'Application') {
+    & $pgScript @pgArguments
+    if (-not $?) { throw 'Applying the PostgreSQL Query Store settings failed; rerun the same provisioning command.' }
+}
+else {
+    $pgJob = Start-ThreadJob -ScriptBlock { param($path, $arguments) & $path @arguments *>&1 } -ArgumentList $pgScript, $pgArguments
+    Register-AetherionBackgroundJob -Job $pgJob -Name 'PostgreSQL Query Store (overlapped with the app steps)' -Group $infraStep
+}
+if ($global:AetherionJoinMonitoringLater) {
+    Write-Host 'Monitoring and database settings are still being applied in the background; setup carries on and checks them before validation.' -ForegroundColor Cyan
+}
+else { Complete-AetherionBackgroundJobs }
+# The controller head start is an optimisation only: if it did not finish or failed, 03b installs them.
+if ($script:controllersJob) {
+    $null = Wait-Job $script:controllersJob -Timeout 600
+    $controllerSeconds = if ($script:controllersJob.PSEndTime) { ($script:controllersJob.PSEndTime - $script:controllersJob.PSBeginTime).TotalSeconds } else { ((Get-Date) - $infraStarted).TotalSeconds }
+    if ($script:controllersJob.State -ne 'Completed') {
+        Write-Warning 'The HTTPS controller head start did not complete; the HTTPS step will install them.'
+        Stop-Job $script:controllersJob -ErrorAction SilentlyContinue
     }
-    Write-Host "Enabling required $addon..." -ForegroundColor Cyan
-    for ($attempt = 1; $attempt -le 3; $attempt++) {
-        if ($addon -eq 'Container Insights') {
-            az aks enable-addons --resource-group $ResourceGroup --name $state.aksName --subscription $SubscriptionId `
-                --addons monitoring --workspace-resource-id $state.logAnalyticsId --only-show-errors | Out-Null
-        } else {
-            az aks update --resource-group $ResourceGroup --name $state.aksName --subscription $SubscriptionId `
-                --enable-azure-monitor-metrics --azure-monitor-workspace-resource-id $state.azureMonitorWorkspaceId --only-show-errors | Out-Null
-        }
-        if ($LASTEXITCODE -eq 0) { break }
-        if ($attempt -lt 3) { Start-Sleep -Seconds 30 }
-    }
-    Assert-AetherionCommand $LASTEXITCODE "Enabling required $addon; rerun the same provisioning command"
+    else { Add-AetherionTiming 'HTTPS controllers (overlapped with the database)' $controllerSeconds -Group $infraStep }
+    $null = Receive-Job $script:controllersJob -ErrorAction SilentlyContinue
+    Remove-Job $script:controllersJob -Force -ErrorAction SilentlyContinue
 }
 Write-Host 'Infrastructure reconciled and required monitoring enabled.' -ForegroundColor Green
 Write-Warning 'The git-ignored state contains credentials. Do not commit or share it.'

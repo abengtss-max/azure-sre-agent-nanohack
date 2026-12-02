@@ -7,6 +7,7 @@
 #   3. Relocate the WHOLE environment, and only after a person types the resource group name.
 # This is a new file on purpose: the shared MicroHack scripts only get small call-outs.
 . (Join-Path $PSScriptRoot 'environment-lib.ps1')
+. (Join-Path $PSScriptRoot 'resilience-lib.ps1')
 
 # Ordered preference, EU and EFTA only, and only regions where the SRE Agent is offered.
 $script:AetherionRegionCandidates = @(
@@ -72,9 +73,24 @@ function Get-AetherionRegionProviderFacts {
         @{ Key = $target.Key; Arguments = @('provider', 'show', '--namespace', $target.Namespace, '--subscription', $SubscriptionId,
             '--query', "resourceTypes[?resourceType=='$($target.Type)'].locations | [0]") }
     }
+    # The built-in "Allowed locations" policies, read in the same batch. A policy that cannot be read is simply not known.
+    $calls = @($calls) + @(@{ Key = 'policy'; Arguments = @('policy', 'assignment', 'list', '--subscription', $SubscriptionId, '--disable-scope-strict-match',
+        '--query', "[?contains(policyDefinitionId, 'e56962a6-4747-49cd-b67b-bf8b01975c4c') || contains(policyDefinitionId, 'e765b5de-1225-4ba3-bd56-1ac6695af988')].{scope:scope,p:parameters,mode:enforcementMode}") })
     $facts = @{}
     foreach ($result in (Invoke-AetherionAzBatch -Calls @($calls))) {
         $parsed = ConvertFrom-AetherionFact $result
+        if ($result.Key -eq 'policy') {
+            # Only assignments that apply to the whole subscription (the subscription itself or a management group above it) and are enforced.
+            $allowed = [Collections.Generic.List[object]]::new()
+            foreach ($assignment in @($parsed)) {
+                if (-not $assignment -or $assignment.mode -eq 'DoNotEnforce') { continue }
+                if ($assignment.scope -ne "/subscriptions/$SubscriptionId" -and $assignment.scope -notmatch '^/providers/Microsoft\.Management/managementGroups/') { continue }
+                $list = @($assignment.p.listOfAllowedLocations.value | ForEach-Object { ConvertTo-AetherionRegionName ([string]$_) })
+                if ($list.Count -gt 0) { $allowed.Add($list) }
+            }
+            $facts['policy'] = $allowed.ToArray()
+            continue
+        }
         if ($null -eq $parsed) { throw "Could not read where $($result.Key) is offered." }
         $facts[$result.Key] = @(@($parsed) | ForEach-Object { ConvertTo-AetherionRegionName ([string]$_) })
     }
@@ -101,9 +117,10 @@ function Get-AetherionRegionFacts {
 }
 
 # Rehearsal only: AETHERION_SIMULATE_UNAVAILABLE="postgres@swedencentral,agent@francecentral".
+# Ignored unless the rehearsal acknowledgement is set (see resilience-lib.ps1).
 function Get-AetherionSimulatedShortages {
     $raw = $env:AETHERION_SIMULATE_UNAVAILABLE
-    if ([string]::IsNullOrWhiteSpace($raw)) { return @() }
+    if ([string]::IsNullOrWhiteSpace($raw) -or -not (Test-AetherionFaultsEnabled)) { return @() }
     return @($raw -split ',' | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ -match '^(postgres|vm|quota|aks|agent|apim|grafana|aci)@[a-z0-9]+$' })
 }
 
@@ -123,6 +140,10 @@ function Test-AetherionRegionFacts {
     $label = Get-AetherionRegionLabel $region
     $failures = [Collections.Generic.List[string]]::new()
 
+    # Azure Policy "Allowed locations": a region outside an enforced list would be denied at deployment, so it is rejected up front.
+    foreach ($allowedList in @($ProviderFacts['policy'] | Where-Object { $null -ne $_ })) {
+        if (@($allowedList).Count -gt 0 -and $region -notin @($allowedList)) { $failures.Add("An Azure Policy on your subscription only allows: $((@($allowedList) | ForEach-Object { Get-AetherionRegionLabel $_ }) -join ', ').") }
+    }
     foreach ($pair in @(@('agent', 'The SRE Agent'), @('apim', 'API Management'), @('grafana', 'Managed Grafana'), @('aci', 'Container Instances'))) {
         if ($region -notin @($ProviderFacts[$pair[0]])) { $failures.Add("$($pair[1]) is not offered in $label.") }
     }
@@ -211,24 +232,99 @@ function Select-AetherionRegion {
 }
 
 # --- Deployment failures ----------------------------------------------------------------
-function Get-AetherionDeploymentFailureKind {
-    param([AllowEmptyString()][string]$Text)
-    $policy = 'RequestDisallowedByPolicy|PolicyViolation|AuthorizationFailed|LinkedAuthorizationFailed'
-    $definitive = 'SkuNotAvailable|SkuNotSupported|NotAvailableForSubscription|LocationNotAvailableForResourceType|LocationIsOfflineForProvisioning|RegionIsOffline|ProvisioningDisabled|InsufficientVCPUQuota|QuotaExceeded|SubscriptionIsOverQuotaForSku|ServerSkuNotSupported|UnsupportedLocation|is not available in location|not available in this region|We do not have sufficient capacity|should be in: \[\]'
-    $transient = 'AllocationFailed|ZonalAllocationFailed|OverconstrainedAllocationRequest|OverconstrainedZonalAllocationRequest'
-    # Evidence (Norway East, 1 Dec 2026): AKS reported AllocationFailed with "We do not have sufficient capacity for the
-    # requested VM size in this region", and PostgreSQL ParameterOutOfRange "The value of the 'Version' should be in: []".
-    # Both are definitive: waiting and retrying in the same region does not help.
-    # A policy error wins: moving region would not help.
-    if ($Text -match $policy) { return [pscustomobject]@{ Kind = 'Policy'; Code = $Matches[0] } }
-    if ($Text -match $definitive) { return [pscustomobject]@{ Kind = 'CapacityDefinitive'; Code = $Matches[0] } }
-    if ($Text -match $transient) { return [pscustomobject]@{ Kind = 'CapacityTransient'; Code = $Matches[0] } }
-    return [pscustomobject]@{ Kind = 'Other'; Code = '' }
+# The failure taxonomy (Get-AetherionFailureKind) lives in resilience-lib.ps1. Only the two Capacity kinds can
+# lead to relocation; policy, permission and connectivity problems never do.
+
+$script:AetherionInfraDeploymentPrefix = 'aetherion-infra-'
+
+# Infrastructure deployments of this environment that Azure is still working on. If Azure cannot be asked,
+# this throws: starting a second deployment because the answer is unknown is exactly what must not happen.
+function Get-AetherionActiveInfraDeployment {
+    param([Parameter(Mandatory)][string]$ResourceGroup, [Parameter(Mandatory)][string]$SubscriptionId)
+    $result = Invoke-AetherionAz -FaultPoint 'list' -Arguments @('deployment', 'group', 'list', '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId,
+        '--query', "[?starts_with(name, '$script:AetherionInfraDeploymentPrefix')].{name:name,state:properties.provisioningState,at:properties.timestamp}", '--output', 'json', '--only-show-errors')
+    if ($result.Exit -ne 0) {
+        if ($result.Error -match 'ResourceGroupNotFound|could not be found') { return @() }
+        if ($result.Kind -in 'Network', 'Throttle', 'TransientControlPlane') {
+            throw "AETHERION-NETWORK: Setup could not ask Azure whether an earlier deployment is still running ($($result.Kind)), so it did not start another one. $($result.Error)"
+        }
+        throw "Asking Azure whether an earlier deployment is still running failed ($($result.Kind)), so no new deployment was started: $($result.Error)"
+    }
+    if ([string]::IsNullOrWhiteSpace($result.Output)) { return @() }
+    $rows = @(($result.Output | ConvertFrom-Json))
+    return @($rows | Where-Object { $_.state -in 'Accepted', 'Running', 'Creating', 'Updating' } | Sort-Object at -Descending)
 }
 
-# Starts the infrastructure deployment and watches it. The first failed operation is classified at
-# once: a capacity failure cancels the deployment and stops the wait, instead of waiting for the
-# whole deployment to fail. Returns the outputs JSON.
+# Waits until Azure no longer reports a running infrastructure deployment (for example after a cancel).
+function Wait-AetherionInfraDeploymentIdle {
+    param([Parameter(Mandatory)][string]$ResourceGroup, [Parameter(Mandatory)][string]$SubscriptionId, [int]$TimeoutSeconds = 180)
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while (@(Get-AetherionActiveInfraDeployment -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId).Count -gt 0) {
+        if ((Get-Date) -gt $deadline) { return $false }
+        Start-Sleep -Seconds 5
+    }
+    return $true
+}
+
+# Starts the deployment without waiting. A connection error here is ambiguous (Azure may or may not have
+# received the request), so it is resolved by asking Azure for this exact deployment before any retry.
+function Start-AetherionInfraDeployment {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$ResourceGroup,
+        [Parameter(Mandatory)][string]$SubscriptionId,
+        [Parameter(Mandatory)][string]$TemplateFile,
+        [Parameter(Mandatory)][string[]]$Parameters,
+        [double]$OutageMinutes = (Get-AetherionOutageMinutes)
+    )
+    $outageStarted = $null
+    for ($try = 1; $true; $try++) {
+        $result = Invoke-AetherionAz -FaultPoint 'start' -NoRetry -Arguments (@('deployment', 'group', 'create', '--name', $Name, '--resource-group', $ResourceGroup,
+            '--subscription', $SubscriptionId, '--template-file', $TemplateFile, '--parameters') + $Parameters + @('--no-wait', '--only-show-errors'))
+        if ($result.Exit -eq 0) { return [pscustomobject]@{ Name = $Name; Attached = $false } }
+        $text = "$($result.Error) $($result.Output)".Trim()
+        $kind = Get-AetherionFailureKind $text
+        # Azure can reject the template at once (for example a SKU that does not exist in the region).
+        if ($kind.Kind -like 'Capacity*') { throw "AETHERION-CAPACITY[$($kind.Kind)]: $($kind.Code). Azure rejected the deployment in this region. $text" }
+        if ($kind.Kind -eq 'DeploymentConflict') {
+            $active = @(Get-AetherionActiveInfraDeployment -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId)
+            if ($active.Count -gt 0) { return [pscustomobject]@{ Name = $active[0].name; Attached = $true } }
+        }
+        if ($kind.Kind -notin 'Network', 'Throttle', 'TransientControlPlane', 'DeploymentConflict') { throw "Starting the infrastructure deployment failed ($($kind.Kind)): $text" }
+        if (-not $outageStarted) { $outageStarted = Get-Date }
+        # Ask Azure whether this deployment exists before deciding anything.
+        while ($true) {
+            $check = Invoke-AetherionAz -FaultPoint 'list' -Arguments @('deployment', 'group', 'show', '--name', $Name, '--resource-group', $ResourceGroup,
+                '--subscription', $SubscriptionId, '--query', 'properties.provisioningState', '--output', 'tsv', '--only-show-errors')
+            if ($check.Exit -eq 0) { return [pscustomobject]@{ Name = $Name; Attached = $true } }
+            if ($check.Error -match 'DeploymentNotFound|could not be found') { break }
+            if (((Get-Date) - $outageStarted).TotalMinutes -ge $OutageMinutes) {
+                throw "AETHERION-NETWORK: Setup could not confirm whether Azure received the deployment '$Name' within $OutageMinutes minutes, so it did not start another. Run the same command again."
+            }
+            Start-Sleep -Seconds (Get-AetherionBackoffSeconds -Attempt $try -Kind $check.Kind)
+        }
+        if ($try -ge 5 -or ((Get-Date) - $outageStarted).TotalMinutes -ge $OutageMinutes) { throw "AETHERION-NETWORK: Azure did not accept the deployment after $try tries ($($kind.Kind)): $text" }
+        Start-Sleep -Seconds (Get-AetherionBackoffSeconds -Attempt $try -Kind $kind.Kind)
+    }
+}
+
+# How long each resource took inside the deployment: the evidence for where provisioning time goes.
+function Get-AetherionDeploymentTimings {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$ResourceGroup, [Parameter(Mandatory)][string]$SubscriptionId)
+    $result = Invoke-AetherionAz -MaxAttempts 2 -FaultPoint 'ops' -Arguments @('deployment', 'operation', 'group', 'list', '--name', $Name, '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId,
+        '--query', '[?properties.targetResource != null].{t:properties.targetResource.resourceType,n:properties.targetResource.resourceName,d:properties.duration}', '--output', 'json', '--only-show-errors')
+    if ($result.Exit -ne 0 -or [string]::IsNullOrWhiteSpace($result.Output)) { return @() }
+    $rows = foreach ($row in @(($result.Output | ConvertFrom-Json))) {
+        if (-not $row.d) { continue }
+        try { [pscustomobject]@{ Type = $row.t; Name = $row.n; Seconds = [int][Xml.XmlConvert]::ToTimeSpan($row.d).TotalSeconds } } catch { continue }
+    }
+    return @($rows | Sort-Object Seconds -Descending)
+}
+
+# Starts the infrastructure deployment (or reconnects to the one Azure is already running) and watches it.
+# A capacity failure cancels the deployment and stops the wait at once. A failed poll is NOT a failed
+# deployment: connectivity problems are retried, and only a long outage stops the watching, with the
+# deployment left running in Azure. Returns the outputs JSON.
 function Invoke-AetherionInfraDeployment {
     param(
         [Parameter(Mandatory)][string]$Name,
@@ -237,43 +333,77 @@ function Invoke-AetherionInfraDeployment {
         [Parameter(Mandatory)][string]$TemplateFile,
         [Parameter(Mandatory)][string[]]$Parameters,
         [int]$PollSeconds = 20,
-        [int]$TimeoutMinutes = 90
+        [int]$TimeoutMinutes = 90,
+        [double]$OutageMinutes = (Get-AetherionOutageMinutes),
+        [scriptblock]$OnProgress
     )
-    # Azure can reject the template at once (for example a SKU that does not exist in the region):
-    # that arrives on stderr with a non-zero exit, and is classified like any later failure.
-    $startOutput = az deployment group create --name $Name --resource-group $ResourceGroup --subscription $SubscriptionId `
-        --template-file $TemplateFile --parameters @Parameters --no-wait --only-show-errors 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $startText = ($startOutput | ForEach-Object { "$_" }) -join ' '
-        $startKind = Get-AetherionDeploymentFailureKind $startText
-        if ($startKind.Kind -like 'Capacity*') { throw "AETHERION-CAPACITY[$($startKind.Kind)]: $($startKind.Code). Azure rejected the deployment in this region. $startText" }
-        throw "Starting the infrastructure deployment failed ($($startKind.Kind)): $startText"
+    $began = Get-Date
+    $active = @(Get-AetherionActiveInfraDeployment -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId)
+    if ($active.Count -gt 0) {
+        $Name = $active[0].name
+        $attached = $true
+        Write-Host "Azure is already running the deployment '$Name' for this environment. Reconnecting to it instead of starting another." -ForegroundColor Cyan
+        Write-AetherionProvisionLog 'deployment-reattached' @{ name = $Name; found = 'running' }
+    }
+    else {
+        $started = Start-AetherionInfraDeployment -Name $Name -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId -TemplateFile $TemplateFile -Parameters $Parameters -OutageMinutes $OutageMinutes
+        $Name = $started.Name
+        $attached = [bool]$started.Attached
+        Write-AetherionProvisionLog $(if ($attached) { 'deployment-reattached' } else { 'deployment-started' }) @{ name = $Name }
     }
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    $unreachableSince = $null
+    $misses = 0
     while ($true) {
-        $provisioningState = az deployment group show --name $Name --resource-group $ResourceGroup --subscription $SubscriptionId `
-            --query properties.provisioningState --output tsv --only-show-errors
-        Assert-AetherionCommand $LASTEXITCODE 'Reading the infrastructure deployment state'
-        $provisioningState = "$provisioningState".Trim()
-        $failedJson = az deployment operation group list --name $Name --resource-group $ResourceGroup --subscription $SubscriptionId `
-            --query "[?properties.provisioningState=='Failed'].properties.statusMessage" --only-show-errors --output json 2>$null
-        $failedText = if ($LASTEXITCODE -eq 0 -and $failedJson) { (($failedJson -join "`n") | ConvertFrom-Json | ConvertTo-Json -Depth 12 -Compress) } else { '' }
+        $poll = Invoke-AetherionAz -FaultPoint 'poll' -MaxAttempts 3 -Arguments @('deployment', 'group', 'show', '--name', $Name, '--resource-group', $ResourceGroup,
+            '--subscription', $SubscriptionId, '--query', 'properties.provisioningState', '--output', 'tsv', '--only-show-errors')
+        $justStarted = -not $attached -and ((Get-Date) - $began).TotalSeconds -lt 120
+        if ($poll.Exit -ne 0) {
+            $retryable = $poll.Kind -in 'Network', 'Throttle', 'TransientControlPlane' -or ($justStarted -and $poll.Error -match 'DeploymentNotFound')
+            if (-not $retryable) { throw "Reading the infrastructure deployment state failed ($($poll.Kind)): $($poll.Error)" }
+            $misses++
+            if (-not $unreachableSince) {
+                $unreachableSince = Get-Date
+                Write-Host "Lost contact with Azure. The deployment '$Name' keeps running there; setup keeps trying for up to $OutageMinutes minutes." -ForegroundColor Yellow
+                Write-AetherionProvisionLog 'poll-lost' @{ name = $Name; kind = $poll.Kind }
+            }
+            if (((Get-Date) - $unreachableSince).TotalMinutes -ge $OutageMinutes) {
+                Write-AetherionProvisionLog 'poll-gave-up' @{ name = $Name; minutes = $OutageMinutes }
+                throw "AETHERION-NETWORK: Lost contact with Azure for $OutageMinutes minutes. The deployment '$Name' may still be running in Azure and no second one was started. Run the same command again to reconnect to it."
+            }
+            Start-Sleep -Seconds (Get-AetherionBackoffSeconds -Attempt $misses -Kind $poll.Kind)
+            continue
+        }
+        if ($unreachableSince) {
+            Write-Host 'Azure answered again; continuing to watch the deployment.' -ForegroundColor Green
+            Write-AetherionProvisionLog 'poll-recovered' @{ name = $Name; seconds = [int]((Get-Date) - $unreachableSince).TotalSeconds }
+            $unreachableSince = $null; $misses = 0
+        }
+        $provisioningState = "$($poll.Output)".Trim()
+        $ops = Invoke-AetherionAz -MaxAttempts 2 -FaultPoint 'ops' -Arguments @('deployment', 'operation', 'group', 'list', '--name', $Name, '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId,
+            '--query', "[?properties.provisioningState=='Failed'].properties.statusMessage", '--only-show-errors', '--output', 'json')
+        $failedText = if ($ops.Exit -eq 0 -and $ops.Output) { ($ops.Output | ConvertFrom-Json | ConvertTo-Json -Depth 12 -Compress) } else { '' }
         if ($failedText -and $failedText -ne '[]') {
-            $kind = Get-AetherionDeploymentFailureKind $failedText
+            $kind = Get-AetherionFailureKind $failedText
             if ($kind.Kind -like 'Capacity*') {
-                az deployment group cancel --name $Name --resource-group $ResourceGroup --subscription $SubscriptionId --only-show-errors 2>$null | Out-Null
+                $null = Invoke-AetherionAz -MaxAttempts 2 -Arguments @('deployment', 'group', 'cancel', '--name', $Name, '--resource-group', $ResourceGroup, '--subscription', $SubscriptionId, '--only-show-errors')
                 throw "AETHERION-CAPACITY[$($kind.Kind)]: $($kind.Code). Azure cannot provide a resource in this region. $failedText"
             }
             if ($provisioningState -in 'Failed', 'Canceled') { throw "Infrastructure deployment failed ($($kind.Kind)): $failedText" }
         }
         if ($provisioningState -eq 'Succeeded') {
-            $outputs = az deployment group show --name $Name --resource-group $ResourceGroup --subscription $SubscriptionId `
-                --query properties.outputs --output json --only-show-errors
-            Assert-AetherionCommand $LASTEXITCODE 'Reading the infrastructure outputs'
-            return $outputs
+            $outputs = Invoke-AetherionAz -FaultPoint 'poll' -MaxAttempts 3 -Arguments @('deployment', 'group', 'show', '--name', $Name, '--resource-group', $ResourceGroup,
+                '--subscription', $SubscriptionId, '--query', 'properties.outputs', '--output', 'json', '--only-show-errors')
+            if ($outputs.Exit -ne 0) {
+                if ($outputs.Kind -in 'Network', 'Throttle', 'TransientControlPlane') { $misses++; $unreachableSince = if ($unreachableSince) { $unreachableSince } else { Get-Date }; Start-Sleep -Seconds (Get-AetherionBackoffSeconds -Attempt $misses -Kind $outputs.Kind); continue }
+                throw "Reading the infrastructure outputs failed ($($outputs.Kind)): $($outputs.Error)"
+            }
+            $script:AetherionLastDeploymentName = $Name
+            return $outputs.Output
         }
         if ($provisioningState -in 'Failed', 'Canceled') { throw "Infrastructure deployment $provisioningState. $failedText" }
         if ((Get-Date) -gt $deadline) { throw "Infrastructure deployment did not finish within $TimeoutMinutes minutes." }
+        if ($OnProgress) { & $OnProgress $Name $provisioningState }
         Start-Sleep -Seconds $PollSeconds
     }
 }
@@ -290,7 +420,7 @@ function Write-AetherionProvisionLog {
 # Only groups this run created are ever candidates: tagged aetherionEdition=nanohack, and the main
 # group also carries this run's id. An environment already marked ready is never relocated.
 function Get-AetherionRelocationPlan {
-    param([Parameter(Mandatory)][pscustomobject]$State, [Parameter(Mandatory)][string]$SubscriptionId)
+    param([Parameter(Mandatory)][pscustomobject]$State, [Parameter(Mandatory)][string]$SubscriptionId, [string]$FailedRegion = '')
     if ($State.provisioningStatus -eq 'ready') { throw 'Refusing to relocate an environment that is already ready.' }
     if ($State.edition -ne 'nanohack') { throw 'Refusing to relocate: the local state is not a NanoHack environment.' }
     if (-not $State.resourceGroup -or -not $State.provisionRunId) { throw 'Refusing to relocate: the state does not record which run created the environment.' }
@@ -301,24 +431,32 @@ function Get-AetherionRelocationPlan {
         $group = Invoke-AetherionAzJson -Arguments @('group', 'show', '--name', $name, '--subscription', $SubscriptionId) -Operation "Reading resource group $name"
         if ($group.tags.aetherionEdition -ne 'nanohack') { throw "Refusing to delete '$name': it is not tagged aetherionEdition=nanohack, so this setup did not create it." }
         if ($name -eq $State.resourceGroup -and $group.tags.aetherionRunId -ne $State.provisionRunId) { throw "Refusing to delete '$name': it was not created by this provisioning run." }
+        # The paired load-generator group carries the run id too; an older one without it is accepted by its exact paired name.
+        if ($name -ne $State.resourceGroup -and $group.tags.aetherionRunId -and $group.tags.aetherionRunId -ne $State.provisionRunId) { throw "Refusing to delete '$name': it belongs to a different provisioning run." }
         $resources = Invoke-AetherionAzJson -Arguments @('resource', 'list', '--resource-group', $name, '--subscription', $SubscriptionId) -Operation "Listing resources in $name"
-        $groups.Add([pscustomobject]@{ Name = $name; Location = $group.location; Resources = @(@($resources) | ForEach-Object { "$($_.type) $($_.name)" }) })
+        # Groups Azure manages on behalf of resources in this group (the AKS node group, the Azure Monitor workspace group) go with their owner.
+        $managed = @()
+        try {
+            $all = Invoke-AetherionAzJson -Arguments @('group', 'list', '--subscription', $SubscriptionId, '--query', '[?managedBy!=null].{name:name,managedBy:managedBy}') -Operation 'Listing groups managed on behalf of this environment'
+            $managed = @(@($all) | Where-Object { $_.managedBy -match "/resourceGroups/$([regex]::Escape($name))/" } | ForEach-Object { $_.name })
+        }
+        catch { Write-Verbose "Managed groups could not be listed: $($_.Exception.Message)" }
+        $groups.Add([pscustomobject]@{ Name = $name; Location = $group.location; Resources = @(@($resources) | ForEach-Object { "$($_.type) $($_.name)" }); ManagedGroups = $managed })
     }
-    return [pscustomobject]@{ Groups = $groups.ToArray() }
+    # A deleted API Management name stays reserved until purged: only this environment's own is ever purged.
+    $softDeleted = @()
+    if ($groups.Count -gt 0 -and $FailedRegion) {
+        try {
+            $deleted = Invoke-AetherionAzJson -Arguments @('apim', 'deletedservice', 'list', '--subscription', $SubscriptionId) -Operation 'Checking soft-deleted API Management services'
+            $main = $State.resourceGroup
+            $softDeleted = @(@($deleted) | Where-Object { $_.serviceId -and $_.serviceId -match "/resourceGroups/$([regex]::Escape($main))/" -and (ConvertTo-AetherionRegionName $_.location) -eq $FailedRegion } | ForEach-Object { $_.name })
+        }
+        catch { Write-Verbose "Soft-deleted services could not be listed: $($_.Exception.Message)" }
+    }
+    return [pscustomobject]@{ Groups = $groups.ToArray(); SoftDeletedApim = $softDeleted }
 }
 
-function Wait-AetherionGroupGone {
-    param([string]$Name, [string]$SubscriptionId, [int]$TimeoutMinutes = 45)
-    $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
-    while ($true) {
-        $exists = Invoke-AetherionAzJson -Arguments @('group', 'exists', '--name', $Name, '--subscription', $SubscriptionId) -Operation "Checking whether $Name is gone"
-        if (-not $exists) { return }
-        if ((Get-Date) -gt $deadline) { throw "Deleting '$Name' has not finished within $TimeoutMinutes minutes. Nothing else was changed. Tell your facilitator." }
-        Start-Sleep -Seconds 20
-    }
-}
-
-# Returns $true when the attempt was removed and the state set aside, $false when a person declined.
+# Returns $true when a person confirmed, Azure was asked to delete the attempt and the state was set aside; $false when declined.
 function Invoke-AetherionRelocationCleanup {
     param(
         [Parameter(Mandatory)][pscustomobject]$State,
@@ -326,20 +464,22 @@ function Invoke-AetherionRelocationCleanup {
         [Parameter(Mandatory)][string]$FailedRegion,
         [string]$Reason = '',
         [string]$StatePath = (Join-Path $PSScriptRoot '.env.aetherion.json'),
-        [int]$TimeoutMinutes = 45
+        [string]$PendingPath = (Get-AetherionPendingCleanupPath)
     )
-    $plan = Get-AetherionRelocationPlan -State $State -SubscriptionId $SubscriptionId
+    $plan = Get-AetherionRelocationPlan -State $State -SubscriptionId $SubscriptionId -FailedRegion $FailedRegion
     $label = Get-AetherionRegionLabel $FailedRegion
     Write-Host ''
     Write-Host "Setup could not finish in $label." -ForegroundColor Yellow
     if ($Reason) { Write-Host "  Reason: $Reason" -ForegroundColor Gray }
-    Write-Host 'To continue, setup must delete this failed attempt and start again in another EU region.' -ForegroundColor Yellow
+    Write-Host 'To continue, setup deletes this failed attempt (Azure does that in the background) and starts again in another EU region, in a new resource group.' -ForegroundColor Yellow
     if ($plan.Groups.Count -eq 0) { Write-Host '  Nothing exists in Azure yet, so nothing needs deleting.' -ForegroundColor Gray }
     foreach ($group in $plan.Groups) {
         Write-Host "  Will delete resource group '$($group.Name)' ($($group.Resources.Count) resources)" -ForegroundColor Yellow
         foreach ($resource in ($group.Resources | Select-Object -First 12)) { Write-Host "    $resource" -ForegroundColor DarkGray }
         if ($group.Resources.Count -gt 12) { Write-Host "    ... and $($group.Resources.Count - 12) more" -ForegroundColor DarkGray }
+        if ($group.ManagedGroups.Count -gt 0) { Write-Host "    Azure also removes the group(s) it manages for these resources: $($group.ManagedGroups -join ', ')" -ForegroundColor DarkGray }
     }
+    if ($plan.SoftDeletedApim.Count -gt 0) { Write-Host "  Will purge the soft-deleted API Management name(s) this attempt reserved: $($plan.SoftDeletedApim -join ', ')" -ForegroundColor Yellow }
     Write-Host '  Setup never deletes anything else. Ask your facilitator if you are unsure.' -ForegroundColor Gray
     $main = $State.resourceGroup
     try { $typed = Read-Host "Type the resource group name ($main) to delete it and continue, or press Enter to stop" }
@@ -350,24 +490,88 @@ function Invoke-AetherionRelocationCleanup {
         return $false
     }
     Write-AetherionProvisionLog 'relocation-confirmed' @{ region = $FailedRegion; groups = @($plan.Groups.Name) }
+    # Deleting a failed attempt takes a long time (up to ~17 minutes) and is Azure's work, not ours: it is started
+    # now and the rebuild starts at once in a NEW resource group, so the attendee does not wait for it. What was
+    # started is recorded so that the end of the run (or any later run) can confirm it finished and purge the
+    # soft-deleted API Management name this attempt reserved.
+    $pendingEntries = [Collections.Generic.List[object]]::new()
     foreach ($group in $plan.Groups) {
-        Write-Host "Deleting '$($group.Name)'..." -ForegroundColor Cyan
+        Write-Host "Asking Azure to delete '$($group.Name)' in the background..." -ForegroundColor Cyan
         az group delete --name $group.Name --subscription $SubscriptionId --yes --no-wait --only-show-errors | Out-Null
         Assert-AetherionCommand $LASTEXITCODE "Deleting resource group $($group.Name)"
+        $pendingEntries.Add([pscustomobject]@{ group = $group.Name; mainGroup = $main; region = $FailedRegion; runId = $State.provisionRunId; subscription = $SubscriptionId; startedUtc = [DateTime]::UtcNow.ToString('o') })
     }
-    foreach ($group in $plan.Groups) { Wait-AetherionGroupGone -Name $group.Name -SubscriptionId $SubscriptionId -TimeoutMinutes $TimeoutMinutes }
-    # A deleted API Management name stays reserved until purged: purge only this environment's own.
-    $deleted = Invoke-AetherionAzJson -Arguments @('apim', 'deletedservice', 'list', '--subscription', $SubscriptionId) -Operation 'Checking soft-deleted API Management services'
-    foreach ($service in @(@($deleted) | Where-Object { $_.serviceId -and $_.serviceId -match "/resourceGroups/$([regex]::Escape($main))/" -and (ConvertTo-AetherionRegionName $_.location) -eq $FailedRegion })) {
-        Write-Host "Purging this attempt's soft-deleted API Management '$($service.name)'..." -ForegroundColor Cyan
-        az apim deletedservice purge --service-name $service.name --location $service.location --subscription $SubscriptionId --only-show-errors | Out-Null
-        Assert-AetherionCommand $LASTEXITCODE "Purging API Management $($service.name)"
-    }
+    Add-AetherionPendingCleanup -Entries $pendingEntries.ToArray() -Path $PendingPath
     if (Test-Path -LiteralPath $StatePath) {
         $aside = "$StatePath.failed-$FailedRegion-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))"
         Move-Item -LiteralPath $StatePath -Destination $aside -Force
         Write-Host "The old local state was kept as $(Split-Path $aside -Leaf). It holds credentials: do not share it." -ForegroundColor Gray
     }
-    Write-AetherionProvisionLog 'relocation-cleaned' @{ region = $FailedRegion }
+    Write-AetherionProvisionLog 'relocation-cleanup-started' @{ region = $FailedRegion }
     return $true
+}
+
+# --- Pending cleanup of failed attempts -------------------------------------------------------------
+function Get-AetherionPendingCleanupPath {
+    if ($env:AETHERION_PENDING_CLEANUP) { return $env:AETHERION_PENDING_CLEANUP }
+    return (Join-Path $PSScriptRoot '.relocation-pending.json')
+}
+
+function Read-AetherionPendingCleanup {
+    param([string]$Path = (Get-AetherionPendingCleanupPath))
+    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    try { return @((Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json)) } catch { return @() }
+}
+
+function Add-AetherionPendingCleanup {
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Entries, [string]$Path = (Get-AetherionPendingCleanupPath))
+    if (@($Entries).Count -eq 0) { return }
+    $all = @(Read-AetherionPendingCleanup -Path $Path) + @($Entries)
+    Set-Content -LiteralPath $Path -Value (ConvertTo-Json -InputObject @($all) -Depth 4) -Encoding utf8
+}
+
+# The new environment gets its own name, so its names cannot collide with the attempt Azure is still deleting.
+function Get-AetherionRelocatedGroupName {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][int]$Count)
+    return "$($Name -replace '-r\d+$', '')-r$Count"
+}
+
+# Confirms that Azure finished removing earlier failed attempts and purges the soft-deleted API Management name
+# each one reserved. Only groups recorded when a person confirmed the deletion are ever looked at.
+function Complete-AetherionPendingCleanup {
+    param(
+        [Parameter(Mandatory)][string]$SubscriptionId,
+        [double]$WaitMinutes = 0,
+        [string]$Path = (Get-AetherionPendingCleanupPath),
+        [int]$PollSeconds = 20
+    )
+    $entries = @(Read-AetherionPendingCleanup -Path $Path | Where-Object { $_.subscription -eq $SubscriptionId })
+    $others = @(Read-AetherionPendingCleanup -Path $Path | Where-Object { $_.subscription -ne $SubscriptionId })
+    if ($entries.Count -eq 0) { return [pscustomobject]@{ Completed = @(); Remaining = @() } }
+    $deadline = (Get-Date).AddMinutes($WaitMinutes)
+    $remaining = [Collections.Generic.List[object]]::new()
+    $completed = [Collections.Generic.List[string]]::new()
+    foreach ($entry in $entries) {
+        while ($true) {
+            $exists = Invoke-AetherionAzJson -Arguments @('group', 'exists', '--name', $entry.group, '--subscription', $SubscriptionId) -Operation "Checking whether $($entry.group) is gone"
+            if (-not $exists) { break }
+            if ((Get-Date) -ge $deadline) { break }
+            Start-Sleep -Seconds $PollSeconds
+        }
+        if ($exists) { $remaining.Add($entry); continue }
+        if ($entry.group -eq $entry.mainGroup) {
+            $deleted = Invoke-AetherionAzJson -Arguments @('apim', 'deletedservice', 'list', '--subscription', $SubscriptionId) -Operation 'Checking soft-deleted API Management services'
+            foreach ($service in @(@($deleted) | Where-Object { $_.serviceId -and $_.serviceId -match "/resourceGroups/$([regex]::Escape($entry.mainGroup))/" -and (ConvertTo-AetherionRegionName $_.location) -eq $entry.region })) {
+                Write-Host "Purging the soft-deleted API Management '$($service.name)' that the failed attempt reserved..." -ForegroundColor Cyan
+                az apim deletedservice purge --service-name $service.name --location $service.location --subscription $SubscriptionId --only-show-errors | Out-Null
+                Assert-AetherionCommand $LASTEXITCODE "Purging API Management $($service.name)"
+            }
+        }
+        $completed.Add($entry.group)
+        Write-AetherionProvisionLog 'relocation-cleaned' @{ group = $entry.group; region = $entry.region }
+    }
+    $left = @($others) + @($remaining)
+    if ($left.Count -eq 0) { Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue }
+    else { Set-Content -LiteralPath $Path -Value (ConvertTo-Json -InputObject @($left) -Depth 4) -Encoding utf8 }
+    return [pscustomobject]@{ Completed = $completed.ToArray(); Remaining = $remaining.ToArray() }
 }

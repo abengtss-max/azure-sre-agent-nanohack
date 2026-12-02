@@ -19,8 +19,8 @@ if (-not @($extensions | Where-Object { $_.name -eq 'amg' }).Count) {
 Write-Host 'Locating the Managed Grafana Azure Monitor datasource...' -ForegroundColor Cyan
 $dsUid = ''
 # A newly created Managed Grafana answers 401 until the deployer's Grafana Admin role has propagated
-# (seen on 2 Dec 2026: more than 50 seconds in one of two fresh builds), so wait up to about three minutes.
-$grafanaAttempts = 18
+# (seen on 2 Dec 2026: from 50 seconds up to 3 min 49 s in fresh builds), so wait up to about six minutes.
+$grafanaAttempts = 36
 for ($attempt = 1; $attempt -le $grafanaAttempts; $attempt++) {
     $sources = az grafana data-source list --name $grafanaName --resource-group $rg --subscription $account.id --only-show-errors -o json 2>$null
     if ($LASTEXITCODE -eq 0 -and $sources) {

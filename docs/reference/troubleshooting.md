@@ -12,12 +12,32 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 ??? question "Setup says it couldn't finish in a region"
     **Why:** Azure can't supply a resource in that region right now. Setup picks another EU region before it builds, and only asks you when something is already built.
 
-    **Fix:** read what it will delete. Type your resource group name to continue, or press Enter to stop. To continue later, run `.\scripts\provision-environment.ps1 -SubscriptionId "<id>" -Relocate`. Then use the region setup prints when you create your agent.
+    **Fix:** read what it will delete. Type your resource group name to continue, or press Enter to stop. Azure deletes the failed attempt in the background while setup builds again in a new resource group (for example `rg-aetherion-r1`). To continue later, run `.\scripts\provision-environment.ps1 -SubscriptionId "<id>" -Relocate`. Then use the region and resource group setup prints.
+
+??? question "Setup says it lost contact with Azure"
+    **Why:** your connection dropped or Azure was slow. Nothing was deleted, and anything Azure had already started keeps running.
+
+    **Fix:** run the same command again. Setup reconnects to what is running; it never starts a second copy.
+
+??? question "Setup says a policy or permission blocked it"
+    **Why:** your subscription has a rule (for example allowed locations) or you lack a role. Another region would not help, so setup does not move.
+
+    **Fix:** tell your facilitator which rule or role it names, then run the same command again.
+
+??? question "Setup says your environment is already provisioned"
+    **Why:** you ran it again after it finished. It checks health instead of building again, so nothing is changed.
+
+    **Fix:** none needed. To force a full pass, add `-Reconcile`.
 
 ??? question "Setup can't find the image release file, or images won't pull"
     **Why:** setup uses the release file your facilitator provides.
 
     **Fix:** get `release-images.json` from your facilitator and run setup again. For a pod that won’t start, run `kubectl describe pod <name> -n aetherion`.
+
+??? question "Setup waits a long time for telemetry"
+    **Why:** a brand-new Application Insights can take 5 to 25 minutes to show its first data. This is Azure, not your setup. A group name that was deleted and rebuilt within 14 days can be slower.
+
+    **Fix:** keep waiting; setup allows up to 20 minutes. If it fails, run the same command again. For a deleted-and-rebuilt group, use a new name with `-ResourceGroup`.
 
 ??? question "HTTPS or Grafana isn't ready after setup"
     **Fix:** fix the error the script printed, then run `.\scripts\04-validate.ps1`. The HTTP link is for diagnosis only.

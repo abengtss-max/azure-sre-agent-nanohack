@@ -69,6 +69,9 @@ param kubernetesVersion string = ''
 ])
 param apimSkuName string = 'Consumption'
 
+@description('Apply the Query Store settings inside this deployment. The provisioning scripts set false and apply them in the background right after the deployment, because the server takes them one at a time (about 2.5 minutes on the critical path).')
+param configurePgInTemplate bool = true
+
 var suffix = uniqueString(resourceGroup().id)
 var acrName = toLower('${namePrefix}acr${suffix}')
 var aksName = '${namePrefix}-aks'
@@ -216,7 +219,7 @@ resource pgFirewallAzure 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRule
 // which is the next thing an SRE reaches for after seeing the server saturated.
 // Chained on the firewall rule and on each other: the server rejects concurrent
 // configuration writes.
-resource pgQueryStore 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-08-01' = {
+resource pgQueryStore 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-08-01' = if (configurePgInTemplate) {
   parent: pg
   name: 'pg_qs.query_capture_mode'
   properties: {
@@ -226,7 +229,7 @@ resource pgQueryStore 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@
   dependsOn: [pgFirewallAzure]
 }
 
-resource pgWaitSampling 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-08-01' = {
+resource pgWaitSampling 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-08-01' = if (configurePgInTemplate) {
   parent: pg
   name: 'pgms_wait_sampling.query_capture_mode'
   properties: {

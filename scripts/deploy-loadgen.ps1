@@ -69,7 +69,10 @@ if ((Invoke-AetherionAzJson -Arguments @('group', 'exists', '--name', $LoadGenRe
 } else {
     Write-Host "Creating load-gen resource group '$LoadGenResourceGroup'..." -ForegroundColor Cyan
 }
-az group create --name $LoadGenResourceGroup --location $Location --subscription $subscription --tags aetherionEdition=nanohack --only-show-errors | Out-Null
+# The run id ties this group to the environment's provisioning run, so relocation cleanup can prove ownership.
+$loadGenTags = @('aetherionEdition=nanohack')
+if ($state.provisionRunId) { $loadGenTags += "aetherionRunId=$($state.provisionRunId)" }
+az group create --name $LoadGenResourceGroup --location $Location --subscription $subscription --tags @loadGenTags --only-show-errors | Out-Null
 Assert-AetherionCommand $LASTEXITCODE 'Reconciling the load-generator group'
 
 # --- Carry the k6 script into the container via an ACI secret volume ---------

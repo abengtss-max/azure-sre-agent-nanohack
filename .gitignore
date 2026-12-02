@@ -32,3 +32,5 @@ publish/overlays/infra/main.json
 
 # Fleet provisioning output (state files with secrets, az config copies)
 edition/out/
+
+scripts/.relocation-pending.json
