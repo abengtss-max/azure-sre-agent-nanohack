@@ -18,13 +18,19 @@ if (-not @($extensions | Where-Object { $_.name -eq 'amg' }).Count) {
 
 Write-Host 'Locating the Managed Grafana Azure Monitor datasource...' -ForegroundColor Cyan
 $dsUid = ''
-for ($attempt = 1; $attempt -le 5; $attempt++) {
-    $sources = az grafana data-source list --name $grafanaName --resource-group $rg --subscription $account.id --only-show-errors -o json
+# A newly created Managed Grafana answers 401 until the deployer's Grafana Admin role has propagated
+# (seen on 2 Dec 2026: more than 50 seconds in one of two fresh builds), so wait up to about three minutes.
+$grafanaAttempts = 18
+for ($attempt = 1; $attempt -le $grafanaAttempts; $attempt++) {
+    $sources = az grafana data-source list --name $grafanaName --resource-group $rg --subscription $account.id --only-show-errors -o json 2>$null
     if ($LASTEXITCODE -eq 0 -and $sources) {
         $azureMonitor = ($sources -join "`n" | ConvertFrom-Json) | Where-Object { $_.type -eq 'grafana-azure-monitor-datasource' } | Select-Object -First 1
         if ($azureMonitor.uid) { $dsUid = $azureMonitor.uid; break }
     }
-    if ($attempt -lt 5) { Start-Sleep -Seconds 10 }
+    if ($attempt -lt $grafanaAttempts) {
+        Write-Host "  Grafana access is still becoming active (attempt $attempt/$grafanaAttempts). Waiting 10 seconds..." -ForegroundColor Gray
+        Start-Sleep -Seconds 10
+    }
 }
 if (-not $dsUid) { throw 'The required Azure Monitor datasource is not available. Check Grafana permissions and rerun provisioning.' }
 $dashboard = ConvertTo-AetherionDashboard -State $state -DataSourceUid $dsUid -TenantId $account.tenantId

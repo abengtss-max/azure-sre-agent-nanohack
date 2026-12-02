@@ -9,6 +9,11 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** check `az account show` shows your subscription. Ask your facilitator about access, policy or quota.
 
+??? question "Setup says it couldn't finish in a region"
+    **Why:** Azure can't supply a resource in that region right now. Setup picks another EU region before it builds, and only asks you when something is already built.
+
+    **Fix:** read what it will delete. Type your resource group name to continue, or press Enter to stop. To continue later, run `.\scripts\provision-environment.ps1 -SubscriptionId "<id>" -Relocate`. Then use the region setup prints when you create your agent.
+
 ??? question "Setup can't find the image release file, or images won't pull"
     **Why:** setup uses the release file your facilitator provides.
 

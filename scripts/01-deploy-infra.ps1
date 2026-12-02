@@ -17,6 +17,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'environment-lib.ps1')
+. (Join-Path $PSScriptRoot 'region-lib.ps1')
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $bicep = Join-Path $repoRoot 'infra\main.bicep'
 $account = Invoke-AetherionAzJson -Arguments @('account', 'show') -Operation 'Reading the selected subscription'
@@ -70,7 +71,10 @@ foreach ($entry in @{
 Save-AetherionState $state
 
 Write-Host "Reconciling resource group '$ResourceGroup' in $Location..." -ForegroundColor Cyan
-az group create --name $ResourceGroup --location $Location --subscription $SubscriptionId --tags aetherionEdition=nanohack --only-show-errors | Out-Null
+# The run id marks this group as created by this provisioning run; relocation only ever deletes such groups.
+$groupTags = @('aetherionEdition=nanohack')
+if ($state.provisionRunId) { $groupTags += "aetherionRunId=$($state.provisionRunId)" }
+az group create --name $ResourceGroup --location $Location --subscription $SubscriptionId --tags @groupTags --only-show-errors | Out-Null
 Assert-AetherionCommand $LASTEXITCODE 'Creating the environment resource group'
 
 if ($state.apimName) {
@@ -95,20 +99,34 @@ $alertName = if ($state.incidentAlertName) { $state.incidentAlertName } else { '
 $deploymentName = "aetherion-infra-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))"
 Write-Host 'Deploying infrastructure...' -ForegroundColor Cyan
 $outputsJson = $null
+$deployParameters = @(
+    "namePrefix=$NamePrefix", "location=$Location", "pgAdminPassword=$pgPassword", "deployerObjectId=$deployerObjectId",
+    "deployerPrincipalType=$principalType", "aksNodeCount=$AksNodeCount", "aksNodeVmSize=$AksNodeVmSize", "kubernetesVersion=$aksVersion",
+    "apimSkuName=$ApimSkuName", "pgSkuName=$PgSkuName", "pgSkuTier=$PgSkuTier", "createRegistry=$($CreateRegistry.ToString().ToLowerInvariant())",
+    "useAzureMonitorDashboard=$($UseAzureMonitorDashboard.IsPresent.ToString().ToLowerInvariant())", "incidentAlertName=$alertName",
+    "applicationImage=$($state.applicationImage)", "redisImage=$($state.redisImage)",
+    "databaseImage=$($state.databaseImage)", "loadGeneratorImage=$($state.loadGeneratorImage)"
+)
+# The deployment is watched: a capacity failure stops the wait at once (no retry in a region that
+# cannot supply the resource) so provision-environment.ps1 can offer to relocate.
 for ($attempt = 1; $attempt -le 2; $attempt++) {
-    $outputsJson = az deployment group create --name $deploymentName --resource-group $ResourceGroup --subscription $SubscriptionId `
-        --template-file $bicep --parameters `
-        namePrefix=$NamePrefix location=$Location pgAdminPassword=$pgPassword deployerObjectId=$deployerObjectId `
-        deployerPrincipalType=$principalType aksNodeCount=$AksNodeCount aksNodeVmSize=$AksNodeVmSize kubernetesVersion=$aksVersion `
-        apimSkuName=$ApimSkuName pgSkuName=$PgSkuName pgSkuTier=$PgSkuTier createRegistry=$($CreateRegistry.ToString().ToLowerInvariant()) `
-        useAzureMonitorDashboard=$($UseAzureMonitorDashboard.IsPresent.ToString().ToLowerInvariant()) incidentAlertName=$alertName `
-        "applicationImage=$($state.applicationImage)" "redisImage=$($state.redisImage)" `
-        "databaseImage=$($state.databaseImage)" "loadGeneratorImage=$($state.loadGeneratorImage)" `
-        --query properties.outputs --only-show-errors --output json
-    if ($LASTEXITCODE -eq 0) { break }
-    if ($attempt -eq 2) { throw 'Infrastructure deployment failed twice. Review the error above; no ready result is recorded. Soft-deleted names without saved ownership require facilitator review.' }
-    Write-Warning 'Deployment failed; reconciling the same environment once more in 20 seconds.'
-    Start-Sleep -Seconds 20
+    try {
+        $outputsJson = Invoke-AetherionInfraDeployment -Name $deploymentName -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId `
+            -TemplateFile $bicep -Parameters $deployParameters
+        break
+    }
+    catch {
+        $message = $_.Exception.Message
+        if ($message -match 'AETHERION-CAPACITY\[CapacityDefinitive\]') { throw }
+        if ($attempt -eq 2) {
+            if ($message -match 'AETHERION-CAPACITY\[') { throw }
+            Write-Host $message -ForegroundColor Red
+            throw 'Infrastructure deployment failed twice. Review the error above; no ready result is recorded. Soft-deleted names without saved ownership require facilitator review.'
+        }
+        Write-Host $message -ForegroundColor Red
+        Write-Warning 'Deployment failed; reconciling the same environment once more in 20 seconds.'
+        Start-Sleep -Seconds 20
+    }
 }
 if ([string]::IsNullOrWhiteSpace(($outputsJson -join "`n"))) { throw 'Deployment returned no infrastructure outputs.' }
 $outputs = ($outputsJson -join "`n") | ConvertFrom-Json

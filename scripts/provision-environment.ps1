@@ -31,7 +31,13 @@ param(
     [switch]$SkipProviders,
     [switch]$SkipValidate,
     [switch]$NoBanner,
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    # Delete a failed attempt (after you confirm) and start again in another EU region.
+    [switch]$Relocate,
+    # Rehearsal only: start in -Location without the capacity checks, to see a real regional failure.
+    [switch]$RehearseRegionFailure,
+    [ValidateRange(0, 2)][int]$RelocationCount = 0,
+    [string[]]$AvoidRegion = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,6 +45,8 @@ $start = Get-Date
 $here = $PSScriptRoot
 . (Join-Path $here 'environment-lib.ps1')
 . (Join-Path $here 'preflight-lib.ps1')
+. (Join-Path $here 'region-lib.ps1')
+$script:BoundParameters = @{} + $PSBoundParameters
 $existing = Read-AetherionState -AllowMissing
 if ($existing) {
     if ($SubscriptionId -and $SubscriptionId -ne (Get-AetherionStateSubscriptionId $existing)) {
@@ -60,7 +68,18 @@ if ($UseAzureMonitorDashboard -and -not $PortalDatasourceUid) {
     throw 'The Portal dashboard pilot needs -PortalDatasourceUid from an actual Portal dashboard export. Do not guess it; the normal Managed Grafana path remains supported.'
 }
 
+$script:stepLog = [Collections.Generic.List[object]]::new()
+$script:stepName = $null
+$script:stepStart = Get-Date
+function Close-Step {
+    if ($script:stepName) { $script:stepLog.Add([pscustomobject]@{ Step = $script:stepName; Seconds = [int]((Get-Date) - $script:stepStart).TotalSeconds }) }
+    $script:stepName = $null
+}
+
 function Write-Step($n, $total, $text) {
+    Close-Step
+    $script:stepName = $text
+    $script:stepStart = Get-Date
     Write-Host ""
     Write-Host "==================================================================" -ForegroundColor Cyan
     Write-Host " STEP $n/$total  $text" -ForegroundColor Cyan
@@ -125,6 +144,61 @@ if ($existing.pgServerName -and (-not $existing.pgSkuName -or -not $existing.pgS
     if (-not $PSBoundParameters.ContainsKey('PgSkuTier')) { $PgSkuTier = $server.sku.tier }
 }
 Write-Host "Subscription   : $($account.name) ($($account.id))" -ForegroundColor Gray
+
+# Deletes a failed attempt after the person confirms, picks the next EU region that really has capacity,
+# and starts the whole provisioning again there. Returns $false when nothing was changed.
+function Invoke-Relocation {
+    param([Parameter(Mandatory)][pscustomobject]$State, [Parameter(Mandatory)][string]$FailedRegion, [string]$Reason = '')
+    if ($RelocationCount -ge $script:AetherionMaxRelocations) {
+        Write-Host "Setup already moved your environment $RelocationCount times. Tell your facilitator." -ForegroundColor Yellow
+        return $false
+    }
+    $avoid = @($AvoidRegion) + $FailedRegion | Select-Object -Unique
+    $removed = Invoke-AetherionRelocationCleanup -State $State -SubscriptionId $SubscriptionId -FailedRegion $FailedRegion -Reason $Reason
+    if (-not $removed) { return $false }
+    Write-Host 'Choosing the next region...' -ForegroundColor Cyan
+    $choice = Select-AetherionRegion -SubscriptionId $SubscriptionId -Exclude $avoid -AksNodeCount $AksNodeCount -AksNodeVmSize $AksNodeVmSize `
+        -PgSkuName $PgSkuName -PgSkuTier $PgSkuTier -KubernetesVersion $KubernetesVersion
+    Write-AetherionProvisionLog 'relocating' @{ from = $FailedRegion; to = $choice.Region; count = $RelocationCount + 1 }
+    Write-Host "Starting again in $($choice.Label)..." -ForegroundColor Cyan
+    $forward = @{}
+    foreach ($key in $script:BoundParameters.Keys) {
+        if ($key -notin 'Relocate', 'Location', 'RelocationCount', 'AvoidRegion', 'RehearseRegionFailure') { $forward[$key] = $script:BoundParameters[$key] }
+    }
+    $forward.SubscriptionId = $SubscriptionId; $forward.ResourceGroup = $ResourceGroup; $forward.Location = $choice.Region
+    $forward.RelocationCount = $RelocationCount + 1; $forward.AvoidRegion = $avoid; $forward.NoBanner = $true
+    & $PSCommandPath @forward
+    exit $LASTEXITCODE
+}
+
+if ($Relocate) {
+    if (-not $existing) { throw 'There is no failed environment to relocate. Run provisioning without -Relocate.' }
+    if (-not (Invoke-Relocation -State $existing -FailedRegion $existing.location -Reason 'Relocation was requested with -Relocate.')) { return }
+}
+
+# Choose the region BEFORE anything is created, for this subscription. An explicit -Location is respected as given.
+if (-not $existing -and -not $PSBoundParameters.ContainsKey('Location') -and -not $RehearseRegionFailure) {
+    Write-Host 'Choosing the region for your subscription (EU and EFTA only)...' -ForegroundColor Cyan
+    # Probe for the AKS version the release will actually use: a pinned patch must exist in the region too.
+    $probeKubernetesVersion = $KubernetesVersion
+    if (-not $BuildImage -and -not $PSBoundParameters.ContainsKey('KubernetesVersion')) {
+        $previewFile = if ($ReleaseFile) { $ReleaseFile } else { Join-Path $here 'release-images.json' }
+        try { $preview = Read-AetherionImageRelease $previewFile; if ($preview.kubernetesVersion) { $probeKubernetesVersion = $preview.kubernetesVersion } } catch { Write-Verbose 'No release pin is available yet; probing the default AKS version.' }
+    }
+    try {
+        $choice = Select-AetherionRegion -SubscriptionId $SubscriptionId -Preferred $Location -Exclude $AvoidRegion -AksNodeCount $AksNodeCount `
+            -AksNodeVmSize $AksNodeVmSize -PgSkuName $PgSkuName -PgSkuTier $PgSkuTier -KubernetesVersion $probeKubernetesVersion
+        if ($choice.Switched) { Write-Host "Using $($choice.Label): $(Get-AetherionRegionLabel $Location) cannot host everything for your subscription." -ForegroundColor Yellow }
+        $Location = $choice.Region
+        Write-AetherionProvisionLog 'region-chosen' @{ region = $Location; switched = [bool]$choice.Switched }
+    }
+    catch {
+        if ($_.Exception.Message -match 'AETHERION-PROBE-UNAVAILABLE') { Write-Warning "The region check could not read Azure capacity data. Continuing with $Location and the normal preflight." }
+        else { throw ($_.Exception.Message -replace '^AETHERION-NO-REGION: ', '') }
+    }
+}
+if ($RehearseRegionFailure) { Write-Warning "REHEARSAL: capacity checks are skipped and $Location is used as given, to show a real regional failure." }
+Write-Host "Region         : $(Get-AetherionRegionLabel $Location)" -ForegroundColor Gray
 $preflightArguments = @{
     SubscriptionId = $SubscriptionId; ResourceGroup = $ResourceGroup; Location = $Location
     AksNodeCount = $AksNodeCount; AksNodeVmSize = $AksNodeVmSize; PgSkuName = $PgSkuName; PgSkuTier = $PgSkuTier
@@ -162,6 +236,7 @@ foreach ($entry in @{
     pgSkuName = $PgSkuName; pgSkuTier = $PgSkuTier; aksNodeCount = $AksNodeCount
     aksNodeVmSize = $AksNodeVmSize; useAzureMonitorDashboard = [bool]$UseAzureMonitorDashboard
     portalDatasourceUid = $PortalDatasourceUid
+    provisionRunId = $(if ($existing.provisionRunId) { $existing.provisionRunId } else { [guid]::NewGuid().ToString('D') })
     provisioningStatus = 'building'; imageSource = $(if ($BuildImage) { 'acr-build' } else { 'release' })
 }.GetEnumerator()) { $initial | Add-Member -NotePropertyName $entry.Key -NotePropertyValue $entry.Value -Force }
 if ($release) {
@@ -187,10 +262,12 @@ if (-not $SkipProviders) {
     if ($LASTEXITCODE -ne 0) { throw "Provider registration failed." }
 }
 
-$step++
-Write-Step $step $totalSteps 'Checking capacity and agent prerequisites'
-$capacity = Invoke-AetherionPreflight @preflightArguments
-if (-not $capacity.Pass) { throw 'Capacity preflight failed. Resolve the red checks before infrastructure deployment.' }
+if (-not $RehearseRegionFailure) {
+    $step++
+    Write-Step $step $totalSteps 'Checking capacity and agent prerequisites'
+    $capacity = Invoke-AetherionPreflight @preflightArguments
+    if (-not $capacity.Pass) { throw 'Capacity preflight failed. Resolve the red checks before infrastructure deployment. To let setup choose another EU region, run it again without -Location.' }
+}
 
 # --- Step 2: infrastructure ---------------------------------------------------
 $step++
@@ -257,7 +334,10 @@ $elapsed = (Get-Date) - $start
 $envFile = Join-Path $here ".env.aetherion.json"
 $state = Read-AetherionState
 $state | Add-Member -NotePropertyName provisioningStatus -NotePropertyValue $(if ($SkipValidate) { 'unverified' } else { 'ready' }) -Force
+$state | Add-Member -NotePropertyName agentRegion -NotePropertyValue $Location -Force
 Save-AetherionState $state
+Close-Step
+Write-AetherionProvisionLog 'provisioned' @{ region = $Location; seconds = [int]$elapsed.TotalSeconds; steps = @($script:stepLog | ForEach-Object { "$($_.Step)=$($_.Seconds)s" }) }
 
 if ($SkipValidate) {
     Write-Warning 'Provisioning finished without validation. This environment is not ready yet. Run .\scripts\04-validate.ps1 before Challenge 1.'
@@ -282,6 +362,7 @@ if (Test-Path $envFile) {
     Write-Host "  API Management:    $($state.apimGatewayUrl)/aetherion/api/status" -ForegroundColor Gray
     Write-Host "  Grafana:           $($state.liveReportUrl)" -ForegroundColor Gray
     Write-Host "  Resource group:    $($state.resourceGroup)" -ForegroundColor Gray
+    Write-Host "  Agent region:      choose $(Get-AetherionRegionLabel $state.location) as the Region when you create your SRE Agent" -ForegroundColor Gray
     Write-Host "  Alert name:        $(if ($state.incidentAlertName) { $state.incidentAlertName } else { 'aetherion-major-incident' })" -ForegroundColor Gray
     Write-Host '  Copy these into your shift log. You create your live report in Challenge 1.' -ForegroundColor Gray
 }
@@ -326,6 +407,14 @@ catch {
     }
     catch {
         Write-Warning "Could not save failed provisioning status: $($_.Exception.Message)"
+    }
+    if ($failure.Exception.Message -match 'AETHERION-CAPACITY\[(?<kind>\w+)\]') {
+        Write-AetherionProvisionLog 'capacity-failure' @{ region = $Location; kind = $Matches.kind }
+        $failedState = Read-AetherionState -AllowMissing
+        $why = ($failure.Exception.Message -replace '^.*?AETHERION-CAPACITY\[\w+\]:\s*', '')
+        if ($why.Length -gt 400) { $why = $why.Substring(0, 400) + '...' }
+        if ($failedState -and (Invoke-Relocation -State $failedState -FailedRegion $Location -Reason $why)) { return }
+        Write-Host "When you are ready, run it again with -Relocate to move to another EU region: .\scripts\provision-environment.ps1 -SubscriptionId $SubscriptionId -Relocate" -ForegroundColor Yellow
     }
     $imageArgument = if ($BuildImage) { ' -BuildImage' } else { " -ReleaseFile `"$ReleaseFile`"" }
     Write-Host "Not ready. Run it again: .\scripts\provision-environment.ps1 -SubscriptionId $SubscriptionId -ResourceGroup $ResourceGroup$imageArgument" -ForegroundColor Yellow

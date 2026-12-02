@@ -7,6 +7,7 @@ Run these from the lab folder in PowerShell 7.
 | Command | What it does |
 |---|---|
 | `.\scripts\provision-environment.ps1 -SubscriptionId "<id>"` | Builds your whole environment. After fixing an error, run it again. |
+| Same, with `-Relocate` | Moves a failed build to another EU region, after you confirm. It never touches a finished environment. |
 | Same, with `-PreflightOnly` | Checks access and capacity first, without creating anything. |
 | Same, with `-ReleaseFile "<file>"` | Uses a release file from your facilitator. |
 | `.\scripts\04-validate.ps1` | Checks that your environment is ready. |
