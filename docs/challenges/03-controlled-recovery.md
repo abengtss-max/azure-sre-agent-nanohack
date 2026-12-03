@@ -4,7 +4,7 @@ description: Fix the booking fault you found, approve the change on the approval
 
 # Challenge 3 · Controlled recovery
 
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code>, writes only after you approve</p>
+<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
 
 [![Sam, Aria and Elena run a controlled recovery](../assets/storyboard/img-challenge-3.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-3.webp)
 
@@ -12,7 +12,7 @@ Elena wants check-in restored safely. The incident from Challenge 2 is still ope
 
 **Your goal:** fix the booking fault with your approval, then check the setting and the latency.
 
-In Review mode the agent asks for your approval before it changes anything. If its own access isn't enough, it can ask to use yours for that one change.
+In Review mode the agent asks for your approval before it changes anything. It makes the change with its own access, not yours.
 
 ## Start
 
@@ -36,8 +36,9 @@ No new fault is injected. Continue in your Challenge 2 chat.
 ## Prompt
 
 ```text
-Check-in is still slow. Propose the smallest safe fix and name the
-permission it needs. Change nothing yet.
+Check-in is still slow. Compare the live booking deployment with the
+repository and propose the smallest safe fix that restores it to what the
+repository declares. Name the permission it needs. Change nothing yet.
 ```
 
 !!! success "You're done when"
@@ -53,8 +54,8 @@ permission it needs. Change nothing yet.
 
 ??? tip "Hints"
     - Restore what changed. Leave the cache and the database alone.
-    - Ask the agent to compare the deployment with the repository, not to invent a setting.
-    - Check the change history with `kubectl rollout history deploy/booking -n aetherion`.
+    - A new value is not a restore: the live setting should match what the repository declares.
+    - Check the change history with `kubectl rollout history deploy/booking -n aetherion`. A fix can show the bad change’s cause text, so compare revision numbers and times.
     - Learn more: [Approve mitigations](https://learn.microsoft.com/azure/sre-agent/execute-mitigations)
 
 ??? question "Something isn't working"

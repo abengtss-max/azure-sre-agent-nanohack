@@ -20,6 +20,19 @@ Azure SRE Agent is an AI teammate for running production on Azure. It investigat
 
 You start read-only and earn autonomy.
 
+## What it can access in this lab
+
+“Reader” is the name of the permission level you choose. The agent’s real access is wider, so judge autonomy by this list, not by the name:
+
+| Where | What the agent can do |
+|---|---|
+| `rg-aetherion` | Read everything. Monitoring Contributor lets it change alert rules and monitoring settings. Its Kubernetes credential is cluster-admin on this cluster, so treat it as able to change anything in the cluster. |
+| Your API Management instance | API Management Service Contributor, from Challenge 4: it can change API policies. |
+| Your subscription | Monitoring Contributor, from Challenge 4, so it can acknowledge alerts. |
+| Your own rights | None, unless you select **Grant permissions** on a card. Select **Cancel** instead. |
+
+In Review mode the agent asks before supported Azure changes. The real guardrails are what you approve and the limits you set, not the role names.
+
 [![The agent portal: the left menu used in every challenge, from Operations hub to Settings](../assets/howto/agent-portal-overview.png){ loading=lazy }](../assets/howto/agent-portal-overview.png)
 
 !!! info "Review mode covers Azure changes"

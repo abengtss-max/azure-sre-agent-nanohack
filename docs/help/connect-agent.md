@@ -7,7 +7,7 @@
 !!! warning "Connect only what the agent needs"
     Your private app repository copy, `aetherion-law` and `rg-aetherion`. Never the lab repository, the whole subscription or a node group.
 
-1. On **Code**, select **Connect repositories**, enter your app copy’s URL and sign in to GitHub.
+1. On **Code**, select **Connect repositories**, enter your app copy’s URL and choose Personal access token (PAT). Paste the token you [create below](#use-a-token).
 2. Select **Next**, keep only your app copy, then **Save**. Wait for indexing to finish.
 3. On the Logs card, select **Connect logs** → **Log Analytics Workspace**. Name it `aetherion-app-logs` and select `aetherion-law`.
 4. On the Azure resources card, select **Add resources** → **Resource group** and tick only `rg-aetherion`.
@@ -21,12 +21,11 @@
 
 ## Use a token
 
-??? note "GitHub asks for access to all repositories?"
-    Use a token for your one repository instead:
+Create this first. The GitHub sign-in asks for all your repositories, and a token covers only one.
 
-    1. In GitHub, create a fine-grained personal access token with a short expiry.
-    2. Choose **Only select repositories** and pick your app copy.
-    3. Grant Contents: Read-only. Nothing else.
-    4. In the agent, choose **Personal access token (PAT)**, paste it into **Provide PAT** and select **Connect**.
+- In GitHub, create a fine-grained personal access token with a short expiry.
+- Choose **Only select repositories** and pick your app copy.
+- Grant Contents: Read-only. Nothing else.
+- In the agent, choose Personal access token (PAT), paste it into **Provide PAT** and select **Connect**.
 
-    Paste it only there, never into chat. Ignore the Generate one shortcut: it asks for a broad token.
+Paste it only there, never into chat. Ignore the Generate one shortcut: it asks for a broad token. GitHub may ask you to confirm your identity first.

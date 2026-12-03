@@ -9,6 +9,21 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** check `az account show` shows your subscription. Ask your facilitator about access, policy or quota.
 
+??? question "Setup stops with no output near the end"
+    **Why:** an older Azure CLI waited for you to approve installing an extension, and the prompt was hidden. Current setup installs the two extensions it needs, by itself, before it starts.
+
+    **Fix:** get the latest lab files with `git pull`, then run the same command again. If it still shows nothing for 3 minutes, press **Enter** once, then run the same command again.
+
+??? question "Your terminal restarted and kubectl says the context is not set"
+    **Why:** a Codespace or a terminal that sat idle was stopped. Its PowerShell session was lost. Your Azure sign-in and your settings file are still there.
+
+    **Fix:** type `pwsh`, then run `.\scripts\04-validate.ps1`. It reconnects kubectl to your cluster. To prevent it, raise the Codespaces idle timeout in your GitHub settings (up to 240 minutes).
+
+??? question "Setup says “command not found” in a Codespace"
+    **Why:** the terminal opened in bash instead of PowerShell, which also removes the backslashes.
+
+    **Fix:** type `pwsh`, then run the command again.
+
 ??? question "Setup says it couldn't finish in a region"
     **Why:** Azure can't supply a resource in that region right now. Setup normally picks a region that works before it builds. If the problem only shows once building has started, setup lists exactly what it would delete and asks you first.
 

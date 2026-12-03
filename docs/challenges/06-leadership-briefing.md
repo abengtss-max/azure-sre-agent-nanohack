@@ -4,7 +4,7 @@ description: Brief non-technical leadership with a short editable PowerPoint dec
 
 # Challenge 6 · Leadership briefing
 
-<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
+<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: broader than Reader</p>
 
 [![Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-8.webp)
 
@@ -40,7 +40,8 @@ The deck answers six questions: What happened? Are we stable now? Why did it hap
 ```text
 Write the close-out for the major incident in this thread, for Aetherion
 AirOps airline leadership and for the engineers who take over. Use only
-the evidence in this thread. Never invent a figure, time or cause. If
+the evidence in this thread, plus read-only Activity Log queries. Never
+invent a figure, time or cause. If
 something was not measured, say so once, in plain words, instead of using
 a placeholder. Make no resource changes and publish nothing.
 
@@ -74,7 +75,7 @@ are one sample from one team, not a benchmark.
 
 !!! success "You're done when"
     - [ ] the platform is healthy
-    - [ ] the deck is an editable `.pptx` of six slides, in plain language, with no commands or placeholders, ending in a decision
+    - [ ] the deck is an editable `.pptx` of six plain-language slides with no commands or placeholders, ending in a decision
     - [ ] nothing is invented: what wasn't measured is said once, in words, and each action has a proposed owner and date
     - [ ] the RCA is a separate file with ordered remediation steps, verification, rollback, remaining risks and evidence gaps
 

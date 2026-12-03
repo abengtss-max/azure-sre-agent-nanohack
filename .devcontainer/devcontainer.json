@@ -11,10 +11,17 @@
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "remoteUser": "node",
-  "postCreateCommand": "npm --prefix app ci",
+  "remoteEnv": {
+    "AZURE_EXTENSION_USE_DYNAMIC_INSTALL": "yes_without_prompt",
+    "AZURE_EXTENSION_RUN_AFTER_DYNAMIC_INSTALL": "true"
+  },
+  "postCreateCommand": "npm --prefix app ci && (az extension add --name application-insights --yes --only-show-errors; az extension add --name log-analytics --yes --only-show-errors; az extension add --name amg --yes --only-show-errors; true)",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-vscode.powershell"]
+      "extensions": ["ms-vscode.powershell"],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "pwsh"
+      }
     }
   }
 }

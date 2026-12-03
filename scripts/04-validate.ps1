@@ -24,6 +24,8 @@ if (-not (Test-Path $envFile)) {
 }
 $state = Read-AetherionState
 $subscription = Get-AetherionStateSubscriptionId $state
+# Validation uses two Azure CLI extensions. Install them up front, without a prompt, rather than let the first query wait on one.
+Install-AetherionAzureExtensions
 $expectedImage = Get-ExpectedAetherionApplicationImage $state
 
 if (-not $ResourceGroup) {
@@ -40,19 +42,20 @@ if (-not [string]::IsNullOrWhiteSpace($ResourceGroup) -and -not [string]::IsNull
 # two different query paths that were seen to become ready at different times, so both must return rows.
 $script:workspaceCustomerId = $null
 function Test-RequestLogsQueryable {
-    $j = az monitor app-insights query -g $ResourceGroup -a $state.appInsightsName `
-        --analytics-query 'requests | where timestamp > ago(60m) | summarize n=count()' --subscription $subscription -o json --only-show-errors
-    if ($LASTEXITCODE -ne 0 -or -not $j) { return $false }
-    $rows = ($j | ConvertFrom-Json).tables[0].rows
+    $q = Invoke-AetherionAzBounded -Arguments @('monitor', 'app-insights', 'query', '-g', $ResourceGroup, '-a', $state.appInsightsName,
+        '--analytics-query', 'requests | where timestamp > ago(60m) | summarize n=count()', '--subscription', $subscription, '-o', 'json', '--only-show-errors')
+    if ($q.Exit -ne 0 -or -not $q.Output) { return $false }
+    $rows = (($q.Output -join "`n") | ConvertFrom-Json).tables[0].rows
     if (-not ($rows -and [int]$rows[0][0] -gt 0)) { return $false }
     if (-not $script:workspaceCustomerId -and $state.logAnalyticsId) {
-        $script:workspaceCustomerId = "$(az monitor log-analytics workspace show --ids $state.logAnalyticsId --subscription $subscription --query customerId -o tsv --only-show-errors)".Trim()
+        $show = Invoke-AetherionAzBounded -Arguments @('monitor', 'log-analytics', 'workspace', 'show', '--ids', $state.logAnalyticsId, '--subscription', $subscription, '--query', 'customerId', '-o', 'tsv', '--only-show-errors')
+        if ($show.Exit -eq 0) { $script:workspaceCustomerId = "$($show.Output -join '')".Trim() }
     }
     if (-not $script:workspaceCustomerId) { return $true }   # no workspace id recorded: the Application Insights path is all that can be checked
-    $w = az monitor log-analytics query -w $script:workspaceCustomerId --analytics-query 'AppRequests | where TimeGenerated > ago(60m) | summarize n=count()' `
-        --subscription $subscription -o json --only-show-errors
-    if ($LASTEXITCODE -ne 0 -or -not $w) { return $false }
-    $wr = @($w | ConvertFrom-Json)
+    $w = Invoke-AetherionAzBounded -Arguments @('monitor', 'log-analytics', 'query', '-w', $script:workspaceCustomerId,
+        '--analytics-query', 'AppRequests | where TimeGenerated > ago(60m) | summarize n=count()', '--subscription', $subscription, '-o', 'json', '--only-show-errors')
+    if ($w.Exit -ne 0 -or -not $w.Output) { return $false }
+    $wr = @((($w.Output -join "`n") | ConvertFrom-Json))
     return [bool]($wr.Count -gt 0 -and [int]$wr[0].n -gt 0)
 }
 

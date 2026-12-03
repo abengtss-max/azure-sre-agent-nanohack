@@ -8,7 +8,7 @@ You create the report in [Challenge 1 · Part B](../challenges/01-onboard-and-ba
 
 1. In your agent, select **Live reports** → **New report**. A report chat opens.
 2. Paste the [report prompt from Challenge 1](../challenges/01-onboard-and-baseline.md#report-prompt) and select **Send**.
-3. The agent lists the tools it wants. Allow only tools that read data, such as a log query. Decline any that change or delete.
+3. The save card names a connector tool. Check it only reads data: it can query the whole `aetherion-law` workspace. Decline any change.
 4. When it asks to save the report, check the name is **Aetherion Operations Baseline**. Then select **Allow once**.
 5. Wait until the report appears in the **Live reports** gallery.
 
@@ -26,6 +26,7 @@ Reload always shows current data. Saved report versions keep the layout, not old
 
 ??? question "If something looks wrong"
     - Panels are empty or stale: check the subscription, resource group and time window, then select **Reload**.
+    - A chart looks fresh but a table shows older values: check the **Latest request** column, then reload again.
     - Failures show as 0.000%: select **Edit in chat** and ask to show small rates as <0.001%.
     - You want to change the report: select **Edit in chat** and describe the change.
 

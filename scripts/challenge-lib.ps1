@@ -137,6 +137,25 @@ function Test-CanaryPresent([string]$Service) {
     return ([int]$v -gt 0)
 }
 
+# The canary fault rolls out <service>-v2 with the wrong ROLE. Removing it, scaling it to zero or repairing it (it then serves the
+# service's own role) are all valid recoveries; only a canary that still serves another service's role keeps the incident open.
+function Get-CanaryRole([string]$Service) {
+    $json = kubectl get deploy "$Service-v2" -n $script:NS --ignore-not-found -o json 2>$null
+    Assert-AetherionCommand $LASTEXITCODE "Reading the $Service canary role"
+    if ([string]::IsNullOrWhiteSpace(($json -join ''))) { return $null }
+    $deployment = ($json -join "`n") | ConvertFrom-Json
+    foreach ($container in @($deployment.spec.template.spec.containers)) {
+        foreach ($variable in @($container.env)) { if ($variable.name -eq 'ROLE') { return "$($variable.value)" } }
+    }
+    return ''
+}
+
+function Test-CanaryBroken([string]$Service) {
+    if (-not (Test-CanaryPresent $Service)) { return $false }
+    $role = Get-CanaryRole $Service
+    return (-not [string]::IsNullOrWhiteSpace($role) -and $role -ne $Service)
+}
+
 function Test-ApimHealthy {
     # 200 = the gateway is routing to the real backend again.
     $st = Get-AetherionState
@@ -774,8 +793,12 @@ $script:Challenges = [ordered]@{
         Check = {
             $ok     = (Test-ServiceHealthy 'baggage' 400)
             $err    = Get-ServiceErrorRate 'baggage'
-            $canary = Test-CanaryPresent 'baggage'
-            Add-CheckResult 'Baggage is healthy' ($ok -and $err -eq 0 -and (-not $canary)) 'Let the agent fix it in Autonomous mode. Challenge 4, Part A'
+            $canary = Test-CanaryBroken 'baggage'
+            $why = if ($canary) { "the canary baggage-v2 still serves the wrong role ($(Get-CanaryRole 'baggage')); fix its role or scale it to zero" }
+                   elseif (-not $ok) { 'baggage is not healthy or too slow yet' }
+                   elseif ($err -ne 0) { "baggage error rate is still $err%" }
+                   else { '' }
+            Add-CheckResult 'Baggage is healthy' ($ok -and $err -eq 0 -and (-not $canary)) 'Let the agent fix it in Autonomous mode. Challenge 4, Part A' $why
             $apim = Test-AgentApimAccess
             if (-not $apim) {
                 Write-Host "  Challenge 5 requires API Management Service Contributor on this app's APIM only." -ForegroundColor Yellow

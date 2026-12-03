@@ -51,6 +51,8 @@ $here = $PSScriptRoot
 . (Join-Path $here 'preflight-lib.ps1')
 . (Join-Path $here 'region-lib.ps1')
 . (Join-Path $here 'resilience-lib.ps1')
+# A fresh Azure CLI would otherwise stop at an extension install prompt that PowerShell hides (see environment-lib.ps1).
+Initialize-AetherionAzureCli
 $global:AetherionTimings = [Collections.Generic.List[object]]::new()
 $global:AetherionJoinMonitoringLater = $true
 $global:AetherionBackgroundJobs = [Collections.Generic.List[object]]::new()
@@ -150,6 +152,8 @@ if ($SubscriptionId) {
 $account = Invoke-AetherionAzJson -Arguments @('account', 'show') -Operation 'Reading the account; run az login first'
 if ($existing) { Assert-AetherionSubscription -State $existing -SubscriptionId $account.id }
 $SubscriptionId = $account.id
+# Validation needs two Azure CLI extensions: install them now, once, so the last step never waits on an install.
+Install-AetherionAzureExtensions
 if ($existing.pgServerName -and (-not $existing.pgSkuName -or -not $existing.pgSkuTier)) {
     $server = Invoke-AetherionAzJson -Arguments @('postgres', 'flexible-server', 'show', '--resource-group', $ResourceGroup,
         '--name', $existing.pgServerName, '--subscription', $SubscriptionId) -Operation 'Reading the attached PostgreSQL tier before a retry'

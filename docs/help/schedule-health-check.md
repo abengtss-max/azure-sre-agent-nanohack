@@ -16,6 +16,8 @@
 
 The portal shows your local time, so 08:00 UTC appears as 09:00 at GMT+1. That’s expected.
 
+The check posts into your baseline chat. During a later challenge it can report that challenge’s live incident.
+
 ??? question "If something looks wrong"
     - You want to test it now: select **Run task now** once and read the result in the linked chat.
     - More help: [Troubleshooting](../reference/troubleshooting.md)

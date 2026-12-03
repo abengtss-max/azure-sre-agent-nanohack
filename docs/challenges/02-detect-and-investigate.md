@@ -4,7 +4,7 @@ description: Find the likely cause of the slow check-in from two signals, withou
 
 # Challenge 2 · Detect and investigate
 
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
+<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader</p>
 
 [![Sam and Aria investigate the slow check-in read-only](../assets/storyboard/img-challenge-2.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-2.webp)
 
@@ -18,7 +18,7 @@ Check-in has slowed during a departure surge. Challenge 3 fixes this same incide
 .\scripts\start-challenge.ps1 2
 ```
 
-Wait a few minutes until the Operations Center shows the slowdown. Requests can succeed and still be slow.
+Wait a few minutes until the Operations Center shows the slowdown. Most booking requests succeed but slowly, and a few time out at the gateway, so the error rate can still look close to zero.
 
 ## Steps
 

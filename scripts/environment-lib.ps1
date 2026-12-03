@@ -21,6 +21,54 @@ function Invoke-AetherionAzJson {
     return ,$value
 }
 
+# A fresh Azure CLI asks "The command requires the extension X. Do you want to install it now? (Y/n)" the first time a command
+# needs one. Inside PowerShell that prompt is swallowed, so the run waits forever without any output, and by default the command
+# is not repeated after the install. These settings apply to this process and its children only; the user's own Azure CLI
+# configuration is not changed.
+function Initialize-AetherionAzureCli {
+    $env:AZURE_EXTENSION_USE_DYNAMIC_INSTALL = 'yes_without_prompt'
+    $env:AZURE_EXTENSION_RUN_AFTER_DYNAMIC_INSTALL = 'true'
+}
+
+# Installs, once and without a prompt, the Azure CLI extensions the validation commands rely on.
+function Install-AetherionAzureExtensions {
+    param([string[]]$Names = @('application-insights', 'log-analytics'))
+    Initialize-AetherionAzureCli
+    $list = Invoke-AetherionAzJson -Arguments @('extension', 'list') -Operation 'Reading installed Azure CLI extensions'
+    $installed = @(foreach ($item in @($list)) { foreach ($extension in @($item)) { $extension.name } })
+    foreach ($name in @($Names | Where-Object { $_ -notin $installed })) {
+        Write-Host "Installing the Azure CLI extension '$name' (one time)..." -ForegroundColor Cyan
+        az extension add --name $name --yes --only-show-errors | Out-Null
+        Assert-AetherionCommand $LASTEXITCODE "Installing the Azure CLI extension '$name'"
+    }
+}
+
+# Runs one az command with a time limit, so a call that never returns becomes a plain failure instead of a silent wait. The
+# command's input is closed at once: any prompt it raises ends immediately instead of waiting for a keypress nobody can see.
+function Invoke-AetherionAzBounded {
+    param([Parameter(Mandatory)][string[]]$Arguments, [int]$TimeoutSeconds = 120)
+    # Offline tests replace az with a function: run it inline.
+    $azCommand = Get-Command az -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($azCommand.CommandType -ne 'Application') {
+        $output = az @Arguments
+        return [pscustomobject]@{ Exit = $LASTEXITCODE; Output = @($output); TimedOut = $false }
+    }
+    $info = [Diagnostics.ProcessStartInfo]::new($azCommand.Source)
+    foreach ($argument in $Arguments) { $info.ArgumentList.Add($argument) }
+    $info.UseShellExecute = $false; $info.CreateNoWindow = $true
+    $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true; $info.RedirectStandardInput = $true
+    $process = [Diagnostics.Process]::Start($info)
+    $process.StandardInput.Close()
+    $stdout = $process.StandardOutput.ReadToEndAsync(); $stderr = $process.StandardError.ReadToEndAsync()
+    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+        try { $process.Kill($true) } catch { Write-Verbose "The timed-out Azure CLI process could not be stopped: $($_.Exception.Message)" }
+        return [pscustomobject]@{ Exit = 124; Output = @("The Azure CLI did not answer within $TimeoutSeconds seconds."); TimedOut = $true }
+    }
+    $process.WaitForExit()
+    $lines = @($stdout.Result -split "`r?`n" | Where-Object { $_ -ne '' })
+    return [pscustomobject]@{ Exit = $process.ExitCode; Output = $lines; TimedOut = $false }
+}
+
 function Read-AetherionState {
     param(
         [string]$Path = (Join-Path $PSScriptRoot '.env.aetherion.json'),

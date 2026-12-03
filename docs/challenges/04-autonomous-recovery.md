@@ -22,7 +22,7 @@ Let errors appear. Note the alert name the script prints, usually `aetherion-maj
 
 ## Part A · Let the agent fix it
 
-1. Reload your live report and see which baggage requests fail. [How to](../help/live-report.md)
+1. Reload your live report. Baggage failures can appear under another service. [How to](../help/live-report.md)
 2. Switch **Agent mode** to **Autonomous**. [How to](../help/agent-mode.md)
 3. Start a new chat and [paste the prompt](#prompt). It includes your limits.
 4. Read the actions the agent lists in its reply. Check that each one stayed within your limits.
@@ -35,7 +35,7 @@ Checkpoint: after a reload, baggage is healthy and the reply lists only allowed 
 2. In **Triggers & response plans**, delete the default quickstart plan if it exists.
 
     !!! warning "Set Title contains to your exact alert name"
-        Severity alone also matches other Sev1 alerts in your subscription.
+        Severity also matches other Sev1 alerts. Check the preview lists only yours.
 
 3. Select **Create a response plan** and enter these settings. Then select **Next** → **Create**.
 

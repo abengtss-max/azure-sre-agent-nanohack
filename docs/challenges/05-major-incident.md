@@ -20,14 +20,14 @@ Check that your Sev1 plan from Challenge 4 is still the only plan and is On ([se
 .\scripts\start-challenge.ps1 5
 ```
 
-The script waits for any earlier alert to clear. Give the faults a few minutes to settle.
+The script waits for any earlier alert of yours to clear. Give the faults a few minutes to settle.
 
 ## Steps
 
-1. Open **Incidents**, select your alert, then **Full page**. Its chat title starts with `[Sev1]`. Work in this thread, not a new chat.
-2. [Paste the prompt](#prompt). Check each action it lists against the change history. [How to](../help/verify-yourself.md)
-3. Ask the agent to fix the rest, Flight Ops and Crew Scheduling first. **Completed** only means the turn ended.
-4. When the agent waits for your approval, for example before changing a container image, approve in the same thread and name the exact image.
+1. Open **Incidents**, select your alert, then **Full page**. Pick the row created today: its title starts with `[Sev1]`. Work in this thread.
+2. [Paste the prompt](#prompt). Check each action against the change history. Which one can’t be undone exactly? [How to](../help/verify-yourself.md)
+3. Ask what is still broken. An image change must name the exact image and wait for you. **Completed** only means the turn ended.
+4. Approve in the same thread, naming that exact image and nothing else.
 5. From your own machine, compare the direct call with the API Management call:
 
     ```powershell

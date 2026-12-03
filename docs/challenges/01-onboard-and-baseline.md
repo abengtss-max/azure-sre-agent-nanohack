@@ -1,6 +1,6 @@
 # Challenge 1 · Onboard and baseline
 
-<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
+<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: broader than Reader</p>
 
 [![Sam and Aria at the start of a quiet shift in the Global Operations Center](../assets/storyboard/img-challenge-1.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-1.webp)
 
@@ -14,24 +14,24 @@ Your first shift starts quiet. Use it to learn what healthy looks like.
 .\scripts\start-challenge.ps1 1
 ```
 
-No fault is injected. If a service isn’t green, run `.\scripts\reset-environment.ps1` first.
+No fault is injected. If a service isn’t green, run `.\scripts\reset-environment.ps1`.
 
 ## Part A · Create and connect your agent
 
-!!! warning "Keep the agent's access narrow"
-    Connect only your private app repository copy and `rg-aetherion`, never the lab repository or subscription.
+!!! warning "Keep access narrow"
+    Connect only your private app copy and `rg-aetherion`. If a chat shows a **Grant permissions** card, select **Cancel**.
 
-1. Open [sre.azure.com](https://sre.azure.com/), select **Create agent** and pick your subscription, `rg-aetherion` and region. [How to](../help/create-agent.md)
+1. Open [sre.azure.com](https://sre.azure.com/) with your lab account and select **Create agent**. Pick your subscription by name and `rg-aetherion`. [How to](../help/create-agent.md)
 2. Keep **OpenAI (1x) · Preferred**, never Anthropic, and keep **Review** mode.
 3. After deployment, select **Set up your agent**, then **Full setup**.
-4. Connect your app repository copy, the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [How to](../help/connect-agent.md)
+4. Connect your app copy, the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [How to](../help/connect-agent.md)
 
 Checkpoint: **Settings** → **General** shows Review and OpenAI.
 
 ## Part B · Baseline and live report
 
 1. Start a new chat and [paste the baseline prompt](#baseline-prompt). Copy the time and values into your [shift log](../help/shift-log.md).
-2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only read-only tools. [How to](../help/live-report.md)
+2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only tools that read data. [How to](../help/live-report.md)
 3. Open the saved report and select **Reload**. Check two values against [Application Insights](../help/verify-yourself.md#a-value-in-application-insights).
 
 Checkpoint: the report shows current data.

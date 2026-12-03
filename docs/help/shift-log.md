@@ -16,8 +16,8 @@ Challenge 1 · Onboard and baseline
   Baseline chat name:
   Baseline time (UTC):
   Baseline values:
-  Booking p95 latency (ms):
-  Flight Ops p95 latency (ms):
+  Booking p95 latency (ms, from the live report):
+  Flight Ops p95 latency (ms, from the live report):
   Failure rate (%):
   Live report link:
 

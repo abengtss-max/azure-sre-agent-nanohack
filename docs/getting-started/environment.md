@@ -26,14 +26,17 @@ On macOS or Linux, install the same tools with your package manager and run the 
 ??? note "Prefer not to install tools?"
     Open the lab repository in its dev container instead. You need a container host, such as Docker Desktop.
 
+??? note "Using a GitHub Codespace?"
+    Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type `pwsh` first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see [Troubleshooting](../reference/troubleshooting.md).
+
 ## 2 · Copy the app repository
 
 The agent reads the app’s code from your own private copy.
 
 1. Open the [aetherion-airops-platform](https://github.com/abengtss-max/aetherion-airops-platform) template on GitHub.
 2. Select **Use this template** → **Create a new repository**.
-3. Name it `aetherion-airops-platform` and select **Private**.
-4. Keep Issues turned on. Use a template copy, not a fork.
+3. Name it `aetherion-airops-platform` and select **Private** (the form may default to Public). If the name is taken, add your initials and use that name later.
+4. Use a template copy, not a fork. Issues are on by default, so the form has no switch for them.
 
 Then get the lab:
 
@@ -49,10 +52,10 @@ Your facilitator makes you Owner of your subscription before you start.
 ```powershell
 az login
 az account set --subscription "<assigned-subscription-id>"
-az account show --query "{id:id,name:name}" -o table
+az account show --query "{subscriptionId:id, name:name}" -o table
 ```
 
-Check that the ID matches the one your facilitator gave you.
+If `az login` lists several subscriptions, press **Enter** to keep the default. The second command selects yours. Check that `subscriptionId` matches the ID your facilitator gave you.
 
 ## 4 · Run the setup script
 
@@ -60,7 +63,7 @@ Check that the ID matches the one your facilitator gave you.
 .\scripts\provision-environment.ps1 -SubscriptionId "<assigned-subscription-id>"
 ```
 
-While it runs, read [Meet Aetherion](overview.md).
+While it runs, read [Meet Aetherion](overview.md). The first run also installs two Azure CLI extensions, which takes about half a minute.
 
 ??? note "Check first (optional)"
     Add `-PreflightOnly` to the same command. It checks access and capacity without creating anything.

@@ -35,10 +35,10 @@ Every incident today was an ordinary change made badly.
 
 | Incident | What changed | How it was undone |
 |---|---|---|
-| Check-in slowdown | A “cache migration” pointed `booking` at a cache that never answers, so every read waited for a timeout | Remove the override |
-| Flight Ops dark | A release pinned `flight-ops` to an image tag that was never published | `kubectl rollout undo` |
-| Crew scheduling | The index behind the crew duty lookup went missing, so every request scanned the whole roster | Rebuild the index, with approval |
-| Baggage errors | A canary revision served the wrong API behind the same Service | Remove the bad revision |
+| Check-in slowdown | A “cache migration” pointed `booking` at a cache that never answers, so every read waited for a timeout | Restore the repository setting |
+| Flight Ops dark | A release pinned `flight-ops` to an image tag that was never published | Set the published image (rollout undo can restore the bad tag) |
+| Crew scheduling | The index behind the crew duty lookup went missing, so every request scanned the whole roster | Rebuild the index (your plan may have) |
+| Baggage errors | A canary revision served the wrong API behind the same Service | Repair or remove the canary |
 | Check-in at peak | A cost cut lowered the CPU limit for `booking` and pinned its replica count | Restore the limit and autoscaling |
 | API front door | A backend override was published to the API Management product policy | Restore the default policy |
 
@@ -59,9 +59,15 @@ Two minutes. Your answers open as a GitHub issue that you review before sending.
 <textarea name="change" rows="3" maxlength="800"></textarea></label>
 <button type="submit" class="md-button md-button--primary">Review on GitHub</button>
 </form>
-## Your environment
+## Before you leave
 
-Your facilitator removes your environment after the session. Don’t run teardown yourself, and revoke any GitHub token you created.
+Switch these off so the agent can’t act again:
+
+- [ ] your Sev1 plan, and the daily health check
+- [ ] **Agent mode**: set it back to **Review**
+- [ ] your GitHub token (and any Codespace)
+
+Your facilitator removes your environment after the session.
 
 <button class="aet-progress-reset" type="button">Reset progress</button>
 

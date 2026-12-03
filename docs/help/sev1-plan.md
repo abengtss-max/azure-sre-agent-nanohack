@@ -19,4 +19,6 @@
 ??? question "If something looks wrong"
     - The wizard closed: check the plan list before trying again, so you don’t create a second plan.
     - Lost your alert name: run `(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName`.
-    - **Incidents preview** shows old alerts: that’s expected.
+    - **Incidents preview** shows alerts you don’t recognise: older lab runs in the same subscription can leave alerts that start the agent. Tell your facilitator before you save.
+    - PagerDuty is preselected and asks for an access key: choose Azure Monitor instead.
+    - Saving can take about 90 seconds. If the empty-state button isn’t visible, scroll down.
