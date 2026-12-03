@@ -1021,7 +1021,7 @@ function Start-AetherionChallenge([int]$Number) {
     if ($ch.Kind -eq 'fault') {
         Write-Host "Investigate with the Operations Center and your agent. Don't open the fault scripts." -ForegroundColor Gray
     }
-    Write-Host "When you believe it is resolved, verify with:" -ForegroundColor Gray
+    Write-Host "When you are ready, check your work with:" -ForegroundColor Gray
     Write-Host "  .\scripts\check-challenge.ps1 $(Get-ChallengeArg $Number)" -ForegroundColor Green
     Write-Host ""
 }

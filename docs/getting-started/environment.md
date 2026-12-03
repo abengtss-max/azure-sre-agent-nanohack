@@ -27,7 +27,7 @@ On macOS or Linux, install the same tools with your package manager and run the 
     Open the lab repository in its dev container instead. You need a container host, such as Docker Desktop.
 
 ??? note "Using a GitHub Codespace?"
-    Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type `pwsh` first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see [Troubleshooting](../reference/troubleshooting.md).
+    Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type `pwsh` first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see [Troubleshooting](../reference/troubleshooting.md). If your editor asks whether you trust the folder, choose "Trust Folder & Continue".
 
 ## 2 · Copy the app repository
 
@@ -63,7 +63,7 @@ If `az login` lists several subscriptions, press **Enter** to keep the default. 
 .\scripts\provision-environment.ps1 -SubscriptionId "<assigned-subscription-id>"
 ```
 
-While it runs, read [Meet Aetherion](overview.md). The first run also installs two Azure CLI extensions, which takes about half a minute.
+While it runs, read [Meet Aetherion](overview.md). On your own computer, the first run also installs two Azure CLI extensions, which takes about half a minute.
 
 ??? note "Check first (optional)"
     Add `-PreflightOnly` to the same command. It checks access and capacity without creating anything.

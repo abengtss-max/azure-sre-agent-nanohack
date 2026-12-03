@@ -1,6 +1,6 @@
 # Finish
 
-!!! success "NanoHack complete"
+!!! success "MicroHack complete"
     You onboarded a read-only agent, fixed an incident with approval, let the agent recover on its own, led a major incident it had already started on, and briefed leadership.
 
 ## What you can now do

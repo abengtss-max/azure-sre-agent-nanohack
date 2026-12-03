@@ -333,11 +333,13 @@ function Invoke-AetherionInfraDeployment {
         [Parameter(Mandatory)][string]$TemplateFile,
         [Parameter(Mandatory)][string[]]$Parameters,
         [int]$PollSeconds = 20,
+        [int]$HeartbeatSeconds = 60,
         [int]$TimeoutMinutes = 90,
         [double]$OutageMinutes = (Get-AetherionOutageMinutes),
         [scriptblock]$OnProgress
     )
     $began = Get-Date
+    $lastBeat = $began
     $active = @(Get-AetherionActiveInfraDeployment -ResourceGroup $ResourceGroup -SubscriptionId $SubscriptionId)
     if ($active.Count -gt 0) {
         $Name = $active[0].name
@@ -403,6 +405,12 @@ function Invoke-AetherionInfraDeployment {
         }
         if ($provisioningState -in 'Failed', 'Canceled') { throw "Infrastructure deployment $provisioningState. $failedText" }
         if ((Get-Date) -gt $deadline) { throw "Infrastructure deployment did not finish within $TimeoutMinutes minutes." }
+        # Azure takes 8 to 11 minutes here and nothing else prints, which looks like a hang: say that it is still working.
+        if (((Get-Date) - $lastBeat).TotalSeconds -ge $HeartbeatSeconds) {
+            $lastBeat = Get-Date
+            $waited = (Get-Date) - $began
+            Write-Host ('Still working: Azure is creating your environment. Waited {0}:{1:00} so far; this step usually takes 8 to 11 minutes in total.' -f [int][math]::Floor($waited.TotalMinutes), $waited.Seconds) -ForegroundColor DarkGray
+        }
         if ($OnProgress) { & $OnProgress $Name $provisioningState }
         Start-Sleep -Seconds $PollSeconds
     }
@@ -432,7 +440,7 @@ $script:AetherionExpectedTypes = @(
 function Get-AetherionRelocationPlan {
     param([Parameter(Mandatory)][pscustomobject]$State, [Parameter(Mandatory)][string]$SubscriptionId, [string]$FailedRegion = '')
     if ($State.provisioningStatus -eq 'ready') { throw 'Refusing to relocate an environment that is already ready.' }
-    if ($State.edition -ne 'nanohack') { throw 'Refusing to relocate: the local state is not a NanoHack environment.' }
+    if ($State.edition -ne 'nanohack') { throw 'Refusing to relocate: the local state is not a MicroHack environment.' }
     if (-not $State.resourceGroup -or -not $State.provisionRunId) { throw 'Refusing to relocate: the state does not record which run created the environment.' }
     $groups = [Collections.Generic.List[object]]::new()
     foreach ($name in $State.resourceGroup, "$($State.resourceGroup)-loadgen") {

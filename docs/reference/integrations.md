@@ -1,6 +1,6 @@
 # Integrations
 
-The agent fits into the tools your team already uses. In this NanoHack you use GitHub and Azure Monitor; the others show what’s possible back home.
+The agent fits into the tools your team already uses. In this MicroHack you use GitHub and Azure Monitor; the others show what’s possible back home.
 
 | Area | Used here | Also works with |
 |---|---|---|

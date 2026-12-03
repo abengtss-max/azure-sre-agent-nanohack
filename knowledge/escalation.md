@@ -41,5 +41,5 @@
 - Data Platform on-call: `#aetherion-data`.
 - Incident commander for Sev1/Sev2: paging bridge.
 
-> These contacts are illustrative for the NanoHack. In a real deployment,
+> These contacts are illustrative for the MicroHack. In a real deployment,
 > replace with your actual on-call and paging details.

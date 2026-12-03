@@ -12,7 +12,7 @@ hide:
 </div>
 
 <div class="aet-hero-copy" markdown>
-<span class="aet-eyebrow">Azure SRE Agent NanoHack</span>
+<span class="aet-eyebrow">Azure SRE Agent MicroHack</span>
 
 # Keep Aetherion AirOps flying
 

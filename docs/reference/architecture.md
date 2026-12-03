@@ -4,7 +4,7 @@ Aetherion AirOps runs as microservices on Azure Kubernetes Service (AKS), behind
 
 ## Environment at a glance
 
-[![NanoHack architecture: the app resource group with API Management, AKS, PostgreSQL and monitoring, the load generator, and Azure SRE Agent with its live report](../assets/architecture/aetherion-architecture.png){ loading=lazy }](../assets/architecture/aetherion-architecture.png)
+[![MicroHack architecture: the app resource group with API Management, AKS, PostgreSQL and monitoring, the load generator, and Azure SRE Agent with its live report](../assets/architecture/aetherion-architecture.png){ loading=lazy }](../assets/architecture/aetherion-architecture.png)
 
 Blue: requests and data. Purple: telemetry to the agent. Red: the Sev1 alert. Select the picture to see it full size.
 

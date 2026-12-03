@@ -1,6 +1,6 @@
-site_name: Azure SRE Agent NanoHack
+site_name: Azure SRE Agent MicroHack
 site_description: >-
-  Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and
+  Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and
   recover live incidents on the Aetherion AirOps Tier-0 aviation platform.
 site_author: Aetherion AirOps Reliability Engineering
 docs_dir: docs
@@ -12,7 +12,7 @@ site_url: https://abengtss-max.github.io/azure-sre-agent-nanohack/
 repo_url: https://github.com/abengtss-max/azure-sre-agent-nanohack
 repo_name: abengtss-max/azure-sre-agent-nanohack
 edit_uri: edit/main/docs/
-copyright: Azure SRE Agent NanoHack · Release 1.0.0-rc.20261130.1
+copyright: Azure SRE Agent MicroHack · Release 1.0.0-rc.20261130.1
 # The old click-by-click walkthrough is now a short index that links to the how-to pages.
 not_in_nav: |
   getting-started/portal-walkthrough.md

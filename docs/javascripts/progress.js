@@ -1,8 +1,8 @@
-// Client-side NanoHack checklist, independent of live script grading.
+// Client-side MicroHack checklist, independent of live script grading.
 (function () {
   "use strict";
 
-  // NanoHack has six challenges, numbered 1-6. The optional extras (A and B) are not
+  // The MicroHack has six challenges, numbered 1-6. The optional extras (A and B) are not
   // numbered, so they are never tracked, required or counted.
   var PATH = [1, 2, 3, 4, 5, 6];
   var TOTAL = PATH.length;
@@ -35,7 +35,7 @@
       return new Set(sessionOnly);
     } catch (e) {
       storageAvailable = false;
-      console.warn("NanoHack progress storage unavailable; using a session-only checklist.", e);
+      console.warn("MicroHack progress storage unavailable; using a session-only checklist.", e);
       return new Set(sessionOnly || []);
     }
   }
@@ -47,7 +47,7 @@
       localStorage.setItem(KEY, JSON.stringify(sorted));
     } catch (e) {
       storageAvailable = false;
-      console.warn("NanoHack progress was not saved to browser storage; it remains session-only.", e);
+      console.warn("MicroHack progress was not saved to browser storage; it remains session-only.", e);
     }
   }
   function doneCount(set) {
@@ -334,7 +334,7 @@
     o.className = "aet-celebrate";
     o.innerHTML =
       '<div class="aet-confetti" aria-hidden="true"></div>' +
-      '<div class="aet-celebrate-card" role="dialog" aria-label="NanoHack complete">' +
+      '<div class="aet-celebrate-card" role="dialog" aria-label="MicroHack complete">' +
         '<div class="aet-celebrate-emoji">\ud83c\udf89</div>' +
         '<div class="aet-celebrate-title">All ' + TOTAL + ' challenges complete!</div>' +
         '<div class="aet-celebrate-sub">You built an AI SRE teammate from scratch \u2014 nicely flown.</div>' +
@@ -418,7 +418,7 @@
       var acts = document.querySelector(".md-content .grid.cards");
       if (acts && doneCount(set) > 0 && !document.querySelector(".aet-steps-wrap")) {
         // The big progress box sits between the "Your shift" heading and the six cards.
-        acts.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), acts);
+        acts.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your MicroHack progress")), acts);
       }
       document.querySelectorAll('.md-content .grid.cards a[href*="challenges/"]').forEach(function (a) {
         var m = a.getAttribute("href").match(/(\d{2})-/);
@@ -430,7 +430,7 @@
     if (location.pathname.indexOf("/challenges/finish/") !== -1) {
       var doneBox = document.querySelector(".md-content .admonition.success");
       if (doneBox && !document.querySelector(".aet-steps-wrap")) {
-        doneBox.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your NanoHack progress")), doneBox.nextSibling);
+        doneBox.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your MicroHack progress")), doneBox.nextSibling);
       }
       var nextLink = document.querySelector(".md-footer__link--next");
       if (nextLink) nextLink.style.display = "none";

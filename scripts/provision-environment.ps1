@@ -117,7 +117,7 @@ function Show-Banner {
     Write-Host "        ✈  A E T H E R I O N   A I R O P S  ✈" -ForegroundColor White
     Write-Host ""
     Write-Host "   ╔══════════════════════════════════════════════════════════╗" -ForegroundColor DarkCyan
-    Write-Host "   ║  AZURE SRE AGENT NANOHACK   ·  OPERATION CLEAR SKIES      ║" -ForegroundColor DarkCyan
+    Write-Host "   ║  AZURE SRE AGENT MICROHACK  ·  OPERATION CLEAR SKIES      ║" -ForegroundColor DarkCyan
     Write-Host "   ║                                                          ║" -ForegroundColor DarkCyan
     Write-Host "   ║  Mission   : Keep a Tier-0 aviation platform flying      ║" -ForegroundColor DarkCyan
     Write-Host "   ║  Stack     : AKS · APIM · PostgreSQL · Redis · Grafana   ║" -ForegroundColor DarkCyan
@@ -437,7 +437,7 @@ Write-Host "   ██╔══██╗██╔══╝  ██╔══██
 Write-Host "   ██║  ██║███████╗██║  ██║██████╔╝   ██║   " -ForegroundColor Green
 Write-Host "   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝   " -ForegroundColor Green
 Write-Host ""
-Write-Host "   🛬 AETHERION AIROPS IS AIRBORNE  ·  cleared for the NanoHack" -ForegroundColor Green
+Write-Host "   🛬 AETHERION AIROPS IS AIRBORNE  ·  cleared for the MicroHack" -ForegroundColor Green
 Write-Host "   ⏱  Total provisioning time: $([int][math]::Floor($elapsed.TotalMinutes)) min $([int]$elapsed.Seconds) s" -ForegroundColor Green
 Write-Host ""
 }
@@ -474,7 +474,7 @@ if (-not $NoLaunch -and (Test-Path $envFile)) {
 
     if ($tabs.Count -gt 0) {
         Write-Host ""
-        Write-Host "Opening your NanoHack tabs..." -ForegroundColor Cyan
+        Write-Host "Opening your MicroHack tabs..." -ForegroundColor Cyan
         foreach ($name in $tabs.Keys) {
             Write-Host "  → $name" -ForegroundColor Gray
             try { Start-Process $tabs[$name] | Out-Null } catch { Write-Host "    (could not open automatically: $($tabs[$name]))" -ForegroundColor DarkYellow }
