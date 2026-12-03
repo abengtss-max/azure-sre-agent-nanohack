@@ -2113,13 +2113,17 @@
 <summary>Prefer not to install tools?</summary>
 <p>Open the lab repository in its dev container instead. You need a container host, such as Docker Desktop.</p>
 </details>
+<details class="note">
+<summary>Using a GitHub Codespace?</summary>
+<p>Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type <code>pwsh</code> first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see <a href="../../reference/troubleshooting/">Troubleshooting</a>.</p>
+</details>
 <h2 id="2-copy-the-app-repository">2 · Copy the app repository<a class="headerlink" href="#2-copy-the-app-repository" title="Permanent link">&para;</a></h2>
 <p>The agent reads the app’s code from your own private copy.</p>
 <ol>
 <li>Open the <a href="https://github.com/abengtss-max/aetherion-airops-platform">aetherion-airops-platform</a> template on GitHub.</li>
 <li>Select <strong>Use this template</strong> → <strong>Create a new repository</strong>.</li>
-<li>Name it <code>aetherion-airops-platform</code> and select <strong>Private</strong>.</li>
-<li>Keep Issues turned on. Use a template copy, not a fork.</li>
+<li>Name it <code>aetherion-airops-platform</code> and select <strong>Private</strong> (the form may default to Public). If the name is taken, add your initials and use that name later.</li>
+<li>Use a template copy, not a fork. Issues are on by default, so the form has no switch for them.</li>
 </ol>
 <p>Then get the lab:</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">abengtss-max</span><span class="p">/</span><span class="n">azure-sre-agent-nanohack</span><span class="p">.</span><span class="n">git</span>
@@ -2129,13 +2133,13 @@
 <p>Your facilitator makes you Owner of your subscription before you start.</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">az</span> <span class="n">login</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">az</span> <span class="n">account</span> <span class="nb">set </span><span class="p">-</span><span class="n">-subscription</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">az</span> <span class="n">account</span> <span class="n">show</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"{id:id,name:name}"</span> <span class="n">-o</span> <span class="n">table</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">az</span> <span class="n">account</span> <span class="n">show</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"{subscriptionId:id, name:name}"</span> <span class="n">-o</span> <span class="n">table</span>
 </code></pre></div>
-<p>Check that the ID matches the one your facilitator gave you.</p>
+<p>If <code>az login</code> lists several subscriptions, press <strong>Enter</strong> to keep the default. The second command selects yours. Check that <code>subscriptionId</code> matches the ID your facilitator gave you.</p>
 <h2 id="4-run-the-setup-script">4 · Run the setup script<a class="headerlink" href="#4-run-the-setup-script" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
 </code></pre></div>
-<p>While it runs, read <a href="../overview/">Meet Aetherion</a>.</p>
+<p>While it runs, read <a href="../overview/">Meet Aetherion</a>. The first run also installs two Azure CLI extensions, which takes about half a minute.</p>
 <details class="note">
 <summary>Check first (optional)</summary>
 <p>Add <code>-PreflightOnly</code> to the same command. It checks access and capacity without creating anything.</p>

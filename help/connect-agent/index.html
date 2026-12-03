@@ -2043,7 +2043,7 @@
 <p>Your private app repository copy, <code>aetherion-law</code> and <code>rg-aetherion</code>. Never the lab repository, the whole subscription or a node group.</p>
 </div>
 <ol>
-<li>On <strong>Code</strong>, select <strong>Connect repositories</strong>, enter your app copy’s URL and sign in to GitHub.</li>
+<li>On <strong>Code</strong>, select <strong>Connect repositories</strong>, enter your app copy’s URL and choose Personal access token (<abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr>). Paste the token you <a href="#use-a-token">create below</a>.</li>
 <li>Select <strong>Next</strong>, keep only your app copy, then <strong>Save</strong>. Wait for indexing to finish.</li>
 <li>On the Logs card, select <strong>Connect logs</strong> → <strong>Log Analytics Workspace</strong>. Name it <code>aetherion-app-logs</code> and select <code>aetherion-law</code>.</li>
 <li>On the Azure resources card, select <strong>Add resources</strong> → <strong>Resource group</strong> and tick only <code>rg-aetherion</code>.</li>
@@ -2054,17 +2054,14 @@
 <p><a href="../../assets/howto/connect-agent-code-logs-and-azure.png"><img alt="Code, Logs and Azure resources, all connected" loading="lazy" src="../../assets/howto/connect-agent-code-logs-and-azure.png" /></a></p>
 <p><strong>It worked if</strong> all three cards show as connected and the agent can list what’s in <code>rg-aetherion</code>.</p>
 <h2 id="use-a-token">Use a token<a class="headerlink" href="#use-a-token" title="Permanent link">&para;</a></h2>
-<details class="note">
-<summary>GitHub asks for access to all repositories?</summary>
-<p>Use a token for your one repository instead:</p>
-<ol>
+<p>Create this first. The GitHub sign-in asks for all your repositories, and a token covers only one.</p>
+<ul>
 <li>In GitHub, create a fine-grained personal access token with a short expiry.</li>
 <li>Choose <strong>Only select repositories</strong> and pick your app copy.</li>
 <li>Grant Contents: Read-only. Nothing else.</li>
-<li>In the agent, choose <strong>Personal access token (<abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr>)</strong>, paste it into <strong>Provide <abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr></strong> and select <strong>Connect</strong>.</li>
-</ol>
-<p>Paste it only there, never into chat. Ignore the Generate one shortcut: it asks for a broad token.</p>
-</details>
+<li>In the agent, choose Personal access token (<abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr>), paste it into <strong>Provide <abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr></strong> and select <strong>Connect</strong>.</li>
+</ul>
+<p>Paste it only there, never into chat. Ignore the Generate one shortcut: it asks for a broad token. GitHub may ask you to confirm your identity first.</p>
 
 
 

@@ -2064,7 +2064,7 @@
 <ol>
 <li>In your agent, select <strong>Live reports</strong> → <strong>New report</strong>. A report chat opens.</li>
 <li>Paste the <a href="../../challenges/01-onboard-and-baseline/#report-prompt">report prompt from Challenge 1</a> and select <strong>Send</strong>.</li>
-<li>The agent lists the tools it wants. Allow only tools that read data, such as a log query. Decline any that change or delete.</li>
+<li>The save card names a connector tool. Check it only reads data: it can query the whole <code>aetherion-law</code> workspace. Decline any change.</li>
 <li>When it asks to save the report, check the name is <strong>Aetherion Operations Baseline</strong>. Then select <strong>Allow once</strong>.</li>
 <li>Wait until the report appears in the <strong>Live reports</strong> gallery.</li>
 </ol>
@@ -2081,6 +2081,7 @@
 <summary>If something looks wrong</summary>
 <ul>
 <li>Panels are empty or stale: check the subscription, resource group and time window, then select <strong>Reload</strong>.</li>
+<li>A chart looks fresh but a table shows older values: check the <strong>Latest request</strong> column, then reload again.</li>
 <li>Failures show as 0.000%: select <strong>Edit in chat</strong> and ask to show small rates as &lt;0.001%.</li>
 <li>You want to change the report: select <strong>Edit in chat</strong> and describe the change.</li>
 </ul>

@@ -715,6 +715,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-it-can-access-in-this-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it can access in this lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-day-with-the-agent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2053,6 +2064,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-it-can-access-in-this-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it can access in this lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-day-with-the-agent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2128,6 +2150,35 @@
 </tbody>
 </table>
 <p>You start read-only and earn autonomy.</p>
+<h2 id="what-it-can-access-in-this-lab">What it can access in this lab<a class="headerlink" href="#what-it-can-access-in-this-lab" title="Permanent link">&para;</a></h2>
+<p>“Reader” is the name of the permission level you choose. The agent’s real access is wider, so judge autonomy by this list, not by the name:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What the agent can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg-aetherion</code></td>
+<td>Read everything. Monitoring Contributor lets it change alert rules and monitoring settings. Its Kubernetes credential is cluster-admin on this cluster, so treat it as able to change anything in the cluster.</td>
+</tr>
+<tr>
+<td>Your API Management instance</td>
+<td>API Management Service Contributor, from Challenge 4: it can change API policies.</td>
+</tr>
+<tr>
+<td>Your subscription</td>
+<td>Monitoring Contributor, from Challenge 4, so it can acknowledge alerts.</td>
+</tr>
+<tr>
+<td>Your own rights</td>
+<td>None, unless you select <strong>Grant permissions</strong> on a card. Select <strong>Cancel</strong> instead.</td>
+</tr>
+</tbody>
+</table>
+<p>In Review mode the agent asks before supported Azure changes. The real guardrails are what you approve and the limits you set, not the role names.</p>
 <p><a href="../../assets/howto/agent-portal-overview.png"><img alt="The agent portal: the left menu used in every challenge, from Operations hub to Settings" loading="lazy" src="../../assets/howto/agent-portal-overview.png" /></a></p>
 <div class="admonition info">
 <p class="admonition-title">Review mode covers Azure changes</p>

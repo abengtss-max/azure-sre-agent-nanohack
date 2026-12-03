@@ -2082,13 +2082,13 @@
 <p>Check that your Sev1 plan from Challenge 4 is still the only plan and is On (<a href="../04-autonomous-recovery/#part-b-prepare-the-sev1-plan">settings</a>).</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">5</span>
 </code></pre></div>
-<p>The script waits for any earlier alert to clear. Give the faults a few minutes to settle.</p>
+<p>The script waits for any earlier alert of yours to clear. Give the faults a few minutes to settle.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open <strong>Incidents</strong>, select your alert, then <strong>Full page</strong>. Its chat title starts with <code>[Sev1]</code>. Work in this thread, not a new chat.</li>
-<li><a href="#prompt">Paste the prompt</a>. Check each action it lists against the change history. <a href="../../help/verify-yourself/">How to</a></li>
-<li>Ask the agent to fix the rest, Flight Ops and Crew Scheduling first. <strong>Completed</strong> only means the turn ended.</li>
-<li>When the agent waits for your approval, for example before changing a container image, approve in the same thread and name the exact image.</li>
+<li>Open <strong>Incidents</strong>, select your alert, then <strong>Full page</strong>. Pick the row created today: its title starts with <code>[Sev1]</code>. Work in this thread.</li>
+<li><a href="#prompt">Paste the prompt</a>. Check each action against the change history. Which one can’t be undone exactly? <a href="../../help/verify-yourself/">How to</a></li>
+<li>Ask what is still broken. An image change must name the exact image and wait for you. <strong>Completed</strong> only means the turn ended.</li>
+<li>Approve in the same thread, naming that exact image and nothing else.</li>
 <li>
 <p>From your own machine, compare the direct call with the API Management call:</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$st</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="p">.\</span><span class="n">scripts</span><span class="p">\.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="n">-Raw</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>

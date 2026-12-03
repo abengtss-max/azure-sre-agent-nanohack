@@ -2117,7 +2117,7 @@
 
 
 <h1 id="challenge-1-onboard-and-baseline">Challenge 1 · Onboard and baseline<a class="headerlink" href="#challenge-1-onboard-and-baseline" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
+<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: broader than Reader</p>
 
 <p><a href="../../assets/storyboard/img-challenge-1.webp"><img alt="Sam and Aria at the start of a quiet shift in the Global Operations Center" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-1.webp" /></a></p>
 <p>Your first shift starts quiet. Use it to learn what healthy looks like.</p>
@@ -2125,23 +2125,23 @@
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
 </code></pre></div>
-<p>No fault is injected. If a service isn’t green, run <code>.\scripts\reset-environment.ps1</code> first.</p>
+<p>No fault is injected. If a service isn’t green, run <code>.\scripts\reset-environment.ps1</code>.</p>
 <h2 id="part-a-create-and-connect-your-agent">Part A · Create and connect your agent<a class="headerlink" href="#part-a-create-and-connect-your-agent" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
-<p class="admonition-title">Keep the agent's access narrow</p>
-<p>Connect only your private app repository copy and <code>rg-aetherion</code>, never the lab repository or subscription.</p>
+<p class="admonition-title">Keep access narrow</p>
+<p>Connect only your private app copy and <code>rg-aetherion</code>. If a chat shows a <strong>Grant permissions</strong> card, select <strong>Cancel</strong>.</p>
 </div>
 <ol>
-<li>Open <a href="https://sre.azure.com/">sre.azure.com</a>, select <strong>Create agent</strong> and pick your subscription, <code>rg-aetherion</code> and region. <a href="../../help/create-agent/">How to</a></li>
+<li>Open <a href="https://sre.azure.com/">sre.azure.com</a> with your lab account and select <strong>Create agent</strong>. Pick your subscription by name and <code>rg-aetherion</code>. <a href="../../help/create-agent/">How to</a></li>
 <li>Keep <strong>OpenAI (1x) · Preferred</strong>, never Anthropic, and keep <strong>Review</strong> mode.</li>
 <li>After deployment, select <strong>Set up your agent</strong>, then <strong>Full setup</strong>.</li>
-<li>Connect your app repository copy, the <code>aetherion-law</code> workspace and <strong>Reader</strong> on <code>rg-aetherion</code>. <a href="../../help/connect-agent/">How to</a></li>
+<li>Connect your app copy, the <code>aetherion-law</code> workspace and <strong>Reader</strong> on <code>rg-aetherion</code>. <a href="../../help/connect-agent/">How to</a></li>
 </ol>
 <p>Checkpoint: <strong>Settings</strong> → <strong>General</strong> shows Review and OpenAI.</p>
 <h2 id="part-b-baseline-and-live-report">Part B · Baseline and live report<a class="headerlink" href="#part-b-baseline-and-live-report" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Start a new chat and <a href="#baseline-prompt">paste the baseline prompt</a>. Copy the time and values into your <a href="../../help/shift-log/">shift log</a>.</li>
-<li>Select <strong>Live reports</strong> → <strong>New report</strong> and <a href="#report-prompt">paste the report prompt</a>. Allow only read-only tools. <a href="../../help/live-report/">How to</a></li>
+<li>Select <strong>Live reports</strong> → <strong>New report</strong> and <a href="#report-prompt">paste the report prompt</a>. Allow only tools that read data. <a href="../../help/live-report/">How to</a></li>
 <li>Open the saved report and select <strong>Reload</strong>. Check two values against <a href="../../help/verify-yourself/#a-value-in-application-insights">Application Insights</a>.</li>
 </ol>
 <p>Checkpoint: the report shows current data.</p>

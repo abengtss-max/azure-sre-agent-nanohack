@@ -2073,7 +2073,7 @@
 
 
 <h1 id="challenge-6-leadership-briefing">Challenge 6 · Leadership briefing<a class="headerlink" href="#challenge-6-leadership-briefing" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code></p>
+<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: broader than Reader</p>
 
 <p><a href="../../assets/storyboard/img-challenge-8.webp"><img alt="Sam and Elena brief airline leadership as boarding resumes" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-8.webp" /></a></p>
 <p>Boarding resumes. A green Operations Center doesn't close the incident. Elena isn't technical, but she needs to know what happened, whether we're stable and what could still go wrong.</p>
@@ -2103,42 +2103,43 @@
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Write the close-out for the major incident in this thread, for Aetherion
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>AirOps airline leadership and for the engineers who take over. Use only
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>the evidence in this thread. Never invent a figure, time or cause. If
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>something was not measured, say so once, in plain words, instead of using
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>a placeholder. Make no resource changes and publish nothing.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Create two separate files and save both as downloads.
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>1. A leadership deck: an editable PowerPoint (.pptx) of 6 slides for
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>non-technical executives. Answer in order: what happened and the passenger
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>impact; are we stable now; why it happened; how we recovered, with a
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>simple timeline of the key moments; could it happen again; what happens
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>next. Use outcome-led titles, plain language, little text and traffic-light
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>status. Keep symptom, root cause, recovery and permanent fix separate, and
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>facts apart from risks and actions. Show each corrective action with a
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>proposed owner (a team) and a proposed target date within 30 days. End
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>with the decision you ask leadership to make, or "For information only".
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>No placeholders, commands or technical terms such as p95, replicas or
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>rollout on the slides. Put the technical evidence in the speaker notes.
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>2. A complete engineering RCA handover: symptom, root cause, mitigation,
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>permanent fix, and the remediation steps. For each fault, give the numbered
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>steps taken to recover, in order, each with the change made, how it was
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>verified and how to roll it back. Then give the numbered steps still needed
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>to remediate it permanently, each with an owner, due date, status and the
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>check that proves it worked. Also cover recovery validation, remaining
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>risks, evidence gaps, what could cause a repeat, rollout history with
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>change causes, and API Management Activity Log evidence for the policy
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>change. Explain that in-cluster changes may not appear in the Activity Log.
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>Don't use the Challenge 2 and Challenge 5 exercise times unless you say they
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>are one sample from one team, not a benchmark.
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>the evidence in this thread, plus read-only Activity Log queries. Never
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>invent a figure, time or cause. If
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>something was not measured, say so once, in plain words, instead of using
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>a placeholder. Make no resource changes and publish nothing.
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Create two separate files and save both as downloads.
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>1. A leadership deck: an editable PowerPoint (.pptx) of 6 slides for
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>non-technical executives. Answer in order: what happened and the passenger
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>impact; are we stable now; why it happened; how we recovered, with a
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>simple timeline of the key moments; could it happen again; what happens
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>next. Use outcome-led titles, plain language, little text and traffic-light
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>status. Keep symptom, root cause, recovery and permanent fix separate, and
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>facts apart from risks and actions. Show each corrective action with a
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>proposed owner (a team) and a proposed target date within 30 days. End
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>with the decision you ask leadership to make, or "For information only".
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>No placeholders, commands or technical terms such as p95, replicas or
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>rollout on the slides. Put the technical evidence in the speaker notes.
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>2. A complete engineering RCA handover: symptom, root cause, mitigation,
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>permanent fix, and the remediation steps. For each fault, give the numbered
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>steps taken to recover, in order, each with the change made, how it was
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>verified and how to roll it back. Then give the numbered steps still needed
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>to remediate it permanently, each with an owner, due date, status and the
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>check that proves it worked. Also cover recovery validation, remaining
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>risks, evidence gaps, what could cause a repeat, rollout history with
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>change causes, and API Management Activity Log evidence for the policy
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>change. Explain that in-cluster changes may not appear in the Activity Log.
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>Don't use the Challenge 2 and Challenge 5 exercise times unless you say they
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>are one sample from one team, not a benchmark.
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the platform is healthy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the deck is an editable <code>.pptx</code> of six slides, in plain language, with no commands or placeholders, ending in a decision</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the deck is an editable <code>.pptx</code> of six plain-language slides with no commands or placeholders, ending in a decision</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> nothing is invented: what wasn't measured is said once, in words, and each action has a proposed owner and date</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> is a separate file with ordered remediation steps, verification, rollback, remaining risks and evidence gaps</li>
 </ul>

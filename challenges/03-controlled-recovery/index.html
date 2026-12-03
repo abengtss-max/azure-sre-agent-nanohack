@@ -2073,12 +2073,12 @@
 
 
 <h1 id="challenge-3-controlled-recovery">Challenge 3 · Controlled recovery<a class="headerlink" href="#challenge-3-controlled-recovery" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: Reader on <code>rg-aetherion</code>, writes only after you approve</p>
+<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
 
 <p><a href="../../assets/storyboard/img-challenge-3.webp"><img alt="Sam, Aria and Elena run a controlled recovery" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-3.webp" /></a></p>
 <p>Elena wants check-in restored safely. The incident from Challenge 2 is still open.</p>
 <p><strong>Your goal:</strong> fix the booking fault with your approval, then check the setting and the latency.</p>
-<p>In Review mode the agent asks for your approval before it changes anything. If its own access isn't enough, it can ask to use yours for that one change.</p>
+<p>In Review mode the agent asks for your approval before it changes anything. It makes the change with its own access, not yours.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
 </code></pre></div>
@@ -2099,8 +2099,9 @@
 <li>Check Booking &amp; Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. <a href="../../help/live-report/">How to</a></li>
 </ol>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Check-in is still slow. Propose the smallest safe fix and name the
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>permission it needs. Change nothing yet.
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Check-in is still slow. Compare the live booking deployment with the
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>repository and propose the smallest safe fix that restores it to what the
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>repository declares. Name the permission it needs. Change nothing yet.
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
@@ -2117,8 +2118,8 @@
 <summary>Hints</summary>
 <ul>
 <li>Restore what changed. Leave the cache and the database alone.</li>
-<li>Ask the agent to compare the deployment with the repository, not to invent a setting.</li>
-<li>Check the change history with <code>kubectl rollout history deploy/booking -n aetherion</code>.</li>
+<li>A new value is not a restore: the live setting should match what the repository declares.</li>
+<li>Check the change history with <code>kubectl rollout history deploy/booking -n aetherion</code>. A fix can show the bad change’s cause text, so compare revision numbers and times.</li>
 <li>Learn more: <a href="https://learn.microsoft.com/azure/sre-agent/execute-mitigations">Approve mitigations</a></li>
 </ul>
 </details>
