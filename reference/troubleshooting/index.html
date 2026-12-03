@@ -2123,6 +2123,11 @@
 <p><strong>Fix:</strong> type <code>pwsh</code>, then run the command again.</p>
 </details>
 <details class="question">
+<summary>The first terminal line shows strange characters in a new Codespace</summary>
+<p><strong>Why:</strong> the terminal printed a control sequence while it was still starting. Pasting a command there would fail.</p>
+<p><strong>Fix:</strong> press <code>Ctrl+C</code> to clear the line, then paste the command again.</p>
+</details>
+<details class="question">
 <summary>Setup says it couldn't finish in a region</summary>
 <p><strong>Why:</strong> Azure can't supply a resource in that region right now. Setup normally picks a region that works before it builds. If the problem only shows once building has started, setup lists exactly what it would delete and asks you first.</p>
 <p><strong>Fix:</strong> read the list. Type your resource group name to continue, or press Enter to stop; nothing is deleted if you stop. Azure deletes the failed attempt in the background while setup builds again in the next EU region, in a new resource group (for example <code>rg-aetherion-r1</code>). You do not wait for the deletion: expect about 18 minutes from your confirmation. If you stopped and want to continue later, run <code>.\scripts\provision-environment.ps1 -SubscriptionId "&lt;id&gt;" -Relocate</code>. Then use the region and resource group setup prints.</p>
