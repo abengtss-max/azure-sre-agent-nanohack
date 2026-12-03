@@ -61,8 +61,16 @@ function Test-RequestLogsQueryable {
 
 if ($TelemetryLogsOnly) {
     $until = (Get-Date).AddMinutes($TelemetryLogsWaitMinutes)
+    $began = Get-Date; $lastBeat = $began
     $ready = Test-RequestLogsQueryable
-    while (-not $ready -and (Get-Date) -lt $until) { Start-Sleep -Seconds 15; $ready = Test-RequestLogsQueryable }
+    while (-not $ready -and (Get-Date) -lt $until) {
+        Start-Sleep -Seconds 15
+        $ready = Test-RequestLogsQueryable
+        if (-not $ready -and ((Get-Date) - $lastBeat).TotalSeconds -ge 60) {
+            $lastBeat = Get-Date
+            Write-Host ("  Still waiting for request logs: {0:N0} min so far (Azure can take up to {1} min)." -f ($lastBeat - $began).TotalMinutes, $TelemetryLogsWaitMinutes) -ForegroundColor DarkGray
+        }
+    }
     $state | Add-Member -NotePropertyName telemetryLogsReady -NotePropertyValue $ready -Force
     if ($ready -and -not $state.telemetryLogsReadyUtc) { $state | Add-Member -NotePropertyName telemetryLogsReadyUtc -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force }
     Save-AetherionState $state
@@ -227,11 +235,16 @@ if ($DeferTelemetryLogs) {
 }
 else {
     $until = (Get-Date).AddMinutes($TelemetryLogsWaitMinutes)
+    $began = Get-Date; $lastBeat = $began
     $logsReady = Test-RequestLogsQueryable
     if (-not $logsReady) { Write-Host '        waiting for request logs...' -ForegroundColor DarkGray }
     while (-not $logsReady -and (Get-Date) -lt $until) {
         Start-Sleep -Seconds 10
         $logsReady = Test-RequestLogsQueryable
+        if (-not $logsReady -and ((Get-Date) - $lastBeat).TotalSeconds -ge 60) {
+            $lastBeat = Get-Date
+            Write-Host ("        still waiting for request logs: {0:N0} min so far (Azure can take up to {1} min)." -f ($lastBeat - $began).TotalMinutes, $TelemetryLogsWaitMinutes) -ForegroundColor DarkGray
+        }
     }
     if ($logsReady) { Write-Host '  [PASS] Request logs are queryable (Grafana report and Application Insights blades)' -ForegroundColor Green }
     # The environment itself is healthy without them, so a late log path does not mark it failed or force a rebuild on the next run.

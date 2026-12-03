@@ -1,4 +1,4 @@
-# Azure SRE Agent NanoHack
+# Azure SRE Agent MicroHack
 
 Operate the fictional Aetherion AirOps platform with Azure SRE Agent through six
 core challenges: baseline, read-only investigation, approved recovery, bounded

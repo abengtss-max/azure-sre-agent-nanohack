@@ -24,6 +24,11 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** type `pwsh`, then run the command again.
 
+??? question "The first terminal line shows strange characters in a new Codespace"
+    **Why:** the terminal printed a control sequence while it was still starting. Pasting a command there would fail.
+
+    **Fix:** press `Ctrl+C` to clear the line, then paste the command again.
+
 ??? question "Setup says it couldn't finish in a region"
     **Why:** Azure can't supply a resource in that region right now. Setup normally picks a region that works before it builds. If the problem only shows once building has started, setup lists exactly what it would delete and asks you first.
 
