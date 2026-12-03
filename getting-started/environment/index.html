@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+        <meta name="description" content="Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
       
       
         <meta name="author" content="Aetherion AirOps Reliability Engineering">
@@ -29,7 +29,7 @@
     
     
       
-        <title>1 · Set up - Azure SRE Agent NanoHack</title>
+        <title>1 · Set up - Azure SRE Agent MicroHack</title>
       
     
     
@@ -131,16 +131,16 @@
   
   
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Azure SRE Agent NanoHack">
-  <meta property="og:title" content="1 · Set up · Azure SRE Agent NanoHack">
-  <meta property="og:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta property="og:site_name" content="Azure SRE Agent MicroHack">
+  <meta property="og:title" content="1 · Set up · Azure SRE Agent MicroHack">
+  <meta property="og:description" content="Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/getting-started/environment/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1 · Set up · Azure SRE Agent NanoHack">
-  <meta name="twitter:description" content="Hands-on NanoHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
+  <meta name="twitter:title" content="1 · Set up · Azure SRE Agent MicroHack">
+  <meta name="twitter:description" content="Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/aetherion-airops-favicon-32.png">
@@ -182,7 +182,7 @@
 
 <header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Azure SRE Agent NanoHack" class="md-header__button md-logo" aria-label="Azure SRE Agent NanoHack" data-md-component="logo">
+    <a href="../.." title="Azure SRE Agent MicroHack" class="md-header__button md-logo" aria-label="Azure SRE Agent MicroHack" data-md-component="logo">
       
   <img src="../../assets/sre-agent-logo.svg" alt="logo">
 
@@ -195,7 +195,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Azure SRE Agent NanoHack
+            Azure SRE Agent MicroHack
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -454,12 +454,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Azure SRE Agent NanoHack" class="md-nav__button md-logo" aria-label="Azure SRE Agent NanoHack" data-md-component="logo">
+    <a href="../.." title="Azure SRE Agent MicroHack" class="md-nav__button md-logo" aria-label="Azure SRE Agent MicroHack" data-md-component="logo">
       
   <img src="../../assets/sre-agent-logo.svg" alt="logo">
 
     </a>
-    Azure SRE Agent NanoHack
+    Azure SRE Agent MicroHack
   </label>
   
     <div class="md-nav__source">
@@ -2115,7 +2115,7 @@
 </details>
 <details class="note">
 <summary>Using a GitHub Codespace?</summary>
-<p>Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type <code>pwsh</code> first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see <a href="../../reference/troubleshooting/">Troubleshooting</a>.</p>
+<p>Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type <code>pwsh</code> first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see <a href="../../reference/troubleshooting/">Troubleshooting</a>. If your editor asks whether you trust the folder, choose "Trust Folder &amp; Continue".</p>
 </details>
 <h2 id="2-copy-the-app-repository">2 · Copy the app repository<a class="headerlink" href="#2-copy-the-app-repository" title="Permanent link">&para;</a></h2>
 <p>The agent reads the app’s code from your own private copy.</p>
@@ -2139,7 +2139,7 @@
 <h2 id="4-run-the-setup-script">4 · Run the setup script<a class="headerlink" href="#4-run-the-setup-script" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
 </code></pre></div>
-<p>While it runs, read <a href="../overview/">Meet Aetherion</a>. The first run also installs two Azure CLI extensions, which takes about half a minute.</p>
+<p>While it runs, read <a href="../overview/">Meet Aetherion</a>. On your own computer, the first run also installs two Azure CLI extensions, which takes about half a minute.</p>
 <details class="note">
 <summary>Check first (optional)</summary>
 <p>Add <code>-PreflightOnly</code> to the same command. It checks access and capacity without creating anything.</p>
@@ -2244,7 +2244,7 @@
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Azure SRE Agent NanoHack · Release 1.0.0-rc.20261130.1
+      Azure SRE Agent MicroHack · Release 1.0.0-rc.20261130.1
     </div>
   
   
