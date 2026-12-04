@@ -81,7 +81,7 @@ body, input, button, .md-typeset { font-family: var(--pt-font); -webkit-font-smo
 .md-search__form { border-radius: 8px; }
 
 .md-tabs__link { font-size: .72rem; opacity: 1; color: rgba(243, 242, 241, .72); }
-[data-md-color-scheme="default"] .md-tabs__link { color: rgba(255, 255, 255, .86); }
+[data-md-color-scheme="default"] .md-tabs__link { color: #fff; }
 .md-tabs__link:hover { color: #fff; }
 .md-tabs__item { height: 2.75rem; }
 .md-tabs__link { display: flex; align-items: center; height: 100%; margin-top: 0; border-bottom: 2px solid transparent; }

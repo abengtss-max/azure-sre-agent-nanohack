@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2073,9 +2073,9 @@
 
 
 <h1 id="challenge-5-final-major-incident">Challenge 5 · Final major incident<a class="headerlink" href="#challenge-5-final-major-incident" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act IV · Major incident · Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
+<p class="aet-meta">Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
 
-<p><a href="../../assets/storyboard/img-challenge-7.webp"><img alt="Sam, Aria and Elena restore global check-in before peak departure" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-7.webp" /></a></p>
+<p><a href="../../assets/storyboard/img-challenge-7.webp"><img alt="Sam, Aria and Elena restore global check-in before peak departure. Speech bubbles: “Triage by business impact: restore in order.” “Get us flying before peak departure.” “Sev1 plan triggered automatically. Here’s the ranked list.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-7.webp" /></a></p>
 <p>Restore global check-in before peak departure. Flight Ops, Crew Scheduling, Booking &amp; Check-in and the API front door are failing, and your Sev1 plan has already woken the agent.</p>
 <p><strong>Your goal:</strong> check what the agent already did, then lead the rest of the recovery.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
@@ -2086,11 +2086,11 @@
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Open <strong>Incidents</strong>, select your alert, then <strong>Full page</strong>. Pick the row created today: its title starts with <code>[Sev1]</code>. Work in this thread.</li>
-<li><a href="#prompt">Paste the prompt</a>. Check each action against the change history. Which one can’t be undone exactly? <a href="../../help/verify-yourself/">How to</a></li>
-<li>Ask what is still broken. An image change must name the exact image and wait for you. <strong>Completed</strong> only means the turn ended.</li>
+<li><a href="#prompt">Paste the prompt</a>. Check each action against the change history. which one can’t be undone exactly? <a href="../../help/verify-yourself/">Check yourself</a></li>
+<li>Ask what is still broken with the <a href="#follow-up-prompt">follow-up prompt</a>. <strong>Completed</strong> only means the turn ended.</li>
 <li>Approve in the same thread, naming that exact image and nothing else.</li>
 <li>
-<p>From your own machine, compare the direct call with the API Management call:</p>
+<p>In your terminal, compare the direct call with the API Management call:</p>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$st</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="p">.\</span><span class="n">scripts</span><span class="p">\.</span><span class="n">env</span><span class="p">.</span><span class="n">aetherion</span><span class="p">.</span><span class="n">json</span> <span class="n">-Raw</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">(</span><span class="nb">Invoke-WebRequest</span> <span class="s2">"http://</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">gatewayIp</span><span class="p">)</span><span class="s2">/api/status"</span> <span class="n">-SkipHttpErrorCheck</span><span class="p">).</span><span class="n">StatusCode</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">(</span><span class="nb">Invoke-WebRequest</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$st</span><span class="p">.</span><span class="n">apimGatewayUrl</span><span class="p">)</span><span class="s2">/aetherion/api/status"</span> <span class="p">`</span>
@@ -2103,7 +2103,7 @@
 </div>
 </li>
 <li>
-<p>Check the tiles in your Operations Center, then reload your live report. Write the UTC time and values in your shift log. <a href="../../help/live-report/">How to</a></p>
+<p>Check the tiles in your Operations Center, then reload your live report. Write the UTC time and values in your shift log. <a href="../../help/live-report/">Live reports</a></p>
 </li>
 </ol>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
@@ -2112,6 +2112,11 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>to roll back each change. List every unattended action and how I can verify
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>it. What remains broken, what should I fix first, and which earlier evidence
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>or runbooks apply?
+</code></pre></div>
+<p id="follow-up-prompt">Follow-up prompt:</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>What is still broken, in order of passenger impact? For each, give the
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>evidence and the smallest reversible fix. An image change must name the exact
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>image and wait for my approval.
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">You're done when</p>
@@ -2122,7 +2127,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the API returns 200 through API Management</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your Sev1 alert fired during this challenge</li>
 </ul>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">5</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">5</span>
 </code></pre></div>
 </div>
 <p><strong>Keep for later:</strong> the thread link, your action audit, the service evidence and the recovery time, in your <a href="../../help/shift-log/">shift log</a>.</p>
@@ -2297,6 +2302,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

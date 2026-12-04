@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2073,12 +2073,12 @@
 
 
 <h1 id="challenge-3-controlled-recovery">Challenge 3 · Controlled recovery<a class="headerlink" href="#challenge-3-controlled-recovery" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
 
-<p><a href="../../assets/storyboard/img-challenge-3.webp"><img alt="Sam, Aria and Elena run a controlled recovery" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-3.webp" /></a></p>
+<p><a href="../../assets/storyboard/img-challenge-3.webp"><img alt="Sam, Aria and Elena run a controlled recovery. Speech bubbles: “Fix check-in, but do it safely.” “A change rolled out minutes ago. I can propose a reversible rollback for approval.” “Fix it, but ask me before you change anything.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-3.webp" /></a></p>
 <p>Elena wants check-in restored safely. The incident from Challenge 2 is still open.</p>
 <p><strong>Your goal:</strong> fix the booking fault with your approval, then check the setting and the latency.</p>
-<p>In Review mode the agent asks for your approval before it changes anything. It makes the change with its own access, not yours.</p>
+<p>In Review mode the agent asks for your approval before supported Azure changes, such as this fix. It makes the change with its own access, not yours.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">3</span>
 </code></pre></div>
@@ -2095,8 +2095,8 @@
 <li>
 <p>When the plan looks good, say "Apply the booking fix now."</p>
 </li>
-<li>When the approval card appears, check the command and the target. Then select <strong>Approve action</strong>. <a href="../../help/approve-action/">How to</a></li>
-<li>Check Booking &amp; Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. <a href="../../help/live-report/">How to</a></li>
+<li>When the approval card appears, check the command and the target. Then select <strong>Approve action</strong>. <a href="../../help/approve-action/">Approve actions</a></li>
+<li>Check Booking &amp; Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. <a href="../../help/live-report/">Live reports</a></li>
 </ol>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Check-in is still slow. Compare the live booking deployment with the
@@ -2245,6 +2245,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

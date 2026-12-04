@@ -324,9 +324,9 @@
   border-color: var(--aet-azure);
 }
 .aet-step.is-done {
-  background: var(--aet-healthy);
+  background: #107c10;
   color: #fff;
-  border-color: var(--aet-healthy);
+  border-color: #107c10;
 }
 .aet-progress-reset {
   display: inline-block;
@@ -462,11 +462,46 @@
 }
 .aet-complete-btn:hover { filter: brightness(1.06); }
 .aet-complete-btn.is-done {
-  background: var(--aet-healthy);
-  border-color: var(--aet-healthy);
+  background: #107c10;
+  border-color: #107c10;
   color: #fff;
 }
+.aet-complete-btn[aria-disabled="true"] {
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  border-color: var(--md-default-fg-color--lighter);
+  cursor: not-allowed;
+}
+.aet-complete-btn[aria-disabled="true"]:hover { filter: none; }
+.aet-complete-hint {
+  display: block;
+  margin-top: .4rem;
+  font-size: .78rem;
+  color: var(--md-default-fg-color--light);
+}
+.aet-complete-hint[hidden] { display: none; }
 .aet-complete-btn .aet-check { font-size: 1rem; line-height: 1; }
+
+/* Definition shown when an abbreviation has keyboard focus. */
+.aet-abbr-tip {
+  position: absolute;
+  z-index: 10;
+  max-width: 18rem;
+  padding: .35rem .6rem;
+  border-radius: 4px;
+  background: #323130;
+  color: #fff;
+  font-size: .75rem;
+  line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.md-typeset abbr[tabindex]:focus-visible { outline: 2px solid var(--aet-azure); outline-offset: 2px; }
+
+/* Small labels that were below 4.5:1 contrast. */
+[data-md-color-scheme="slate"] .aet-hero .aet-eyebrow,
+[data-md-color-scheme="slate"] .aet-steps-count { color: #50b0ff; }
+[data-md-color-scheme="default"] .aet-hero .aet-eyebrow,
+[data-md-color-scheme="default"] .aet-steps-count { color: #005a9e; }
 
 /* ---- Side-nav: completed challenge turns bold green with a check --------- */
 .md-nav__link.aet-nav-done {

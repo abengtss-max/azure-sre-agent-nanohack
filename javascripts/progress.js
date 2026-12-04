@@ -90,7 +90,7 @@
         '<span class="aet-steps-count">' + doneCount(set) + " of " + TOTAL + " complete \u00b7 " + pct(set) + "%</span>" +
       "</div>" +
       '<div class="aet-steps">' + seg + "</div>" +
-      (allDone ? '<div class="aet-steps-done">\ud83c\udf89 All challenges complete \u2014 nicely flown!</div>' : "");
+      (allDone ? '<div class="aet-steps-done">\ud83c\udf89 MicroHack complete: all ' + TOTAL + ' challenges done.</div>' : "");
     return wrap;
   }
 
@@ -368,6 +368,7 @@
   function boot() {
     var set = load();
     var challenge = currentChallenge();
+    var refreshComplete = null;
     markNav(set);
 
     if (challenge) {
@@ -386,31 +387,50 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "aet-complete-btn";
+        var hint = document.createElement("span");
+        hint.className = "aet-complete-hint";
+        hint.setAttribute("role", "status");
+        hint.hidden = true;
+        hint.textContent = "Tick every item above after your check passes.";
 
+        // The button is available only when every item in this "You're done when" box is ticked.
+        // A challenge that is already complete can always be undone.
+        var allTicked = function () {
+          var items = completion.querySelectorAll("input[type=checkbox]");
+          return Array.prototype.every.call(items, function (b) { return b.checked; });
+        };
         var render = function () {
           var done = load().has(challenge);
+          var locked = !done && !allTicked();
           btn.classList.toggle("is-done", done);
           btn.setAttribute("aria-pressed", String(done));
+          if (locked) btn.setAttribute("aria-disabled", "true"); else btn.removeAttribute("aria-disabled");
+          if (!locked) hint.hidden = true;
           btn.innerHTML = done
             ? '<span class="aet-check">\u2713</span> Challenge ' + challenge + " complete \u00b7 Undo"
             : '<span class="aet-check">\u2713</span> Mark Challenge ' + challenge + " complete";
         };
+        refreshComplete = render;
         btn.addEventListener("click", function () {
           var s = load();
+          if (!s.has(challenge) && !allTicked()) { hint.hidden = false; return; }
           if (s.has(challenge)) s.delete(challenge); else s.add(challenge);
           save(s);
           render();
           rerender();
           if (doneCount(s) === TOTAL && s.has(challenge)) celebrate();
         });
+        completion.addEventListener("change", render);
         render();
         box.appendChild(btn);
+        box.appendChild(hint);
         completion.appendChild(box);
       }
     }
 
     decorate();
     bindChecks();
+    if (refreshComplete) refreshComplete();
     bindFeedback();
     bindResets();
 
@@ -428,9 +448,10 @@
     }
 
     if (location.pathname.indexOf("/challenges/finish/") !== -1) {
-      var doneBox = document.querySelector(".md-content .admonition.success");
-      if (doneBox && !document.querySelector(".aet-steps-wrap")) {
-        doneBox.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your MicroHack progress")), doneBox.nextSibling);
+      // The panel sits directly under the page title, above the switch-off steps.
+      var finishTitle = document.querySelector(".md-content h1");
+      if (finishTitle && !document.querySelector(".aet-steps-wrap")) {
+        finishTitle.parentNode.insertBefore(addFooter(makeSteps(set, null, "Your MicroHack progress")), finishTitle.nextSibling);
       }
       var nextLink = document.querySelector(".md-footer__link--next");
       if (nextLink) nextLink.style.display = "none";

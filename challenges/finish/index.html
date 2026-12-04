@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -968,6 +968,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#before-you-leave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you leave: switch the agent off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-you-can-now-do" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -994,17 +1005,6 @@
     <span class="md-ellipsis">
       
         Tell us how it went
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#before-you-leave" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Before you leave
       
     </span>
   </a>
@@ -2042,6 +2042,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#before-you-leave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you leave: switch the agent off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-you-can-now-do" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2068,17 +2079,6 @@
     <span class="md-ellipsis">
       
         Tell us how it went
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#before-you-leave" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Before you leave
       
     </span>
   </a>
@@ -2117,24 +2117,30 @@
 
 
 <h1 id="finish">Finish<a class="headerlink" href="#finish" title="Permanent link">&para;</a></h1>
-<div class="admonition success">
-<p class="admonition-title">MicroHack complete</p>
-<p>You onboarded a read-only agent, fixed an incident with approval, let the agent recover on its own, led a major incident it had already started on, and briefed leadership.</p>
-</div>
+<h2 id="before-you-leave">Before you leave: switch the agent off<a class="headerlink" href="#before-you-leave" title="Permanent link">&para;</a></h2>
+<p>Do the extras first: they need your token and the lab files. Then switch these off:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Sev1 plan:</strong> in <strong>Triggers &amp; response plans</strong>, open your plan, set <strong>Status</strong> to <strong>Off</strong> and save.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Daily health check:</strong> in <strong>Automation</strong> → <strong>Scheduled tasks</strong>, switch your task to <strong>Off</strong>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Agent mode:</strong> set it back to <strong>Review</strong> (<a href="../../help/agent-mode/">Switch mode</a>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>GitHub token:</strong> in GitHub, <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong>, delete it.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Codespace:</strong> stop or delete it on <a href="https://github.com/codespaces">your Codespaces page</a>.</li>
+</ul>
+<p>Your facilitator removes your environment afterwards.</p>
 <h2 id="what-you-can-now-do">What you can now do<a class="headerlink" href="#what-you-can-now-do" title="Permanent link">&para;</a></h2>
 <div class="grid cards">
 <ul>
 <li>
 <p><strong>Investigate read-only</strong></p>
-<p>Find the cause, with evidence, before touching production.</p>
+<p>Find the cause with evidence.</p>
 </li>
 <li>
 <p><strong>Use a live report</strong></p>
-<p>Create it once and reload it in every incident.</p>
+<p>Create once, reload in every incident.</p>
 </li>
 <li>
 <p><strong>Recover safely</strong></p>
-<p>With your approval, or within limits you set.</p>
+<p>With approval, or within your limits.</p>
 </li>
 <li>
 <p><strong>Ground and extend</strong></p>
@@ -2190,7 +2196,7 @@
 </tbody>
 </table>
 <h2 id="tell-us-how-it-went">Tell us how it went<a class="headerlink" href="#tell-us-how-it-went" title="Permanent link">&para;</a></h2>
-<p>Two minutes. Your answers open as a GitHub issue that you review before sending. Don’t include tokens, keys or subscription IDs: the issue is public.</p>
+<p>Your answers open as a GitHub issue to review before sending. Don’t include tokens, keys or subscription IDs: the issue is public.</p>
 <form class="aet-feedback" data-repo="abengtss-max/azure-sre-agent-nanohack">
 <label>Overall, how was it?
 <select name="rating"><option value="">Choose</option><option>5 - Great</option><option>4 - Good</option><option>3 - OK</option><option>2 - Hard</option><option>1 - Poor</option></select></label>
@@ -2204,14 +2210,7 @@
 <textarea name="change" rows="3" maxlength="800"></textarea></label>
 <button type="submit" class="md-button md-button--primary">Review on GitHub</button>
 </form>
-<h2 id="before-you-leave">Before you leave<a class="headerlink" href="#before-you-leave" title="Permanent link">&para;</a></h2>
-<p>Switch these off so the agent can’t act again:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your Sev1 plan, and the daily health check</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Agent mode</strong>: set it back to <strong>Review</strong></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your GitHub token (and any Codespace)</li>
-</ul>
-<p>Your facilitator removes your environment after the session.</p>
+
 <p><button class="aet-progress-reset" type="button">Reset progress</button></p>
 <h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2328,6 +2327,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

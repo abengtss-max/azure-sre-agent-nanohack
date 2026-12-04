@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2117,38 +2117,37 @@
 
 
 <h1 id="challenge-1-onboard-and-baseline">Challenge 1 · Onboard and baseline<a class="headerlink" href="#challenge-1-onboard-and-baseline" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: broader than Reader</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader</p>
 
-<p><a href="../../assets/storyboard/img-challenge-1.webp"><img alt="Sam and Aria at the start of a quiet shift in the Global Operations Center" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-1.webp" /></a></p>
-<p>Your first shift starts quiet. Use it to learn what healthy looks like.</p>
+<p><a href="../../assets/storyboard/img-challenge-1.webp"><img alt="Sam and Aria at the start of a quiet shift in the Global Operations Center. Speech bubbles: “First job: learn what ‘healthy’ looks like.” “In Review mode I ask before supported Azure changes.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-1.webp" /></a></p>
 <p><strong>Your goal:</strong> set up the agent, record a healthy baseline and save a live report for later incidents.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">1</span>
 </code></pre></div>
-<p>No fault is injected. If a service isn’t green, run <code>.\scripts\reset-environment.ps1</code>.</p>
+<p>If a service isn’t green, run <code>.\scripts\reset-environment.ps1</code>.</p>
 <h2 id="part-a-create-and-connect-your-agent">Part A · Create and connect your agent<a class="headerlink" href="#part-a-create-and-connect-your-agent" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
-<p class="admonition-title">Keep access narrow</p>
-<p>Connect only your private app copy and <code>rg-aetherion</code>. If a chat shows a <strong>Grant permissions</strong> card, select <strong>Cancel</strong>.</p>
+<p class="admonition-title">Before you start: keep access narrow</p>
+<p><a href="../../help/connect-agent/#use-a-token">Create a GitHub token</a> for your app copy first: the GitHub sign-in asks for all your repositories. Connect only that copy and <code>rg-aetherion</code>. Cancel any <strong>Grant permissions</strong> card.</p>
 </div>
 <ol>
-<li>Open <a href="https://sre.azure.com/">sre.azure.com</a> with your lab account and select <strong>Create agent</strong>. Pick your subscription by name and <code>rg-aetherion</code>. <a href="../../help/create-agent/">How to</a></li>
+<li>Open <a href="https://sre.azure.com/">sre.azure.com</a> with the account that owns your subscription and select <strong>Create agent</strong>. Pick your subscription by name and <code>rg-aetherion</code>. <a href="../../help/create-agent/">Create agent</a></li>
 <li>Keep <strong>OpenAI (1x) · Preferred</strong>, never Anthropic, and keep <strong>Review</strong> mode.</li>
 <li>After deployment, select <strong>Set up your agent</strong>, then <strong>Full setup</strong>.</li>
-<li>Connect your app copy, the <code>aetherion-law</code> workspace and <strong>Reader</strong> on <code>rg-aetherion</code>. <a href="../../help/connect-agent/">How to</a></li>
+<li>Connect your app copy with the token (<strong><abbr title="Personal access token. A GitHub credential. Keep it out of chat.">PAT</abbr></strong>), the <code>aetherion-law</code> workspace and <strong>Reader</strong> on <code>rg-aetherion</code>. <a href="../../help/connect-agent/">Connect sources</a></li>
 </ol>
 <p>Checkpoint: <strong>Settings</strong> → <strong>General</strong> shows Review and OpenAI.</p>
 <h2 id="part-b-baseline-and-live-report">Part B · Baseline and live report<a class="headerlink" href="#part-b-baseline-and-live-report" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Start a new chat and <a href="#baseline-prompt">paste the baseline prompt</a>. Copy the time and values into your <a href="../../help/shift-log/">shift log</a>.</li>
-<li>Select <strong>Live reports</strong> → <strong>New report</strong> and <a href="#report-prompt">paste the report prompt</a>. Allow only tools that read data. <a href="../../help/live-report/">How to</a></li>
+<li>Select <strong>Live reports</strong> → <strong>New report</strong> and <a href="#report-prompt">paste the report prompt</a>. Allow only tools that read data. <a href="../../help/live-report/">Live reports</a></li>
 <li>Open the saved report and select <strong>Reload</strong>. Check two values against <a href="../../help/verify-yourself/#a-value-in-application-insights">Application Insights</a>.</li>
 </ol>
 <p>Checkpoint: the report shows current data.</p>
 <h2 id="part-c-daily-health-check">Part C · Daily health check<a class="headerlink" href="#part-c-daily-health-check" title="Permanent link">&para;</a></h2>
 <ol>
 <li>In your baseline chat, ask: “Schedule this health check daily at 08:00 UTC and report drift.”</li>
-<li>Check the task is <strong>On</strong> under <strong>Automation</strong> → <strong>Scheduled tasks</strong>. <a href="../../help/schedule-health-check/">How to</a></li>
+<li>Check the task is <strong>On</strong> under <strong>Automation</strong> → <strong>Scheduled tasks</strong>. <a href="../../help/schedule-health-check/">Schedule check</a></li>
 </ol>
 <h2 id="prompts">Prompts<a class="headerlink" href="#prompts" title="Permanent link">&para;</a></h2>
 <p id="baseline-prompt">Baseline prompt:</p>
@@ -2190,7 +2189,7 @@
 <summary>Something isn't working</summary>
 <ul>
 <li>Agent name rejected: its first 15 characters must be unique and differ from the resource group name.</li>
-<li>GitHub asks for all repositories: stop, and use a token for your one repository. <a href="../../help/connect-agent/#use-a-token">How to</a></li>
+<li>GitHub asks for all repositories: stop, and use a token for your one repository. <a href="../../help/connect-agent/#use-a-token">Create token</a></li>
 <li>Log connector name rejected: remove the spaces, for example <code>aetherion-app-logs</code>.</li>
 <li>The schedule shows 09:00: the portal uses local time, so 08:00 UTC appears as 09:00 at GMT+1.</li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
@@ -2231,7 +2230,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../../getting-started/sre-agent-fundamentals/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 3 · Meet the SRE Agent">
+          <a href="../../getting-started/sre-agent-fundamentals/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Meet the SRE Agent">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></g></svg>
@@ -2241,7 +2240,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                3 · Meet the SRE Agent
+                Meet the SRE Agent
               </div>
             </div>
           </a>
@@ -2305,6 +2304,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

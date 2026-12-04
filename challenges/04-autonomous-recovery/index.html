@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2095,35 +2095,32 @@
 
 
 <h1 id="challenge-4-autonomous-recovery-and-sev1-plan">Challenge 4 · Autonomous recovery and Sev1 plan<a class="headerlink" href="#challenge-4-autonomous-recovery-and-sev1-plan" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act III · Autonomous · Agent mode: Autonomous · Agent access: the changes you allow in <code>rg-aetherion</code></p>
+<p class="aet-meta">Agent mode: Autonomous · Agent access: wider from this challenge (API policies, subscription alerts)</p>
 
-<p><a href="../../assets/storyboard/img-challenge-6.webp"><img alt="Sam, Priya and Aria review the autonomous recovery" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-6.webp" /></a></p>
-<p>Baggage is failing for some passengers. This time the agent fixes it without you.</p>
+<p><a href="../../assets/storyboard/img-challenge-6.webp"><img alt="Sam, Priya and Aria review the autonomous recovery. Speech bubbles: “Small blast radius, known fix: you’ve got this one.” “Recovering autonomously within guardrails.” “Let’s make sure autonomy doesn’t mean runaway cost.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-6.webp" /></a></p>
 <p><strong>Your goal:</strong> let the agent fix baggage alone, then set up the Sev1 plan that Challenge 5 needs.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">4</span>
 </code></pre></div>
 <p>Let errors appear. Note the alert name the script prints, usually <code>aetherion-major-incident</code>.</p>
+<p>This start gives the agent two more roles: API Management Service Contributor on your API Management, and Monitoring Contributor on your subscription. <a href="../../getting-started/sre-agent-fundamentals/#what-it-can-access-in-this-lab">What it can access</a></p>
 <h2 id="part-a-let-the-agent-fix-it">Part A · Let the agent fix it<a class="headerlink" href="#part-a-let-the-agent-fix-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Reload your live report. Baggage failures can appear under another service. <a href="../../help/live-report/">How to</a></li>
-<li>Switch <strong>Agent mode</strong> to <strong>Autonomous</strong>. <a href="../../help/agent-mode/">How to</a></li>
+<li>Reload your live report. Baggage failures can appear under another service. <a href="../../help/live-report/">Live reports</a></li>
+<li>Switch <strong>Agent mode</strong> to <strong>Autonomous</strong>. <a href="../../help/agent-mode/">Switch mode</a></li>
 <li>Start a new chat and <a href="#prompt">paste the prompt</a>. It includes your limits.</li>
-<li>Read the actions the agent lists in its reply. Check that each one stayed within your limits.</li>
+<li>Check that each action the agent lists stayed within your limits.</li>
 </ol>
-<p>Checkpoint: after a reload, baggage is healthy and the reply lists only allowed changes.</p>
 <h2 id="part-b-prepare-the-sev1-plan">Part B · Prepare the Sev1 plan<a class="headerlink" href="#part-b-prepare-the-sev1-plan" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Under <strong>Incidents</strong>, connect <strong>Azure Monitor</strong> and select <strong>Save</strong>. <a href="../../help/sev1-plan/">How to</a></li>
+<li>Under <strong>Incidents</strong>, connect <strong>Azure Monitor</strong> and select <strong>Save</strong>. <a href="../../help/sev1-plan/">Sev1 plan</a></li>
+<li>In <strong>Triggers &amp; response plans</strong>, delete the default quickstart plan if it exists.</li>
 <li>
-<p>In <strong>Triggers &amp; response plans</strong>, delete the default quickstart plan if it exists.</p>
+<p>Select <strong>Create a response plan</strong>, enter these settings, then <strong>Next</strong> → <strong>Create</strong>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Set Title contains to your exact alert name</p>
 <p>Severity also matches other Sev1 alerts. Check the preview lists only yours.</p>
 </div>
-</li>
-<li>
-<p>Select <strong>Create a response plan</strong> and enter these settings. Then select <strong>Next</strong> → <strong>Create</strong>.</p>
 </li>
 </ol>
 <table>
@@ -2202,7 +2199,7 @@
 <li>The report says baggage is clean but requests fail: compare the failing route with the Kubernetes Service and pods.</li>
 <li>Old errors remain after recovery: check a window that starts after the fix.</li>
 <li>You lost your alert name: run <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName</code></li>
-<li>The wizard closes without saving: check the plan list before you retry, so you don't create duplicates. <a href="../../help/sev1-plan/">How to</a></li>
+<li>The wizard closes without saving: check the plan list before you retry, so you don't create duplicates. <a href="../../help/sev1-plan/">Sev1 plan</a></li>
 <li>Monitoring Contributor is missing: run <code>.\scripts\grant-agent-monitor-access.ps1</code>, wait a few minutes, then ask your facilitator if it still fails.</li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
@@ -2325,6 +2322,8 @@ Ask the agent for three cost levers and their reliability trade-offs, using only
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

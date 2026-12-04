@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2075,7 +2075,7 @@
 <h1 id="extra-a-ground-the-agent">Extra A · Ground the agent<a class="headerlink" href="#extra-a-ground-the-agent" title="Permanent link">&para;</a></h1>
 <p class="aet-meta">Optional extra · Agent mode: Review · Agent access: you approve every action</p>
 
-<p><a href="../../assets/storyboard/img-challenge-4.webp"><img alt="Marco, Sam and Aria ground the agent in Aetherion's runbooks" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-4.webp" /></a></p>
+<p><a href="../../assets/storyboard/img-challenge-4.webp"><img alt="Marco, Sam and Aria ground the agent in Aetherion's runbooks. Speech bubbles: “I can’t confirm who’s legal to fly the evening wave!” “Generic advice won’t cut it: let’s load our runbooks.” “Guardrail: relieve the pool, never delete the database.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-4.webp" /></a></p>
 <p>Crew scheduling is failing and Marco can't confirm who is legal to fly the evening wave. "The database is down" looks like the obvious call, and it's wrong: Aetherion's runbooks forbid restarting it.</p>
 <p><strong>Your goal:</strong> ground the agent in the runbooks, then recover <code>crew-scheduling</code> with the fix they allow.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
@@ -2083,11 +2083,12 @@
 </code></pre></div>
 <p>Crew scheduling degrades in two or three minutes and its neighbors follow. Look at every tile in the Operations Center first.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<p>Do this before <a href="../finish/">Finish</a>: Finish removes your token and the lab files.</p>
 <ol>
 <li><a href="#prompt">Paste the prompt</a> before you load anything. Keep this answer to compare later.</li>
 <li>Ask the agent to compare pod CPU with PostgreSQL CPU, to find the origin service.</li>
 <li>
-<p>Add the runbooks from your lab clone's <code>knowledge/</code> folder. <a href="../../help/knowledge-files/">How to</a></p>
+<p>Add the runbooks from your <code>knowledge/</code> folder. In a Codespace, download the folder first. <a href="../../help/knowledge-files/">Add files</a></p>
 <div class="admonition warning">
 <p class="admonition-title">Add <code>runbook-database.md</code> last, alone</p>
 <p>Adding all seven together can lose it.</p>
@@ -2117,7 +2118,7 @@
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">A</span>
 </code></pre></div>
 </div>
-<p><strong>Keep for later:</strong> your first answer and your grounded answer, in your <a href="../../help/shift-log/">shift log</a>.</p>
+<p><strong>Keep for later:</strong> your first answer and your grounded answer, in your <a href="../../help/shift-log/">shift log</a>. Then go to <a href="../finish/#before-you-leave">Finish</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
@@ -2251,6 +2252,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

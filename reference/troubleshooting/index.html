@@ -579,7 +579,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -607,7 +607,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -635,7 +635,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2188,12 +2188,12 @@
 <p><strong>Fix:</strong> use the name setup printed. Find it with <code>(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName</code>.</p>
 </details>
 <details class="question">
-<summary>kubectl isn't recognised</summary>
+<summary>kubectl isn't recognized</summary>
 <p><strong>Why:</strong> setup adds kubectl to the path for that terminal only.</p>
 <p><strong>Fix:</strong> run the <code>az aks install-cli</code> and <code>PATH</code> lines from <a href="../../getting-started/environment/">Set up</a> again in this terminal.</p>
 </details>
 <details class="question">
-<summary>start-challenge.ps1 isn't recognised</summary>
+<summary>start-challenge.ps1 isn't recognized</summary>
 <p><strong>Why:</strong> the scripts run from the lab folder.</p>
 <p><strong>Fix:</strong> run <code>Set-Location azure-sre-agent-nanohack</code>, then the command again.</p>
 </details>
@@ -2214,7 +2214,7 @@
 </details>
 <details class="question">
 <summary>GitHub asks for access to all repositories</summary>
-<p><strong>Fix:</strong> use a token for your one repository. <a href="../../help/connect-agent/#use-a-token">How to</a></p>
+<p><strong>Fix:</strong> use a token for your one repository. <a href="../../help/connect-agent/#use-a-token">Create token</a></p>
 </details>
 <h2 id="during-the-challenges">During the challenges<a class="headerlink" href="#during-the-challenges" title="Permanent link">&para;</a></h2>
 <details class="question">
@@ -2379,6 +2379,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

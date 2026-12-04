@@ -29,7 +29,7 @@
     
     
       
-        <title>1 · Set up - Azure SRE Agent MicroHack</title>
+        <title>Set up - Azure SRE Agent MicroHack</title>
       
     
     
@@ -132,14 +132,14 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure SRE Agent MicroHack">
-  <meta property="og:title" content="1 · Set up · Azure SRE Agent MicroHack">
+  <meta property="og:title" content="Set up · Azure SRE Agent MicroHack">
   <meta property="og:description" content="Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
   <meta property="og:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/getting-started/environment/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1 · Set up · Azure SRE Agent MicroHack">
+  <meta name="twitter:title" content="Set up · Azure SRE Agent MicroHack">
   <meta name="twitter:description" content="Hands-on MicroHack (3-4 hours): use the Azure SRE Agent to detect, investigate and recover live incidents on the Aetherion AirOps Tier-0 aviation platform.">
   <meta name="twitter:image" content="https://abengtss-max.github.io/azure-sre-agent-nanohack/assets/og-cover.jpg">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/aetherion-airops-favicon-16.png">
@@ -201,7 +201,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              1 · Set up
+              Set up
             
           </span>
         </div>
@@ -591,7 +591,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -609,7 +609,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -703,7 +703,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -731,7 +731,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2097,7 +2097,10 @@
 <h1 id="set-up">Set up<a class="headerlink" href="#set-up" title="Permanent link">&para;</a></h1>
 <p>Your facilitator gives you your own Azure subscription. You run one script that builds everything in it.</p>
 <h2 id="1-install-the-tools">1 · Install the tools<a class="headerlink" href="#1-install-the-tools" title="Permanent link">&para;</a></h2>
-<p>You need PowerShell 7, Azure CLI, kubectl, Helm, Git and a GitHub account. On Windows:</p>
+<p>You need PowerShell 7, Azure CLI, kubectl, Helm, Git and a GitHub account. Choose how you’ll work:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">macOS or Linux</label><label for="__tabbed_1_3">GitHub Codespace</label><label for="__tabbed_1_4">Dev container</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span> <span class="p">-</span><span class="o">-exact</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">AzureCLI</span> <span class="p">-</span><span class="o">-exact</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Helm</span><span class="p">.</span><span class="n">Helm</span> <span class="p">-</span><span class="o">-exact</span>
@@ -2108,38 +2111,54 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$env:PATH</span> <span class="p">=</span> <span class="s2">"$HOME\.azure-kubectl;$HOME\.azure-kubelogin;$env:PATH"</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">kubectl</span> <span class="n">version</span> <span class="p">-</span><span class="n">-client</span>
 </code></pre></div>
-<p>On macOS or Linux, install the same tools with your package manager and run the scripts in <code>pwsh</code>.</p>
-<details class="note">
-<summary>Prefer not to install tools?</summary>
-<p>Open the lab repository in its dev container instead. You need a container host, such as Docker Desktop.</p>
-</details>
-<details class="note">
-<summary>Using a GitHub Codespace?</summary>
-<p>Open the lab repository in a Codespace: it has every tool and opens in PowerShell. If you see "command not found", type <code>pwsh</code> first. A Codespace stops when idle: in your GitHub settings, raise the idle timeout (up to 240 minutes) before you start. If it restarts, see <a href="../../reference/troubleshooting/">Troubleshooting</a>. If your editor asks whether you trust the folder, choose "Trust Folder &amp; Continue".</p>
-</details>
+</div>
+<div class="tabbed-block">
+<p>Install PowerShell 7, Azure CLI, Helm and Git with your package manager, then run <code>pwsh</code>. Then install kubectl (add <code>sudo</code> if <code>/usr/local/bin</code> isn’t writable):</p>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">az</span> <span class="n">aks</span> <span class="nb">install-cli</span> <span class="p">-</span><span class="n">-client-version</span> <span class="n">v1</span><span class="p">.</span><span class="n">35</span><span class="p">.</span><span class="n">9</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">kubectl</span> <span class="n">version</span> <span class="p">-</span><span class="n">-client</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<ul>
+<li>First, in GitHub open <strong>Settings</strong> → <strong>Codespaces</strong> and raise the idle timeout to 240 minutes.</li>
+<li>In the lab repository select <strong>Code</strong> → <strong>Codespaces</strong> → <strong>Create codespace on main</strong>. If asked, choose <strong>Trust Folder &amp; Continue</strong>.</li>
+<li>It opens in PowerShell: type <code>pwsh</code> if you see “command not found”. The lab is already open, so skip the <code>git clone</code> below.</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>You need a container host, such as Docker Desktop. Clone the lab (step 2), then reopen it in the container.</p>
+</div>
+</div>
+</div>
 <h2 id="2-copy-the-app-repository">2 · Copy the app repository<a class="headerlink" href="#2-copy-the-app-repository" title="Permanent link">&para;</a></h2>
 <p>The agent reads the app’s code from your own private copy.</p>
 <ol>
 <li>Open the <a href="https://github.com/abengtss-max/aetherion-airops-platform">aetherion-airops-platform</a> template on GitHub.</li>
 <li>Select <strong>Use this template</strong> → <strong>Create a new repository</strong>.</li>
 <li>Name it <code>aetherion-airops-platform</code> and select <strong>Private</strong> (the form may default to Public). If the name is taken, add your initials and use that name later.</li>
-<li>Use a template copy, not a fork. Issues are on by default, so the form has no switch for them.</li>
+<li>Use a template copy, not a fork.</li>
 </ol>
-<p>Then get the lab:</p>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">abengtss-max</span><span class="p">/</span><span class="n">azure-sre-agent-nanohack</span><span class="p">.</span><span class="n">git</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-Location</span> <span class="n">azure-sre-agent-nanohack</span>
+<p>Then, on your own computer, get the lab:</p>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">abengtss-max</span><span class="p">/</span><span class="n">azure-sre-agent-nanohack</span><span class="p">.</span><span class="n">git</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Set-Location</span> <span class="n">azure-sre-agent-nanohack</span>
 </code></pre></div>
 <h2 id="3-sign-in">3 · Sign in<a class="headerlink" href="#3-sign-in" title="Permanent link">&para;</a></h2>
 <p>Your facilitator makes you Owner of your subscription before you start.</p>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">az</span> <span class="n">login</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">az</span> <span class="n">account</span> <span class="nb">set </span><span class="p">-</span><span class="n">-subscription</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">az</span> <span class="n">account</span> <span class="n">show</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"{subscriptionId:id, name:name}"</span> <span class="n">-o</span> <span class="n">table</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">az</span> <span class="n">login</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">az</span> <span class="n">account</span> <span class="nb">set </span><span class="p">-</span><span class="n">-subscription</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">az</span> <span class="n">account</span> <span class="n">show</span> <span class="p">-</span><span class="n">-query</span> <span class="s2">"{subscriptionId:id, name:name}"</span> <span class="n">-o</span> <span class="n">table</span>
 </code></pre></div>
 <p>If <code>az login</code> lists several subscriptions, press <strong>Enter</strong> to keep the default. The second command selects yours. Check that <code>subscriptionId</code> matches the ID your facilitator gave you.</p>
 <h2 id="4-run-the-setup-script">4 · Run the setup script<a class="headerlink" href="#4-run-the-setup-script" title="Permanent link">&para;</a></h2>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">provision-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span>
 </code></pre></div>
-<p>While it runs, read <a href="../overview/">Meet Aetherion</a>. On your own computer, the first run also installs two Azure CLI extensions, which takes about half a minute.</p>
+<p><strong>What to expect:</strong></p>
+<ul>
+<li>About 15 minutes. A <strong>Still working</strong> line each minute is normal.</li>
+<li>It builds <code>rg-aetherion</code> (<abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr>, PostgreSQL, API Management, Managed Grafana, monitoring) and a load generator. Your subscription pays for them until your facilitator removes them.</li>
+<li>Success ends with <strong>Ready for you to start the MicroHack</strong>. A <strong>[PENDING]</strong> request-logs line is fine: <a href="../../reference/troubleshooting/#setup">why</a>.</li>
+</ul>
+<p>While it runs, read <a href="../overview/">Meet Aetherion</a>. On your own computer, the first run also installs two Azure CLI extensions (about half a minute).</p>
 <details class="note">
 <summary>Check first (optional)</summary>
 <p>Add <code>-PreflightOnly</code> to the same command. It checks access and capacity without creating anything.</p>
@@ -2151,10 +2170,10 @@
 <div class="admonition success">
 <p class="admonition-title">You're ready when</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the script finishes and validation passes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your <a href="../../help/shift-log/">shift log</a> has the Operations Center link, the Grafana link, your resource group and your alert name</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> the script ends with <strong>Ready for you to start the MicroHack</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your <a href="../../help/shift-log/">shift log</a> has the Operations Center link, the Grafana link, your resource group and your alert name (<a href="../../help/find-your-links/">find your links</a>)</li>
 </ul>
-<p><a class="md-button.md-button--primary" href="../overview/">Next: Meet Aetherion</a></p>
+<p><a class="md-button md-button--primary" href="../overview/">Next: Meet Aetherion</a></p>
 </div>
 <details class="question">
 <summary>If setup fails</summary>
@@ -2162,8 +2181,8 @@
 <li>Fix the error shown, then run the same command again. It reuses your saved settings.</li>
 <li>Resource groups exist but your settings file is missing? Reconnect to them:</li>
 </ul>
-<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">attach-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span> <span class="n">-ResourceGroup</span> <span class="s2">"rg-aetherion"</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
+<div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">attach-environment</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-SubscriptionId</span> <span class="s2">"&lt;assigned-subscription-id&gt;"</span> <span class="n">-ResourceGroup</span> <span class="s2">"rg-aetherion"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">04-validate</span><span class="p">.</span><span class="n">ps1</span>
 </code></pre></div>
 <ul>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
@@ -2221,13 +2240,13 @@
         
         
           
-          <a href="../overview/" class="md-footer__link md-footer__link--next" aria-label="Next: 2 · Meet Aetherion">
+          <a href="../overview/" class="md-footer__link md-footer__link--next" aria-label="Next: Meet Aetherion">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                2 · Meet Aetherion
+                Meet Aetherion
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2278,6 +2297,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

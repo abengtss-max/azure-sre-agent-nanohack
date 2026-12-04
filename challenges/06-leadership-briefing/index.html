@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2073,10 +2073,10 @@
 
 
 <h1 id="challenge-6-leadership-briefing">Challenge 6 · Leadership briefing<a class="headerlink" href="#challenge-6-leadership-briefing" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: broader than Reader</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader</p>
 
-<p><a href="../../assets/storyboard/img-challenge-8.webp"><img alt="Sam and Elena brief airline leadership as boarding resumes" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-8.webp" /></a></p>
-<p>Boarding resumes. A green Operations Center doesn't close the incident. Elena isn't technical, but she needs to know what happened, whether we're stable and what could still go wrong.</p>
+<p><a href="../../assets/storyboard/img-challenge-8.webp"><img alt="Sam and Elena brief airline leadership as boarding resumes. Speech bubbles: “Impact, root cause, recovery, and what we’ll do differently.” “Clear enough for the board. Well flown.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-8.webp" /></a></p>
+<p>Boarding resumes, but a green Operations Center doesn't close the incident. Elena isn't technical: she needs to know what happened, whether we're stable and what could still go wrong.</p>
 <p><strong>Your goal:</strong> make two finished files for two audiences: a short leadership deck in PowerPoint, and a separate engineering <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr>. They build on Challenges 2 to 5: the evidence is already in your Sev1 thread.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="nb">start-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">6</span>
@@ -2084,8 +2084,8 @@
 <p>No fault is added and load returns to steady state. Wait until every tile in the Operations Center is green.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Switch <strong>Agent mode</strong> back to <strong>Review</strong>. <a href="../../help/agent-mode/">How to</a></li>
-<li>Reload your live report. Add the current values to your <a href="../../help/shift-log/">shift log</a>. <a href="../../help/live-report/">How to</a></li>
+<li>Switch <strong>Agent mode</strong> back to <strong>Review</strong>. <a href="../../help/agent-mode/">Switch mode</a></li>
+<li>Reload your live report. Add the current values to your <a href="../../help/shift-log/">shift log</a>. <a href="../../help/live-report/">Live reports</a></li>
 <li>
 <p>Open your Challenge 5 thread: <strong>Incidents</strong>, your alert, then <strong>Full page</strong>.</p>
 <div class="admonition warning">
@@ -2096,10 +2096,9 @@
 <li>
 <p><a href="#prompt">Paste the prompt</a>. It is complete: you add nothing.</p>
 </li>
-<li>Download both files and open the deck. Check it against the <a href="../../help/leadership-deck/">leadership deck checklist</a>. <a href="../../help/download-file/">How to</a></li>
+<li>Download both files and open the deck. Check it against the <a href="../../help/leadership-deck/">leadership deck checklist</a>. <a href="../../help/download-file/">Download files</a></li>
 <li>Check the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> holds the technical detail and the deck holds none.</li>
 </ol>
-<p>The deck answers six questions: What happened? Are we stable now? Why did it happen? How did we recover? Could it happen again? What happens next?</p>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Write the close-out for the major incident in this thread, for Aetherion
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>AirOps airline leadership and for the engineers who take over. Use only
@@ -2147,6 +2146,7 @@
 </code></pre></div>
 </div>
 <p><strong>Keep for later:</strong> the deck, the <abbr title="Root cause analysis. What happened, why, and what will change.">RCA</abbr> and your report link, in your <a href="../../help/shift-log/">shift log</a>.</p>
+<p><strong>Finished early?</strong> Do the <a href="../extra-a-ground-the-agent/">extras</a> before <a href="../finish/">Finish</a>: it asks you to remove what they need.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
@@ -2157,9 +2157,9 @@
 <details class="question">
 <summary>Something isn't working</summary>
 <ul>
-<li>Agent mode still says Autonomous: wait for it to show Review. <a href="../../help/agent-mode/">How to</a></li>
+<li>Agent mode still says Autonomous: wait for it to show Review. <a href="../../help/agent-mode/">Switch mode</a></li>
 <li>The agent says it has no evidence: you left your Sev1 thread. Go back to it.</li>
-<li>The download link fails: reopen the chat, retry once, then ask for a fresh file. <a href="../../help/download-file/">How to</a></li>
+<li>The download link fails: reopen the chat, retry once, then ask for a fresh file. <a href="../../help/download-file/">Download files</a></li>
 <li>More help: <a href="../../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
 </details>
@@ -2285,6 +2285,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

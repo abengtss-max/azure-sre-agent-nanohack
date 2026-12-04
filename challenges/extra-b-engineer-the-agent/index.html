@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2075,7 +2075,7 @@
 <h1 id="extra-b-engineer-the-agent">Extra B · Engineer the agent<a class="headerlink" href="#extra-b-engineer-the-agent" title="Permanent link">&para;</a></h1>
 <p class="aet-meta">Optional extra · Agent mode: Review · Agent access: unchanged, nothing to fix</p>
 
-<p><a href="../../assets/storyboard/img-challenge-5.webp"><img alt="Sam and Aria engineer a specialist subagent and reusable skill" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-5.webp" /></a></p>
+<p><a href="../../assets/storyboard/img-challenge-5.webp"><img alt="Sam and Aria engineer a specialist subagent and reusable skill. Speech bubbles: “We keep doing the same triage: let’s make it reusable.” “Building an AKS triage subagent and a recovery skill, guardrails baked in.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-5.webp" /></a></p>
 <p>The platform is stable, so it's a good time to invest in tooling. You've repeated the same Kubernetes triage and the same crew recovery. Make both reusable.</p>
 <p><strong>Your goal:</strong> build an <abbr title="Azure Kubernetes Service. The cluster that runs the services.">AKS</abbr> specialist subagent with only the tools it needs, then encode the crew recovery as a skill.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
@@ -2083,9 +2083,10 @@
 </code></pre></div>
 <p>No fault is injected, so the Operations Center stays green while you build.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<p>Do this before <a href="../finish/">Finish</a>: Finish removes your Codespace and the lab files.</p>
 <ol>
 <li>In your lab clone, read <code>agents/aks-triage.agent.yaml</code> and <code>skills/crew-query-path-recovery/SKILL.md</code>. Ask the agent why these eight tools, and not the rest.</li>
-<li>Create the <code>aks-triage</code> subagent from the <strong>YAML</strong> tab, not the Form. <a href="../../help/subagent/">How to</a></li>
+<li>Create the <code>aks-triage</code> subagent from the <strong>YAML</strong> tab, not the Form. <a href="../../help/subagent/">Create subagent</a></li>
 <li>
 <p>Check it has the kubectl read tool, not the write tool.</p>
 <div class="admonition warning">
@@ -2096,7 +2097,7 @@
 <li>
 <p>Type <code>/agent</code>, select <code>aks-triage</code>, then <a href="#prompt">paste the prompt</a>. Check the answer names <code>aks-triage</code>.</p>
 </li>
-<li>Create the skill <code>crew-query-path-recovery</code> from the whole <code>SKILL.md</code> file. <a href="../../help/skill/">How to</a></li>
+<li>Create the skill <code>crew-query-path-recovery</code> from the whole <code>SKILL.md</code> file. <a href="../../help/skill/">Create skill</a></li>
 <li>Decide which agent should own the skill, and write why in your shift log.</li>
 </ol>
 <h2 id="prompt">Prompt<a class="headerlink" href="#prompt" title="Permanent link">&para;</a></h2>
@@ -2115,7 +2116,7 @@
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">B</span>
 </code></pre></div>
 </div>
-<p><strong>Keep for later:</strong> your tool list and who owns the skill, in your <a href="../../help/shift-log/">shift log</a>.</p>
+<p><strong>Keep for later:</strong> your tool list and who owns the skill, in your <a href="../../help/shift-log/">shift log</a>. Then go to <a href="../finish/#before-you-leave">Finish</a>.</p>
 <details class="tip">
 <summary>Hints</summary>
 <ul>
@@ -2247,6 +2248,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>

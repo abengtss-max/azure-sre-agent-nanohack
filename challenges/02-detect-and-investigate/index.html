@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    1 · Set up
+    Set up
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    2 · Meet Aetherion
+    Meet Aetherion
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    3 · Meet the SRE Agent
+    Meet the SRE Agent
   
 
     
@@ -2073,9 +2073,9 @@
 
 
 <h1 id="challenge-2-detect-and-investigate">Challenge 2 · Detect and investigate<a class="headerlink" href="#challenge-2-detect-and-investigate" title="Permanent link">&para;</a></h1>
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader</p>
 
-<p><a href="../../assets/storyboard/img-challenge-2.webp"><img alt="Sam and Aria investigate the slow check-in read-only" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-2.webp" /></a></p>
+<p><a href="../../assets/storyboard/img-challenge-2.webp"><img alt="Sam and Aria investigate the slow check-in read-only. Speech bubbles: “Is check-in slow because something broke, or just busy?” “Read-only. Let’s correlate latency with CPU and replicas first.”" class="story-banner" loading="lazy" src="../../assets/storyboard/img-challenge-2.webp" /></a></p>
 <p>Check-in has slowed during a departure surge. Challenge 3 fixes this same incident.</p>
 <p><strong>Your goal:</strong> find the likely cause from two signals, without changing production.</p>
 <h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
@@ -2084,8 +2084,8 @@
 <p>Wait a few minutes until the Operations Center shows the slowdown. Most booking requests succeed but slowly, and a few time out at the gateway, so the error rate can still look close to zero.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open your Operations Center and note which service tile isn't green. <a href="../../help/operations-center/">How to</a></li>
-<li>Reload your live report and compare booking latency with the baseline in your <a href="../../help/shift-log/">shift log</a>. <a href="../../help/live-report/">How to</a></li>
+<li>Open your Operations Center and note which service tile isn't green. <a href="../../help/operations-center/">Operations Center</a></li>
+<li>Reload your live report and compare booking latency with the baseline in your <a href="../../help/shift-log/">shift log</a>. <a href="../../help/live-report/">Live reports</a></li>
 <li>Start a new chat and <a href="#prompt">paste the prompt</a>.</li>
 <li>Ask the agent which two signals best support its answer.</li>
 <li>Write the likely cause, the two signals and a proposed fix in your shift log. Don't apply the fix.</li>
@@ -2099,7 +2099,7 @@
 <p class="admonition-title">You're done when</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> your shift log has the likely cause, two signals and a proposed fix</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> nothing in Azure has changed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> you approved nothing, so nothing in Azure changed</li>
 </ul>
 <div class="language-powershell highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">check-challenge</span><span class="p">.</span><span class="n">ps1</span> <span class="n">2</span>
 </code></pre></div>
@@ -2111,7 +2111,7 @@
 <li>Compare the change from your baseline, not unrelated time windows.</li>
 <li>High latency with low CPU points to waiting, not saturation.</li>
 <li>Compare the live configuration with the manifest in your connected repository.</li>
-<li>Cross-check the change in the Operations Center and Application Insights. <a href="../../help/find-your-links/">How to</a></li>
+<li>Cross-check the change in the Operations Center and Application Insights. <a href="../../help/find-your-links/">Find your links</a></li>
 <li>Learn more: <a href="https://learn.microsoft.com/azure/sre-agent/deep-investigation">Deep investigation</a> · <a href="https://learn.microsoft.com/azure/sre-agent/root-cause-analysis">Root cause analysis</a></li>
 </ul>
 </details>
@@ -2236,6 +2236,8 @@
         <script src="../../javascripts/consent.js"></script>
       
         <script src="../../javascripts/progress.js"></script>
+      
+        <script src="../../javascripts/a11y.js"></script>
       
     
   </body>
