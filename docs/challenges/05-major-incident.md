@@ -4,9 +4,9 @@ description: Check what your Sev1 plan already did, then lead the recovery of Fl
 
 # Challenge 5 · Final major incident
 
-<p class="aet-meta">Act IV · Major incident · Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
+<p class="aet-meta">Agent mode: Autonomous (your Sev1 plan) · Agent access: what your plan and limits allow</p>
 
-[![Sam, Aria and Elena restore global check-in before peak departure](../assets/storyboard/img-challenge-7.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-7.webp)
+[![Sam, Aria and Elena restore global check-in before peak departure. Speech bubbles: “Triage by business impact: restore in order.” “Get us flying before peak departure.” “Sev1 plan triggered automatically. Here’s the ranked list.”](../assets/storyboard/img-challenge-7.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-7.webp)
 
 Restore global check-in before peak departure. Flight Ops, Crew Scheduling, Booking & Check-in and the API front door are failing, and your Sev1 plan has already woken the agent.
 
@@ -25,10 +25,10 @@ The script waits for any earlier alert of yours to clear. Give the faults a few 
 ## Steps
 
 1. Open **Incidents**, select your alert, then **Full page**. Pick the row created today: its title starts with `[Sev1]`. Work in this thread.
-2. [Paste the prompt](#prompt). Check each action against the change history. Which one can’t be undone exactly? [How to](../help/verify-yourself.md)
-3. Ask what is still broken. An image change must name the exact image and wait for you. **Completed** only means the turn ended.
+2. [Paste the prompt](#prompt). Check each action against the change history. which one can’t be undone exactly? [Check yourself](../help/verify-yourself.md)
+3. Ask what is still broken with the [follow-up prompt](#follow-up-prompt). **Completed** only means the turn ended.
 4. Approve in the same thread, naming that exact image and nothing else.
-5. From your own machine, compare the direct call with the API Management call:
+5. In your terminal, compare the direct call with the API Management call:
 
     ```powershell
     $st = Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json
@@ -41,7 +41,7 @@ The script waits for any earlier alert of yours to clear. Give the faults a few 
     !!! warning "Green doesn't mean the API works"
         The Operations Center skips API Management.
 
-6. Check the tiles in your Operations Center, then reload your live report. Write the UTC time and values in your shift log. [How to](../help/live-report.md)
+6. Check the tiles in your Operations Center, then reload your live report. Write the UTC time and values in your shift log. [Live reports](../help/live-report.md)
 
 ## Prompt
 
@@ -51,6 +51,15 @@ changes inside rg-aetherion, never delete a data resource, and tell me how
 to roll back each change. List every unattended action and how I can verify
 it. What remains broken, what should I fix first, and which earlier evidence
 or runbooks apply?
+```
+
+Follow-up prompt:
+{ #follow-up-prompt }
+
+```text
+What is still broken, in order of passenger impact? For each, give the
+evidence and the smallest reversible fix. An image change must name the exact
+image and wait for my approval.
 ```
 
 !!! success "You're done when"

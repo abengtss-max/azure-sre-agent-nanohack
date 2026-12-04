@@ -1,10 +1,8 @@
 # Challenge 1 · Onboard and baseline
 
-<p class="aet-meta">Act I · Foundation · Agent mode: Review · Agent access: broader than Reader</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader</p>
 
-[![Sam and Aria at the start of a quiet shift in the Global Operations Center](../assets/storyboard/img-challenge-1.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-1.webp)
-
-Your first shift starts quiet. Use it to learn what healthy looks like.
+[![Sam and Aria at the start of a quiet shift in the Global Operations Center. Speech bubbles: “First job: learn what ‘healthy’ looks like.” “In Review mode I ask before supported Azure changes.”](../assets/storyboard/img-challenge-1.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-1.webp)
 
 **Your goal:** set up the agent, record a healthy baseline and save a live report for later incidents.
 
@@ -14,24 +12,24 @@ Your first shift starts quiet. Use it to learn what healthy looks like.
 .\scripts\start-challenge.ps1 1
 ```
 
-No fault is injected. If a service isn’t green, run `.\scripts\reset-environment.ps1`.
+If a service isn’t green, run `.\scripts\reset-environment.ps1`.
 
 ## Part A · Create and connect your agent
 
-!!! warning "Keep access narrow"
-    Connect only your private app copy and `rg-aetherion`. If a chat shows a **Grant permissions** card, select **Cancel**.
+!!! warning "Before you start: keep access narrow"
+    [Create a GitHub token](../help/connect-agent.md#use-a-token) for your app copy first: the GitHub sign-in asks for all your repositories. Connect only that copy and `rg-aetherion`. Cancel any **Grant permissions** card.
 
-1. Open [sre.azure.com](https://sre.azure.com/) with your lab account and select **Create agent**. Pick your subscription by name and `rg-aetherion`. [How to](../help/create-agent.md)
+1. Open [sre.azure.com](https://sre.azure.com/) with the account that owns your subscription and select **Create agent**. Pick your subscription by name and `rg-aetherion`. [Create agent](../help/create-agent.md)
 2. Keep **OpenAI (1x) · Preferred**, never Anthropic, and keep **Review** mode.
 3. After deployment, select **Set up your agent**, then **Full setup**.
-4. Connect your app copy, the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [How to](../help/connect-agent.md)
+4. Connect your app copy with the token (**PAT**), the `aetherion-law` workspace and **Reader** on `rg-aetherion`. [Connect sources](../help/connect-agent.md)
 
 Checkpoint: **Settings** → **General** shows Review and OpenAI.
 
 ## Part B · Baseline and live report
 
 1. Start a new chat and [paste the baseline prompt](#baseline-prompt). Copy the time and values into your [shift log](../help/shift-log.md).
-2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only tools that read data. [How to](../help/live-report.md)
+2. Select **Live reports** → **New report** and [paste the report prompt](#report-prompt). Allow only tools that read data. [Live reports](../help/live-report.md)
 3. Open the saved report and select **Reload**. Check two values against [Application Insights](../help/verify-yourself.md#a-value-in-application-insights).
 
 Checkpoint: the report shows current data.
@@ -39,7 +37,7 @@ Checkpoint: the report shows current data.
 ## Part C · Daily health check
 
 1. In your baseline chat, ask: “Schedule this health check daily at 08:00 UTC and report drift.”
-2. Check the task is **On** under **Automation** → **Scheduled tasks**. [How to](../help/schedule-health-check.md)
+2. Check the task is **On** under **Automation** → **Scheduled tasks**. [Schedule check](../help/schedule-health-check.md)
 
 ## Prompts
 
@@ -85,7 +83,7 @@ AI analysis. Mark missing data as missing, never as healthy.
 
 ??? question "Something isn't working"
     - Agent name rejected: its first 15 characters must be unique and differ from the resource group name.
-    - GitHub asks for all repositories: stop, and use a token for your one repository. [How to](../help/connect-agent.md#use-a-token)
+    - GitHub asks for all repositories: stop, and use a token for your one repository. [Create token](../help/connect-agent.md#use-a-token)
     - Log connector name rejected: remove the spaces, for example `aetherion-app-logs`.
     - The schedule shows 09:00: the portal uses local time, so 08:00 UTC appears as 09:00 at GMT+1.
     - More help: [Troubleshooting](../reference/troubleshooting.md)

@@ -1,6 +1,6 @@
 # Glossary
 
-The one place every term is defined. Hover over an acronym anywhere on the site to see the same definition.
+The one place every term is defined. Hover over or tab to an underlined term to see its definition.
 
 | Term | Meaning |
 |---|---|

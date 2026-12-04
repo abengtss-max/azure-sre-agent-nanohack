@@ -31,7 +31,7 @@ You meet them as the day goes on. You don’t need to remember them now.
 
     ---
 
-    Your AI teammate. You onboard it in Challenge 1 and decide what it may do.
+    Your AI teammate, called “the agent” in the challenges. You onboard it in Challenge 1 and decide what it may do.
 
 -   ![Portrait of Elena Vasquez](../assets/cast/elena.webp){ .cast-portrait loading=lazy }
 
@@ -75,7 +75,7 @@ Finished early? Extra A gives the agent Aetherion’s runbooks. Extra B builds a
 ## Five rules for the day
 
 - Do the challenges in order. Challenge 3 continues Challenge 2, and Challenge 5 needs the plan from Challenge 4.
-- Start each challenge with `start-challenge.ps1` and finish with `check-challenge.ps1`. Some checks ask you to confirm things yourself; answer honestly.
+- Start each challenge with `start-challenge.ps1` and finish with `check-challenge.ps1`. A pass ends with “Pass: Challenge N is done.” Some checks ask you to confirm things yourself; answer honestly.
 - The start script breaks something but doesn’t say what. Finding it is your job.
 - Let the agent do the work. Use `kubectl` only to check what it tells you.
 - Keep your [shift log](../help/shift-log.md) up to date. Later challenges need it.

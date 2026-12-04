@@ -17,10 +17,12 @@ hide:
 # Keep Aetherion AirOps flying
 
 You're the new reliability team at Aetherion AirOps, a fictional airline. Over six
-challenges you work with Azure SRE Agent. First you guide it. Then you let it fix
-things on its own, within limits you set.
+challenges you use Azure SRE Agent, an AI teammate that investigates and fixes
+incidents: first with your approval, then within limits you set.
 
-<p class="aet-meta">6 challenges · about 3–4 hours, plus setup · your own Azure subscription</p>
+<p class="aet-meta">6 challenges · about 3–4 hours, plus about 15 minutes of setup · your own Azure subscription</p>
+
+**You need:** Owner on your Azure subscription, a GitHub account and PowerPoint (for Challenge 6). **Stuck?** Every page has a “Something isn’t working” box, and your facilitator can help.
 
 [Start with setup](getting-started/environment.md){ .md-button .md-button--primary }
 </div>
@@ -57,4 +59,4 @@ things on its own, within limits you set.
 
 </div>
 
-Finished early? Try the [optional extras](challenges/extra-a-ground-the-agent.md).
+Finished early? Try the [optional extras](challenges/extra-a-ground-the-agent.md) before you go to Finish.

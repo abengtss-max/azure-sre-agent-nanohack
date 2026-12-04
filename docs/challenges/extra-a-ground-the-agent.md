@@ -6,7 +6,7 @@ description: Optional extra. Load Aetherion's runbooks into the agent so it reco
 
 <p class="aet-meta">Optional extra · Agent mode: Review · Agent access: you approve every action</p>
 
-[![Marco, Sam and Aria ground the agent in Aetherion's runbooks](../assets/storyboard/img-challenge-4.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-4.webp)
+[![Marco, Sam and Aria ground the agent in Aetherion's runbooks. Speech bubbles: “I can’t confirm who’s legal to fly the evening wave!” “Generic advice won’t cut it: let’s load our runbooks.” “Guardrail: relieve the pool, never delete the database.”](../assets/storyboard/img-challenge-4.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-4.webp)
 
 Crew scheduling is failing and Marco can't confirm who is legal to fly the evening wave. "The database is down" looks like the obvious call, and it's wrong: Aetherion's runbooks forbid restarting it.
 
@@ -22,9 +22,11 @@ Crew scheduling degrades in two or three minutes and its neighbors follow. Look 
 
 ## Steps
 
+Do this before [Finish](finish.md): Finish removes your token and the lab files.
+
 1. [Paste the prompt](#prompt) before you load anything. Keep this answer to compare later.
 2. Ask the agent to compare pod CPU with PostgreSQL CPU, to find the origin service.
-3. Add the runbooks from your lab clone's `knowledge/` folder. [How to](../help/knowledge-files.md)
+3. Add the runbooks from your `knowledge/` folder. In a Codespace, download the folder first. [Add files](../help/knowledge-files.md)
 
     !!! warning "Add `runbook-database.md` last, alone"
         Adding all seven together can lose it.
@@ -56,7 +58,7 @@ what you would do about it.
     .\scripts\check-challenge.ps1 A
     ```
 
-**Keep for later:** your first answer and your grounded answer, in your [shift log](../help/shift-log.md).
+**Keep for later:** your first answer and your grounded answer, in your [shift log](../help/shift-log.md). Then go to [Finish](finish.md#before-you-leave).
 
 ??? tip "Hints"
     - Several services are unhappy, but not equally. Ask what they share, then which one uses it hardest: that is the origin.

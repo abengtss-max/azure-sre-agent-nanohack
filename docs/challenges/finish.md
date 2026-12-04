@@ -1,7 +1,16 @@
 # Finish
 
-!!! success "MicroHack complete"
-    You onboarded a read-only agent, fixed an incident with approval, let the agent recover on its own, led a major incident it had already started on, and briefed leadership.
+## Before you leave: switch the agent off { #before-you-leave }
+
+Do the extras first: they need your token and the lab files. Then switch these off:
+
+- [ ] **Sev1 plan:** in **Triggers & response plans**, open your plan, set **Status** to **Off** and save.
+- [ ] **Daily health check:** in **Automation** → **Scheduled tasks**, switch your task to **Off**.
+- [ ] **Agent mode:** set it back to **Review** ([Switch mode](../help/agent-mode.md)).
+- [ ] **GitHub token:** in GitHub, **Settings** → **Developer settings** → **Personal access tokens**, delete it.
+- [ ] **Codespace:** stop or delete it on [your Codespaces page](https://github.com/codespaces).
+
+Your facilitator removes your environment afterwards.
 
 ## What you can now do
 
@@ -9,15 +18,15 @@
 
 -   __Investigate read-only__
 
-    Find the cause, with evidence, before touching production.
+    Find the cause with evidence.
 
 -   __Use a live report__
 
-    Create it once and reload it in every incident.
+    Create once, reload in every incident.
 
 -   __Recover safely__
 
-    With your approval, or within limits you set.
+    With approval, or within your limits.
 
 -   __Ground and extend__
 
@@ -44,7 +53,7 @@ Every incident today was an ordinary change made badly.
 
 ## Tell us how it went
 
-Two minutes. Your answers open as a GitHub issue that you review before sending. Don’t include tokens, keys or subscription IDs: the issue is public.
+Your answers open as a GitHub issue to review before sending. Don’t include tokens, keys or subscription IDs: the issue is public.
 
 <form class="aet-feedback" data-repo="abengtss-max/azure-sre-agent-nanohack">
 <label>Overall, how was it?
@@ -59,15 +68,6 @@ Two minutes. Your answers open as a GitHub issue that you review before sending.
 <textarea name="change" rows="3" maxlength="800"></textarea></label>
 <button type="submit" class="md-button md-button--primary">Review on GitHub</button>
 </form>
-## Before you leave
-
-Switch these off so the agent can’t act again:
-
-- [ ] your Sev1 plan, and the daily health check
-- [ ] **Agent mode**: set it back to **Review**
-- [ ] your GitHub token (and any Codespace)
-
-Your facilitator removes your environment after the session.
 
 <button class="aet-progress-reset" type="button">Reset progress</button>
 

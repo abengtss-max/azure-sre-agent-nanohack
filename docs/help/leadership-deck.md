@@ -25,4 +25,4 @@ If you compare Challenge 2 and Challenge 5 times, label them one sample from one
 ??? question "If something looks wrong"
     - The deck is too long or too technical: ask the agent to cut it and move the detail to the speaker notes.
     - A number you can't trace appears: ask where it came from. Anything without a source comes out, or is stated as not measured.
-    - There is no file: stay in your Sev1 thread and ask again. [How to](download-file.md)
+    - There is no file: stay in your Sev1 thread and ask again. [Download files](download-file.md)

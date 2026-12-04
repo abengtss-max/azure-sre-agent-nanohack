@@ -4,15 +4,15 @@ description: Fix the booking fault you found, approve the change on the approval
 
 # Challenge 3 · Controlled recovery
 
-<p class="aet-meta">Act II · Human-guided · Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader, writes only after you approve</p>
 
-[![Sam, Aria and Elena run a controlled recovery](../assets/storyboard/img-challenge-3.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-3.webp)
+[![Sam, Aria and Elena run a controlled recovery. Speech bubbles: “Fix check-in, but do it safely.” “A change rolled out minutes ago. I can propose a reversible rollback for approval.” “Fix it, but ask me before you change anything.”](../assets/storyboard/img-challenge-3.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-3.webp)
 
 Elena wants check-in restored safely. The incident from Challenge 2 is still open.
 
 **Your goal:** fix the booking fault with your approval, then check the setting and the latency.
 
-In Review mode the agent asks for your approval before it changes anything. It makes the change with its own access, not yours.
+In Review mode the agent asks for your approval before supported Azure changes, such as this fix. It makes the change with its own access, not yours.
 
 ## Start
 
@@ -30,8 +30,8 @@ No new fault is injected. Continue in your Challenge 2 chat.
         It doesn't appear when the agent proposes a plan.
 
 2. When the plan looks good, say "Apply the booking fix now."
-3. When the approval card appears, check the command and the target. Then select **Approve action**. [How to](../help/approve-action.md)
-4. Check Booking & Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. [How to](../help/live-report.md)
+3. When the approval card appears, check the command and the target. Then select **Approve action**. [Approve actions](../help/approve-action.md)
+4. Check Booking & Check-in is green in the Operations Center. Then compare booking latency with your baseline in your live report. [Live reports](../help/live-report.md)
 
 ## Prompt
 

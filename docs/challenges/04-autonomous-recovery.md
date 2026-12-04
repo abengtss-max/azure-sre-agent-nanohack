@@ -4,11 +4,9 @@ description: Let the agent fix a small baggage fault on its own, then set up the
 
 # Challenge 4 · Autonomous recovery and Sev1 plan
 
-<p class="aet-meta">Act III · Autonomous · Agent mode: Autonomous · Agent access: the changes you allow in <code>rg-aetherion</code></p>
+<p class="aet-meta">Agent mode: Autonomous · Agent access: wider from this challenge (API policies, subscription alerts)</p>
 
-[![Sam, Priya and Aria review the autonomous recovery](../assets/storyboard/img-challenge-6.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-6.webp)
-
-Baggage is failing for some passengers. This time the agent fixes it without you.
+[![Sam, Priya and Aria review the autonomous recovery. Speech bubbles: “Small blast radius, known fix: you’ve got this one.” “Recovering autonomously within guardrails.” “Let’s make sure autonomy doesn’t mean runaway cost.”](../assets/storyboard/img-challenge-6.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-6.webp)
 
 **Your goal:** let the agent fix baggage alone, then set up the Sev1 plan that Challenge 5 needs.
 
@@ -20,24 +18,23 @@ Baggage is failing for some passengers. This time the agent fixes it without you
 
 Let errors appear. Note the alert name the script prints, usually `aetherion-major-incident`.
 
+This start gives the agent two more roles: API Management Service Contributor on your API Management, and Monitoring Contributor on your subscription. [What it can access](../getting-started/sre-agent-fundamentals.md#what-it-can-access-in-this-lab)
+
 ## Part A · Let the agent fix it
 
-1. Reload your live report. Baggage failures can appear under another service. [How to](../help/live-report.md)
-2. Switch **Agent mode** to **Autonomous**. [How to](../help/agent-mode.md)
+1. Reload your live report. Baggage failures can appear under another service. [Live reports](../help/live-report.md)
+2. Switch **Agent mode** to **Autonomous**. [Switch mode](../help/agent-mode.md)
 3. Start a new chat and [paste the prompt](#prompt). It includes your limits.
-4. Read the actions the agent lists in its reply. Check that each one stayed within your limits.
-
-Checkpoint: after a reload, baggage is healthy and the reply lists only allowed changes.
+4. Check that each action the agent lists stayed within your limits.
 
 ## Part B · Prepare the Sev1 plan
 
-1. Under **Incidents**, connect **Azure Monitor** and select **Save**. [How to](../help/sev1-plan.md)
+1. Under **Incidents**, connect **Azure Monitor** and select **Save**. [Sev1 plan](../help/sev1-plan.md)
 2. In **Triggers & response plans**, delete the default quickstart plan if it exists.
+3. Select **Create a response plan**, enter these settings, then **Next** → **Create**.
 
     !!! warning "Set Title contains to your exact alert name"
         Severity also matches other Sev1 alerts. Check the preview lists only yours.
-
-3. Select **Create a response plan** and enter these settings. Then select **Next** → **Create**.
 
 | Field | Required value |
 |---|---|
@@ -83,7 +80,7 @@ automating it was safe.
     - The report says baggage is clean but requests fail: compare the failing route with the Kubernetes Service and pods.
     - Old errors remain after recovery: check a window that starts after the fix.
     - You lost your alert name: run `(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName`
-    - The wizard closes without saving: check the plan list before you retry, so you don't create duplicates. [How to](../help/sev1-plan.md)
+    - The wizard closes without saving: check the plan list before you retry, so you don't create duplicates. [Sev1 plan](../help/sev1-plan.md)
     - Monitoring Contributor is missing: run `.\scripts\grant-agent-monitor-access.ps1`, wait a few minutes, then ask your facilitator if it still fails.
     - More help: [Troubleshooting](../reference/troubleshooting.md)
 

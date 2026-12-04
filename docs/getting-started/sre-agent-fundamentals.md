@@ -15,7 +15,7 @@ Azure SRE Agent is an AI teammate for running production on Azure. It investigat
 
 | Control | Options | What it decides |
 |---|---|---|
-| Permissions (Azure RBAC) | Reader, up to narrow write roles | What the agent is allowed to do |
+| Permissions (Azure RBAC) | Reader | The level you pick; the agent’s real access is wider (see below) |
 | Agent mode | Review or Autonomous | Whether it waits for your approval |
 
 You start read-only and earn autonomy.

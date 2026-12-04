@@ -2,6 +2,8 @@
 
 [← Extra A](../challenges/extra-a-ground-the-agent.md). The runbooks teach the agent Aetherion’s own rules.
 
+**In a Codespace**, first download the folder: right-click `knowledge` in the Explorer and select **Download**.
+
 1. Ask your question first, before adding anything, and keep the answer.
 2. In the agent, open **Build + configure** → **Knowledge sources**.
 3. Select **Add file** and add every file in the `knowledge/` folder of your lab clone except `runbook-database.md`.

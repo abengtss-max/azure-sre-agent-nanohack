@@ -89,12 +89,12 @@ Find what you see, then open it. For a challenge, also check its “You’re don
 
     **Fix:** use the name setup printed. Find it with `(Get-Content .\scripts\.env.aetherion.json -Raw | ConvertFrom-Json).incidentAlertName`.
 
-??? question "kubectl isn't recognised"
+??? question "kubectl isn't recognized"
     **Why:** setup adds kubectl to the path for that terminal only.
 
     **Fix:** run the `az aks install-cli` and `PATH` lines from [Set up](../getting-started/environment.md) again in this terminal.
 
-??? question "start-challenge.ps1 isn't recognised"
+??? question "start-challenge.ps1 isn't recognized"
     **Why:** the scripts run from the lab folder.
 
     **Fix:** run `Set-Location azure-sre-agent-nanohack`, then the command again.
@@ -115,7 +115,7 @@ Find what you see, then open it. For a challenge, also check its “You’re don
     **Fix:** wait until **General** shows the new mode. Select **Save** only once.
 
 ??? question "GitHub asks for access to all repositories"
-    **Fix:** use a token for your one repository. [How to](../help/connect-agent.md#use-a-token)
+    **Fix:** use a token for your one repository. [Create token](../help/connect-agent.md#use-a-token)
 
 ## During the challenges
 

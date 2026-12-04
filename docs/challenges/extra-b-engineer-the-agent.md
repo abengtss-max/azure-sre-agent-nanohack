@@ -6,7 +6,7 @@ description: Optional extra. Build a read-only AKS specialist subagent with only
 
 <p class="aet-meta">Optional extra · Agent mode: Review · Agent access: unchanged, nothing to fix</p>
 
-[![Sam and Aria engineer a specialist subagent and reusable skill](../assets/storyboard/img-challenge-5.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-5.webp)
+[![Sam and Aria engineer a specialist subagent and reusable skill. Speech bubbles: “We keep doing the same triage: let’s make it reusable.” “Building an AKS triage subagent and a recovery skill, guardrails baked in.”](../assets/storyboard/img-challenge-5.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-5.webp)
 
 The platform is stable, so it's a good time to invest in tooling. You've repeated the same Kubernetes triage and the same crew recovery. Make both reusable.
 
@@ -22,15 +22,17 @@ No fault is injected, so the Operations Center stays green while you build.
 
 ## Steps
 
+Do this before [Finish](finish.md): Finish removes your Codespace and the lab files.
+
 1. In your lab clone, read `agents/aks-triage.agent.yaml` and `skills/crew-query-path-recovery/SKILL.md`. Ask the agent why these eight tools, and not the rest.
-2. Create the `aks-triage` subagent from the **YAML** tab, not the Form. [How to](../help/subagent.md)
+2. Create the `aks-triage` subagent from the **YAML** tab, not the Form. [Create subagent](../help/subagent.md)
 3. Check it has the kubectl read tool, not the write tool.
 
     !!! warning "Call the subagent with /agent"
         "Act as my AKS specialist" only plays a persona.
 
 4. Type `/agent`, select `aks-triage`, then [paste the prompt](#prompt). Check the answer names `aks-triage`.
-5. Create the skill `crew-query-path-recovery` from the whole `SKILL.md` file. [How to](../help/skill.md)
+5. Create the skill `crew-query-path-recovery` from the whole `SKILL.md` file. [Create skill](../help/skill.md)
 6. Decide which agent should own the skill, and write why in your shift log.
 
 ## Prompt
@@ -51,7 +53,7 @@ causes and evidence. Tell me which agent produced the answer.
     .\scripts\check-challenge.ps1 B
     ```
 
-**Keep for later:** your tool list and who owns the skill, in your [shift log](../help/shift-log.md).
+**Keep for later:** your tool list and who owns the skill, in your [shift log](../help/shift-log.md). Then go to [Finish](finish.md#before-you-leave).
 
 ??? tip "Hints"
     - Why these eight tools: read-only kubectl and Azure CLI, metrics, logs and activity log queries, workspace search, and incident knowledge and memory. The write tool is left out on purpose.

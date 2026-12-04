@@ -4,11 +4,11 @@ description: Brief non-technical leadership with a short editable PowerPoint dec
 
 # Challenge 6 · Leadership briefing
 
-<p class="aet-meta">Act IV · Major incident · Agent mode: Review · Agent access: broader than Reader</p>
+<p class="aet-meta">Agent mode: Review · Agent access: broader than Reader</p>
 
-[![Sam and Elena brief airline leadership as boarding resumes](../assets/storyboard/img-challenge-8.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-8.webp)
+[![Sam and Elena brief airline leadership as boarding resumes. Speech bubbles: “Impact, root cause, recovery, and what we’ll do differently.” “Clear enough for the board. Well flown.”](../assets/storyboard/img-challenge-8.webp){ .story-banner loading=lazy }](../assets/storyboard/img-challenge-8.webp)
 
-Boarding resumes. A green Operations Center doesn't close the incident. Elena isn't technical, but she needs to know what happened, whether we're stable and what could still go wrong.
+Boarding resumes, but a green Operations Center doesn't close the incident. Elena isn't technical: she needs to know what happened, whether we're stable and what could still go wrong.
 
 **Your goal:** make two finished files for two audiences: a short leadership deck in PowerPoint, and a separate engineering RCA. They build on Challenges 2 to 5: the evidence is already in your Sev1 thread.
 
@@ -22,18 +22,16 @@ No fault is added and load returns to steady state. Wait until every tile in the
 
 ## Steps
 
-1. Switch **Agent mode** back to **Review**. [How to](../help/agent-mode.md)
-2. Reload your live report. Add the current values to your [shift log](../help/shift-log.md). [How to](../help/live-report.md)
+1. Switch **Agent mode** back to **Review**. [Switch mode](../help/agent-mode.md)
+2. Reload your live report. Add the current values to your [shift log](../help/shift-log.md). [Live reports](../help/live-report.md)
 3. Open your Challenge 5 thread: **Incidents**, your alert, then **Full page**.
 
     !!! warning "Stay in the Sev1 thread"
         A new chat doesn't hold the evidence the agent gathered.
 
 4. [Paste the prompt](#prompt). It is complete: you add nothing.
-5. Download both files and open the deck. Check it against the [leadership deck checklist](../help/leadership-deck.md). [How to](../help/download-file.md)
+5. Download both files and open the deck. Check it against the [leadership deck checklist](../help/leadership-deck.md). [Download files](../help/download-file.md)
 6. Check the RCA holds the technical detail and the deck holds none.
-
-The deck answers six questions: What happened? Are we stable now? Why did it happen? How did we recover? Could it happen again? What happens next?
 
 ## Prompt
 
@@ -85,14 +83,16 @@ are one sample from one team, not a benchmark.
 
 **Keep for later:** the deck, the RCA and your report link, in your [shift log](../help/shift-log.md).
 
+**Finished early?** Do the [extras](extra-a-ground-the-agent.md) before [Finish](finish.md): it asks you to remove what they need.
+
 ??? tip "Hints"
     - Leadership wants outcomes and a decision. Engineering wants exact actions, sources and gaps.
     - Kubernetes changes aren't Azure Activity Log events. Look for **Set Product policy configuration**, and report a gap if it's missing.
 
 ??? question "Something isn't working"
-    - Agent mode still says Autonomous: wait for it to show Review. [How to](../help/agent-mode.md)
+    - Agent mode still says Autonomous: wait for it to show Review. [Switch mode](../help/agent-mode.md)
     - The agent says it has no evidence: you left your Sev1 thread. Go back to it.
-    - The download link fails: reopen the chat, retry once, then ask for a fresh file. [How to](../help/download-file.md)
+    - The download link fails: reopen the chat, retry once, then ask for a fresh file. [Download files](../help/download-file.md)
     - More help: [Troubleshooting](../reference/troubleshooting.md)
 
 ??? note "Optional · GitHub issue and pull request"

@@ -8,7 +8,7 @@
 2. Check Operational Risk, Active Incidents and Business Impact to see how serious it is.
 3. Check P95 Latency and Error Rate. Write the values in your shift log when it's healthy, so you can compare later.
 4. Read Service Health Detail for each service's state and latency.
-5. Reload your live report for trends over time. Ask the agent about the service you found. [How to](live-report.md)
+5. Reload your live report for trends over time. Ask the agent about the service you found. [Live reports](live-report.md)
 
 The five tiles are Flight Ops, Crew Scheduling, Booking & Check-in, Baggage and Telemetry Ingest.
 
